@@ -53,6 +53,24 @@ and
 )
 ```
 
+### How SLIs, budgets and alerts fit together
+
+```mermaid
+flowchart TD
+    J[Critical user journey] --> S[SLI<br>good events / valid events]
+    S --> O[SLO<br>e.g. 99.9% over 30 days]
+    O --> B[Error budget<br>0.1% = about 43 minutes or 1 in 1,000 requests]
+    B --> R{Burn rate}
+    R -- "14.4x over 1h and 5m" --> P[Page]
+    R -- "6x over 6h and 30m" --> P
+    R -- "1x over 3d and 6h" --> K[Ticket]
+    B --> Q{Budget left this window?}
+    Q -- yes --> V[Ship features, take planned risk]
+    Q -- no --> W[Freeze risky changes,<br>spend time on reliability]
+```
+
+The SLO sets the budget. Burn-rate alerts decide when a human is needed. The error-budget policy decides what the team does when the budget runs out, and that part needs agreement from product, not just SRE.
+
 ## Labs
 
 1. Write down two CUJs for your app. For each, one availability SLI and one latency SLI, with the exact Prometheus query.

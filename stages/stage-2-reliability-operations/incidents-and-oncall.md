@@ -4,6 +4,25 @@ The r/sre FAQ has a line I like: you become an SRE when you start to champion pr
 
 ## What to understand
 
+### The lifecycle at a glance
+
+```mermaid
+flowchart LR
+    A[Alert or user report] --> B{Real user impact?}
+    B -- no --> T[Tune or delete the alert]
+    B -- yes --> C[Declare incident<br>set severity, assign IC]
+    C --> D[Mitigate<br>rollback, failover, shed load]
+    D --> E{Impact stopped?}
+    E -- no --> F[Escalate, try the next mitigation]
+    F --> D
+    E -- yes --> G[Monitor and resolve]
+    G --> H[Blameless postmortem]
+    H --> I[Action items with owners]
+    I -. guardrails, alerts, tests .-> A
+```
+
+Comms run alongside every box from "declare" to "resolve". The dotted line back is the point of the whole thing: each incident should change something so the next one is caught earlier or doesn't happen.
+
 ### During an incident
 
 - **Mitigate first, root-cause later.** Roll back, fail over, drain the bad zone, shed load, turn off the feature flag. Users care that it stops, not why yet.
