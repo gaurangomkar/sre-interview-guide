@@ -10,7 +10,7 @@ SRE coding rounds come in two flavours (see [interview/rounds/coding.md](../../i
 - Reading files line by line (don't load a 10 GB log into memory). Generators.
 - Parsing: `str.split`, regex (`re`), `csv`, `json`.
 - Errors: exceptions, `try/except`, failing loudly vs carrying on.
-- HTTP: `urllib.request` or `requests`. Timeouts on every network call. Retries with backoff (Stage 3 goes deeper).
+- HTTP: `urllib.request` or `requests`. Timeouts on every network call. Retries with backoff (the advanced tier goes deeper).
 - CLI: `argparse`, exit codes, writing to stderr.
 - Subprocess: `subprocess.run([...], check=True)`. Never `shell=True` with user input.
 - Testing: `pytest`, a couple of tests per function, including an edge case.

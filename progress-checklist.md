@@ -2,9 +2,9 @@
 
 Copy this file into your own fork or notes and tick things off as you go. A box only gets ticked when you can do the thing without notes, out loud, to someone else. "I read about it" doesn't count.
 
-Each stage ends with its self-check. The answers are folded under each question in the stage pages, so test yourself before you open them.
+Each tier ends with self-checks and a "you're ready when" bar. The answers are folded under each question in the tier pages, so test yourself before you open them.
 
-## Stage 0: Foundations
+## Tier 1: Beginner
 
 **Linux and shell**
 
@@ -29,17 +29,26 @@ Each stage ends with its self-check. The answers are folded under each question 
 - [ ] Write a Python log parser with tests that streams a large file
 - [ ] Call an HTTP API with timeouts and retries in Python
 
-**Stage project**
+**Cloud and monitoring basics**
 
-- [ ] A small app behind Nginx with TLS, on a VM you control
+- [ ] Build a VPC with public and private subnets, a VM and an IAM role in one cloud, then tear it down
+- [ ] Explain symptoms vs causes, and why you wouldn't page on CPU
+- [ ] Write a black-box uptime check that exits non-zero on failure
 
-- [ ] **Stage 0 self-check passed** ([questions](stages/stage-0-foundations/README.md))
+**Tier project**
 
-## Stage 1: Cloud, containers, delivery
+- [ ] A small app behind Nginx with TLS, on a VM you control, with an uptime check and node_exporter
+
+- [ ] **Beginner self-checks passed and "ready when" bar met** ([questions](path/1-beginner/README.md))
+
+## Tier 2: Intermediate
+
+**Containers, Kubernetes, IaC, CI/CD**
 
 - [ ] Explain what a container is in terms of namespaces and cgroups
 - [ ] Write a small, multi-stage Dockerfile that runs as non-root
-- [ ] Deploy to Kubernetes with requests, limits, probes, a Service and an Ingress
+- [ ] Deploy to Kubernetes with requests, limits, probes, a Service and an Ingress or Gateway
+- [ ] Explain why a pod is `Pending`, and read EndpointSlices for a Service
 - [ ] Debug a broken Service selector, a bad probe and an OOMKill from `kubectl` output alone
 - [ ] Create, destroy and recreate infrastructure with Terraform; explain state and drift
 - [ ] Build a pipeline that tests, builds, deploys and rolls back
@@ -47,9 +56,7 @@ Each stage ends with its self-check. The answers are folded under each question 
 - [ ] [Lab 04: CrashLoopBackOff](labs/04-crashloopbackoff/)
 - [ ] [Lab 06: bad deploy and rollback](labs/06-bad-deploy-rollback/)
 
-- [ ] **Stage 1 self-check passed** ([questions](stages/stage-1-cloud-containers-delivery/README.md))
-
-## Stage 2: Reliability operations
+**Observability, SLOs, incidents**
 
 - [ ] Name the four golden signals, RED and USE, and when you'd use each
 - [ ] Write PromQL for error rate and p99 latency from a histogram
@@ -60,9 +67,11 @@ Each stage ends with its self-check. The answers are folded under each question 
 - [ ] Run a game day as incident commander, and write a blameless postmortem with owned actions
 - [ ] [Lab 07: noisy alert and SLO burn](labs/07-slo-burn-alerting/)
 
-- [ ] **Stage 2 self-check passed** ([questions](stages/stage-2-reliability-operations/README.md))
+- [ ] **Intermediate self-checks passed and "ready when" bar met** ([questions](path/2-intermediate/README.md))
 
-## Stage 3: Distributed systems and NALSD
+## Tier 3: Advanced and staff
+
+**Distributed systems and NALSD**
 
 - [ ] Explain why retries need backoff and jitter, and show a retry storm
 - [ ] Add an idempotency key to a "create" endpoint
@@ -70,11 +79,9 @@ Each stage ends with its self-check. The answers are folded under each question 
 - [ ] Explain how a cascading failure starts and three ways to stop one
 - [ ] Do the [NALSD walkthroughs](interview/nalsd-walkthroughs.md) 1-3 on paper before reading them
 - [ ] Do walkthroughs 6-8 cold, then compare with the model answers
-- [ ] Review two [public postmortems](stages/stage-3-distributed-systems/postmortems-to-study.md) in writing
+- [ ] Review two [public postmortems](path/3-advanced/postmortems-to-study.md) in writing
 
-- [ ] **Stage 3 self-check passed** ([questions](stages/stage-3-distributed-systems/README.md))
-
-## Stage 4: Senior and staff
+**Strategy and leadership**
 
 - [ ] Write an error-budget policy someone outside SRE would sign
 - [ ] Compute composite availability for a service with three serial dependencies
@@ -82,8 +89,10 @@ Each stage ends with its self-check. The answers are folded under each question 
 - [ ] Design a chaos experiment with a hypothesis, blast radius and abort condition
 - [ ] Measure toil for two weeks and automate the biggest piece
 - [ ] Write a "safe autonomy" note for an automated remediation tool
+- [ ] Act as incident commander in a game day while someone else debugs
+- [ ] Tell an influence-without-authority story and survive three follow-ups ([leadership and behavioural](path/3-advanced/leadership-and-behavioural.md))
 
-- [ ] **Stage 4 self-check passed** ([questions](stages/stage-4-senior-staff/README.md))
+- [ ] **Advanced self-checks passed and "ready when" bar met** ([questions](path/3-advanced/README.md))
 
 ## Interview track
 

@@ -23,7 +23,7 @@ Python, AWS (especially networking), Kubernetes, system design, behavioural.
 
 ## Prep tips
 
-- AWS networking in depth ([cloud](../stages/stage-1-cloud-containers-delivery/cloud.md)).
+- AWS networking in depth ([cloud basics](../path/1-beginner/cloud-basics.md)).
 - Timed Python on HackerRank.
 - Ask the recruiter for each round's topic and get it in an email.
 

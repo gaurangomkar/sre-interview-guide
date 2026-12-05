@@ -6,7 +6,7 @@ Before week 1, ask your recruiter (or find out from the job post) which track yo
 
 | Week | Focus | Do |
 |---|---|---|
-| 1 | Diagnostic method, Linux internals refresh | [60-second checklist](../interview/cheatsheets/linux-60-seconds.md), processes/signals/memory/filesystems from [Stage 0 Linux](../stages/stage-0-foundations/linux.md), [error-budget math](../interview/cheatsheets/error-budget-math.md). Do scenarios 1-6 from the [bank](../interview/troubleshooting-scenarios.md). |
+| 1 | Diagnostic method, Linux internals refresh | [60-second checklist](../interview/cheatsheets/linux-60-seconds.md), processes/signals/memory/filesystems from the [Linux page](../path/1-beginner/linux.md), [error-budget math](../interview/cheatsheets/error-budget-math.md). Do scenarios 1-6 from the [bank](../interview/troubleshooting-scenarios.md). |
 | 2 | Networking | Walk the request path end to end. TCP states, TIME_WAIT, DNS resolution, TLS handshake failures. Scenarios 7-10. |
 | 3 | Practical coding | One problem a day: log parsing, file merge, rate limiter, retry wrapper. See [coding round](../interview/rounds/coding.md). Add LeetCode mediums only if your target loop is SWE-leaning. |
 | 4 | Kubernetes in production | CrashLoopBackOff, exit 137, Service with no endpoints, NotReady vs MemoryPressure. [Kubernetes first checks](../interview/cheatsheets/kubernetes-first-checks.md). Scenarios 11-12. |

@@ -1,6 +1,6 @@
-# Cloud
+# Cloud basics
 
-Pick one: AWS, GCP or Azure. The concepts transfer. AWS shows up most in the interview reports in this repo (Mastercard, Visa, Workday); Azure if you're targeting Microsoft.
+Pick one: AWS, GCP or Azure. The concepts transfer. In the beginner tier, aim to build and explain a small network, a VM and an IAM role by hand; peering, transit routing and managed Kubernetes can wait for the intermediate tier. AWS shows up most in the interview reports in this repo (Mastercard, Visa, Workday); Azure if you're targeting Microsoft.
 
 ## What to understand
 
@@ -19,7 +19,7 @@ Pick one: AWS, GCP or Azure. The concepts transfer. AWS shows up most in the int
 2. Build a VPC with public and private subnets, a NAT gateway, a bastion or SSM access, and a VM in the private subnet running your app behind a load balancer.
 3. Add a managed Postgres in the private subnet. Restore it from a snapshot to a new instance.
 4. Give the VM a role to read one S3 bucket (or GCS bucket) and nothing else. Prove it can't read another.
-5. Do it all again in Terraform (see [IaC](iac.md)), then tear it down.
+5. Do it all again in Terraform (see [IaC](../2-intermediate/iac.md)), then tear it down.
 
 ## Self-check questions
 

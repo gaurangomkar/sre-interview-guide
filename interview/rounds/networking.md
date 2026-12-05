@@ -27,4 +27,4 @@ Then be ready for "what if step N fails" at any point.
 
 ## Prep
 
-[Stage 0 networking](../../stages/stage-0-foundations/networking.md) and scenarios 7-10 and 13 in the [bank](../troubleshooting-scenarios.md).
+[Networking (beginner tier)](../../path/1-beginner/networking.md) and scenarios 7-10 and 13 in the [bank](../troubleshooting-scenarios.md).

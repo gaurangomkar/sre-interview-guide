@@ -7,12 +7,14 @@ Terraform for provisioning, Ansible (or similar) for configuring hosts. HashiCor
 ### Terraform
 
 - Providers, resources, data sources, variables, outputs.
-- **State** maps your config to real resources. Keep it remote (S3 + locking, GCS, Terraform Cloud), never in Git, and never edit it by hand unless you know exactly why.
+- **State** maps your config to real resources. Keep it remote (S3, GCS, HCP Terraform) with locking, never in Git, and never edit it by hand unless you know exactly why.
 - **Plan then apply.** Read every plan. A "destroy and recreate" on a database is how outages happen.
 - **Drift:** someone changes a resource in the console. The next plan tries to put it back (or fails). Decide whether the code or the console is right, then fix one of them.
 - Modules for reuse. Keep them boring.
 - `terraform import`, `moved` blocks, `lifecycle { prevent_destroy = true }` on things you can't afford to lose.
 - Plan in CI on every PR; apply from CI on merge, not from laptops.
+- On S3, current Terraform locks state with a lock file in the bucket (`use_lockfile = true`); the older DynamoDB lock table is deprecated ([S3 backend docs](https://developer.hashicorp.com/terraform/language/backend/s3)). Interviewers who learned Terraform a few years ago may still expect DynamoDB, so know both.
+- **Terraform vs OpenTofu:** HashiCorp moved Terraform to the Business Source License in 2023, and the community fork [OpenTofu](https://opentofu.org/) (under the Linux Foundation) stayed open source. They're close to drop-in compatible for most code. It's worth knowing why some companies switched, and that HashiCorp is now part of IBM.
 
 ### Ansible
 
@@ -21,7 +23,7 @@ Terraform for provisioning, Ansible (or similar) for configuring hosts. HashiCor
 
 ## Labs
 
-1. Terraform the network, VM/cluster and database from the [cloud](cloud.md) lab. Remote state with locking.
+1. Terraform the network, VM/cluster and database from the [cloud basics](../1-beginner/cloud-basics.md) lab. Remote state with locking.
 2. Change a security group in the console. Run `plan` and read what it wants to do.
 3. Rename a resource in code and use a `moved` block so Terraform doesn't destroy it.
 4. Add `terraform fmt -check`, `validate` and `plan` to CI on pull requests.

@@ -23,7 +23,7 @@ Leadership Principles are assessed in every interview, technical ones included.
 
 - Write 8-10 stories and tag each with LPs ([STAR bank](../interview/star-bank.md), [LPs](https://www.amazon.jobs/content/en/our-workplace/leadership-principles)).
 - Expect resume deep dives: anything on your CV is fair game.
-- SysDE: [Stage 0](../stages/stage-0-foundations/README.md) Linux and networking, plus standard DSA.
+- SysDE: [beginner tier](../path/1-beginner/README.md) Linux and networking, plus standard DSA.
 
 ## Sources
 

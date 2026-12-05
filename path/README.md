@@ -1,0 +1,49 @@
+# The path: beginner to advanced
+
+Three tiers. Each one ends with self-checks and a "you're ready when" bar. Pass them out loud before moving on.
+
+```mermaid
+flowchart LR
+    subgraph T1[Beginner]
+        lin[Linux] --> net[Networking] --> sh[Shell] --> git[Git] --> py[Programming] --> cl[Cloud basics] --> mon[Monitoring basics]
+    end
+    subgraph T2[Intermediate]
+        ct[Containers] --> k8s[Kubernetes] --> iac[IaC] --> ci[CI/CD] --> obs[Observability] --> slo[SLOs] --> inc[Incidents]
+    end
+    subgraph T3[Advanced / staff]
+        ds[Distributed systems] --> nalsd[NALSD] --> rs[Reliability strategy] --> cap[Capacity] --> chaos[Chaos] --> toil[Toil] --> lead[Leadership]
+    end
+    T1 --> T2 --> T3
+    T2 --> IT[Interview track]
+    T3 --> IT
+```
+
+You can start the interview track once you've passed the intermediate tier if you already work in production; the advanced tier then runs alongside it. Track where you are with the [progress checklist](../progress-checklist.md).
+
+| Tier | Pages |
+|---|---|
+| [1. Beginner](1-beginner/README.md) | [Linux](1-beginner/linux.md), [networking](1-beginner/networking.md), [shell scripting](1-beginner/shell.md), [Git](1-beginner/git.md), [programming](1-beginner/programming.md), [cloud basics](1-beginner/cloud-basics.md), [monitoring basics](1-beginner/monitoring-basics.md) |
+| [2. Intermediate](2-intermediate/README.md) | [containers](2-intermediate/containers.md), [Kubernetes](2-intermediate/kubernetes.md), [IaC](2-intermediate/iac.md), [CI/CD](2-intermediate/cicd.md), [observability](2-intermediate/observability.md), [SLOs](2-intermediate/slos.md), [incidents and on-call](2-intermediate/incidents-and-oncall.md) |
+| [3. Advanced / staff](3-advanced/README.md) | [distributed systems](3-advanced/distributed-systems.md), [NALSD](3-advanced/nalsd.md), [postmortems to study](3-advanced/postmortems-to-study.md), [reliability strategy](3-advanced/reliability-strategy.md), [capacity planning](3-advanced/capacity-planning.md), [chaos and game days](3-advanced/chaos-and-gamedays.md), [toil and automation](3-advanced/toil-and-automation.md), [team practices](3-advanced/team-practices.md), [leadership and behavioural](3-advanced/leadership-and-behavioural.md), [AI in operations](3-advanced/ai-ops.md) |
+
+## Where the old stages went
+
+Earlier versions of this guide had five stages. Nothing was dropped; it was regrouped:
+
+| Old stage | Now |
+|---|---|
+| 0. Foundations | Beginner |
+| 1. Cloud, containers, delivery | cloud → Beginner (cloud basics); containers, Kubernetes, IaC, CI/CD → Intermediate |
+| 2. Reliability operations | Intermediate |
+| 3. Distributed systems and NALSD | Advanced |
+| 4. Senior and staff | Advanced |
+
+## The running project
+
+Labs build on one small app across all tiers so you end up with something you can talk about in interviews:
+
+- **Beginner:** a tiny HTTP service in Python (or Go) behind Nginx with TLS, on a VM you control, with an uptime check and host metrics.
+- **Intermediate:** the same service in a container, on Kubernetes, built by Terraform, deployed by a pipeline; then metrics, logs, traces, an SLO, a burn-rate alert and a game day.
+- **Advanced:** retries with jitter, idempotency keys, a dependency that fails on purpose, an error-budget policy, a capacity plan, chaos experiments, automated toil.
+
+Any small service works. A URL shortener, a "notes" API, or a fake payments endpoint (good for idempotency later) are all fine.

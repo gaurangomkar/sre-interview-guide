@@ -30,7 +30,7 @@ Low-level Linux and networking, thought process, behavioural fit. Kubernetes on 
 
 ## Prep tips
 
-- [Stage 0 Linux](../stages/stage-0-foundations/linux.md) and [networking](../stages/stage-0-foundations/networking.md) in depth.
+- [Linux (beginner tier)](../path/1-beginner/linux.md) and [networking](../path/1-beginner/networking.md) in depth.
 - [Scenario 7](../interview/troubleshooting-scenarios.md#7-ssh-refused-or-hanging-you-have-console-access-only) (SSH with console only).
 - Ask the recruiter whether the team expects Kubernetes.
 

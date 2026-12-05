@@ -1,22 +1,22 @@
 # Glossary
 
-Short definitions for terms used across the guide. Where a stage page covers the term properly, the entry links to it.
+Short definitions for terms used across the guide. Where a tier page covers the term properly, the entry links to it.
 
 | Term | Meaning |
 |---|---|
 | **Availability** | The share of time, or of requests, where a service did what users needed. Say which one you mean; they give different numbers. |
-| **Backoff (exponential)** | Waiting longer after each failed retry (1 s, 2 s, 4 s...). Always pair it with jitter. See [distributed systems](stages/stage-3-distributed-systems/distributed-systems.md). |
+| **Backoff (exponential)** | Waiting longer after each failed retry (1 s, 2 s, 4 s...). Always pair it with jitter. See [distributed systems](path/3-advanced/distributed-systems.md). |
 | **Backpressure** | A slow consumer telling producers to slow down, instead of buffering until it runs out of memory. |
 | **Blast radius** | How much breaks if one thing fails or one change goes wrong. Cells, canaries and staged rollouts exist to keep it small. |
-| **Blameless postmortem** | A write-up of an incident that asks why the system allowed a mistake, not who made it. See [incidents and on-call](stages/stage-2-reliability-operations/incidents-and-oncall.md). |
+| **Blameless postmortem** | A write-up of an incident that asks why the system allowed a mistake, not who made it. See [incidents and on-call](path/2-intermediate/incidents-and-oncall.md). |
 | **Blue-green deploy** | Two full environments; switch traffic from the old (blue) to the new (green) in one step. Rollback is switching back. |
-| **Burn rate** | How fast you're using the error budget compared with using it evenly over the SLO window. A burn rate of 1 spends exactly the whole budget by the end of the window. See [SLOs](stages/stage-2-reliability-operations/slos.md). |
+| **Burn rate** | How fast you're using the error budget compared with using it evenly over the SLO window. A burn rate of 1 spends exactly the whole budget by the end of the window. See [SLOs](path/2-intermediate/slos.md). |
 | **Canary** | Releasing to a small slice of servers or traffic first and comparing it with the rest before going further. |
-| **Capacity planning** | Forecasting demand and making sure there are enough resources, with headroom, before you need them. See [capacity planning](stages/stage-4-senior-staff/capacity-planning.md). |
+| **Capacity planning** | Forecasting demand and making sure there are enough resources, with headroom, before you need them. See [capacity planning](path/3-advanced/capacity-planning.md). |
 | **Cardinality** | The number of distinct time series a metric produces. A label holding user IDs or request IDs can turn one metric into millions of series. |
 | **Cascading failure** | One part failing pushes load onto others until they fail too. Retries without backoff are a common cause. |
 | **cgroups** | The Linux kernel feature that limits and accounts CPU, memory and I/O for a group of processes. Container memory limits are cgroup limits. |
-| **Chaos engineering** | Breaking things on purpose, with a hypothesis and an abort condition, to find weaknesses before users do. See [chaos and game days](stages/stage-4-senior-staff/chaos-and-gamedays.md). |
+| **Chaos engineering** | Breaking things on purpose, with a hypothesis and an abort condition, to find weaknesses before users do. See [chaos and game days](path/3-advanced/chaos-and-gamedays.md). |
 | **Circuit breaker** | Stops calling a dependency that keeps failing, and tries again later, so callers fail fast instead of piling up. |
 | **CrashLoopBackOff** | A Kubernetes pod status: the container keeps exiting, and the kubelet waits longer between each restart. It's a symptom, not a cause. See [lab 04](labs/04-crashloopbackoff/). |
 | **D state** | Uninterruptible sleep. A process waiting in the kernel, usually on I/O, that can't be killed until the wait ends. It counts towards load average. |
@@ -34,7 +34,7 @@ Short definitions for terms used across the guide. Where a stage page covers the
 | **Little's law** | Items in a system = arrival rate × time each spends in it. Used to size concurrency, queues and connection pools. |
 | **Load average** | On Linux, the average number of tasks that are runnable or in D state, over 1, 5 and 15 minutes. |
 | **MTTR / MTTD** | Mean time to restore (or repair) / mean time to detect. Useful for trends, misleading for single incidents. |
-| **NALSD** | Non-abstract large system design: Google's name for designing a system with real numbers (machines, bandwidth, storage). See [NALSD](stages/stage-3-distributed-systems/nalsd.md). |
+| **NALSD** | Non-abstract large system design: Google's name for designing a system with real numbers (machines, bandwidth, storage). See [NALSD](path/3-advanced/nalsd.md). |
 | **Namespaces (Linux)** | The kernel feature that gives a process its own view of PIDs, mounts, network, users and hostnames. Containers are processes with namespaces plus cgroups. |
 | **OOMKill** | The kernel's out-of-memory killer ending a process, either because the whole machine is out of memory or a cgroup hit its limit. Kubernetes shows exit code 137 and reason `OOMKilled`. See [lab 03](labs/03-memory-leak-oomkill/). |
 | **On-call** | Being the person paged when something breaks. Healthy rotations have enough people, few pages per shift, and time to fix causes. |
@@ -50,5 +50,5 @@ Short definitions for terms used across the guide. Where a stage page covers the
 | **SLO** | Service level objective: the target for an SLI over a window, such as 99.9% of requests succeed over 30 days. |
 | **SRE-SE / SRE-SWE** | Google's two SRE hiring tracks: Systems Engineering and Software Engineering. They interview differently. See the [FAQ](faq.md#whats-the-difference-between-the-sre-se-and-sre-swe-tracks). |
 | **Thundering herd** | Many clients doing the same thing at once, such as reconnecting or refilling a cache after an outage. |
-| **Toil** | Manual, repetitive, automatable work that scales with the service and has no lasting value. From the [Google SRE book](https://sre.google/sre-book/eliminating-toil/). See [toil and automation](stages/stage-4-senior-staff/toil-and-automation.md). |
+| **Toil** | Manual, repetitive, automatable work that scales with the service and has no lasting value. From the [Google SRE book](https://sre.google/sre-book/eliminating-toil/). See [toil and automation](path/3-advanced/toil-and-automation.md). |
 | **USE method** | For every resource, check utilisation, saturation and errors. From [Brendan Gregg](https://www.brendangregg.com/usemethod.html). |

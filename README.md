@@ -6,30 +6,42 @@ I'm a Lead SRE. I put this together because the existing material splits into tw
 
 ## Who it's for
 
-- **Career changers and early-career engineers** coming from support, sysadmin, QA or backend work. Start at Stage 0.
-- **DevOps/platform engineers** who know the tools but keep failing the Linux or troubleshooting round. Take the Stage 0 and Stage 2 self-checks, then go to the interview track.
+- **Career changers and early-career engineers** coming from support, sysadmin, QA or backend work. Start at the [beginner tier](path/1-beginner/README.md).
+- **DevOps/platform engineers** who know the tools but keep failing the Linux or troubleshooting round. Take the beginner and intermediate self-checks, then go to the interview track.
 - **Working SREs preparing for a move.** Use the [8-12 week intensive](plans/8-12-week-interview-intensive.md) and the [company pages](companies/README.md).
 
 ## How to use it
 
 1. Pick a plan: the [12-month zero-to-hero plan](plans/12-month-zero-to-hero.md) (part-time, about 8-12 hours a week) or the [8-12 week interview intensive](plans/8-12-week-interview-intensive.md).
-2. Work through the stages in order. Each stage README lists goals, topics, labs and a self-check. Don't move on until you can pass the self-check out loud, without notes.
+2. Work through the three tiers in order. Each tier README lists learning goals, a reading list, labs, self-checks and a "you're ready when" bar. Don't move on until you can pass the self-checks out loud, without notes.
 3. Do the [labs](labs/README.md). Seven break-and-fix labs run on Docker and kind on your own machine. Reading about a full disk is not the same as filling one and finding out why `du` and `df` disagree.
 4. Tick things off in the [progress checklist](progress-checklist.md). Every self-check question has a folded answer under it; try it out loud first.
 5. When you have a target company, read its page in [companies/](companies/README.md), then confirm the actual loop with your recruiter. Loops change by team, level and location.
 
-## Stage map
+## Roadmap
 
-| Stage | Focus | You can... |
+```mermaid
+flowchart TD
+    B["<b>Beginner</b><br>Linux, networking, scripting,<br>Git, cloud basics, monitoring basics"]
+    I["<b>Intermediate</b><br>containers, Kubernetes, IaC, CI/CD,<br>observability, SLOs, incident response"]
+    A["<b>Advanced / staff</b><br>distributed systems, NALSD, reliability strategy,<br>capacity, chaos, toil, leadership"]
+    IT["<b>Interview track</b><br>rounds, question banks, mocks,<br>company pages"]
+    B -->|ready bar| I
+    I -->|ready bar| A
+    I --> IT
+    A --> IT
+    L1["Labs 02, 05"] -.-> B
+    L2["Labs 01, 03, 04, 06, 07"] -.-> I
+```
+
+| Tier | Focus | You can... |
 |---|---|---|
-| [0. Foundations](stages/stage-0-foundations/README.md) | Linux, shell, networking, Git, Python | diagnose a slow or unreachable host with a method, not guesses |
-| [1. Cloud, containers, delivery](stages/stage-1-cloud-containers-delivery/README.md) | one cloud, Docker, Kubernetes, Terraform, CI/CD | deploy, break and fix an app in a cluster, and roll it back |
-| [2. Reliability operations](stages/stage-2-reliability-operations/README.md) | observability, SLOs, incidents, on-call | define an SLO, page on burn rate, run an incident and write the postmortem |
-| [3. Distributed systems and NALSD](stages/stage-3-distributed-systems/README.md) | retries, queues, consistency, numbered design | size a system with real numbers and explain what happens when a region dies |
-| [4. Senior and staff](stages/stage-4-senior-staff/README.md) | strategy, capacity, chaos, toil, team practice, AI in ops | review a system the way a staff SRE would and write a 90-day plan |
-| [Interview track](interview/README.md) | the five round types, banks, mocks | walk into a named company's loop knowing what it weights |
+| [1. Beginner](path/1-beginner/README.md) | Linux, networking, shell, Git, Python, one cloud, monitoring basics | diagnose a slow or unreachable host with a method, not guesses |
+| [2. Intermediate](path/2-intermediate/README.md) | containers, Kubernetes, Terraform, CI/CD, observability, SLOs, incidents | deploy, break and fix an app in a cluster, page on burn rate, run an incident and write the postmortem |
+| [3. Advanced / staff](path/3-advanced/README.md) | distributed systems, NALSD, strategy, capacity, chaos, toil, leadership, AI in ops | size a system with real numbers, review it the way a staff SRE would, and lead other teams on reliability |
+| [Interview track](interview/README.md) | the five round types, banks, mocks, [commonly reported questions](interview/common-questions.md) | walk into a named company's loop knowing what it weights |
 
-The order matters. The most common advice I found from people on Reddit, X and LinkedIn was the same: don't start with Kubernetes. Linux and networking first. Stage 0 is there for that reason.
+The order matters. The most common advice I found from people on Reddit, X and LinkedIn was the same: don't start with Kubernetes. Linux and networking first. The beginner tier is there for that reason. See [path/README.md](path/README.md) for every page in each tier.
 
 ## Interview track
 
@@ -45,7 +57,7 @@ The order matters. The most common advice I found from people on Reddit, X and L
 | Lab | What breaks |
 |---|---|
 | [01 DNS failure](labs/01-dns-failure/) | cluster DNS can't resolve external names |
-| [02 Disk full and inodes](labs/02-disk-full-inodes/) | a deleted file still held open, then a million tiny files |
+| [02 Disk full and inodes](labs/02-disk-full-inodes/) | a deleted file still held open, then thousands of tiny files |
 | [03 Memory leak and OOMKill](labs/03-memory-leak-oomkill/) | a cache that never evicts |
 | [04 CrashLoopBackOff](labs/04-crashloopbackoff/) | two bugs, one hiding the other |
 | [05 TLS certificate expiry](labs/05-tls-cert-expiry/) | an expired cert, then a reload nobody did |
@@ -60,6 +72,7 @@ The order matters. The most common advice I found from people on Reddit, X and L
 
 - [Glossary](glossary.md) of the terms used across the guide
 - [FAQ](faq.md): switching careers into SRE, Google's SE vs SWE tracks, where to find level and salary data
+- [SOURCES.md](SOURCES.md): every Reddit, X, GitHub and official source checked for this guide, with what was and wasn't verified
 
 ## What this is not
 

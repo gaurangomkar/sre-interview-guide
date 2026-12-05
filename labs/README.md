@@ -2,15 +2,15 @@
 
 Seven small labs you run on your own machine. Each one starts a working system, breaks it the way real systems break, and leaves you to find out why from the symptoms. Reading about `lsof +L1` is not the same as needing it.
 
-| # | Lab | Runs on | What breaks | Stage |
+| # | Lab | Runs on | What breaks | Tier |
 |---|---|---|---|---|
-| 01 | [DNS failure](01-dns-failure/) | kind | cluster DNS can't resolve external names | 0, 1 |
-| 02 | [Disk full and inode exhaustion](02-disk-full-inodes/) | docker compose | a deleted file that's still open; then a million tiny files | 0 |
-| 03 | [Memory leak and OOMKill](03-memory-leak-oomkill/) | kind | a cache that never evicts, killed at its limit | 1 |
-| 04 | [CrashLoopBackOff](04-crashloopbackoff/) | kind | two separate bugs, one hiding the other | 1 |
-| 05 | [TLS certificate expiry](05-tls-cert-expiry/) | docker compose | an expired cert, then a reload nobody did | 0, 1 |
-| 06 | [Bad deploy and rollback](06-bad-deploy-rollback/) | kind | a release that passes its probe and fails every request | 1, 2 |
-| 07 | [Noisy alert and SLO burn](07-slo-burn-alerting/) | docker compose, Prometheus, Grafana | an alert that pages on every single 500 | 2 |
+| 01 | [DNS failure](01-dns-failure/) | kind | cluster DNS can't resolve external names | beginner, intermediate |
+| 02 | [Disk full and inode exhaustion](02-disk-full-inodes/) | docker compose | a deleted file that's still open; then thousands of tiny files use up every inode | beginner |
+| 03 | [Memory leak and OOMKill](03-memory-leak-oomkill/) | kind | a cache that never evicts, killed at its limit | intermediate |
+| 04 | [CrashLoopBackOff](04-crashloopbackoff/) | kind | two separate bugs, one hiding the other | intermediate |
+| 05 | [TLS certificate expiry](05-tls-cert-expiry/) | docker compose | an expired cert, then a reload nobody did | beginner |
+| 06 | [Bad deploy and rollback](06-bad-deploy-rollback/) | kind | a release that passes its probe and fails every request | intermediate |
+| 07 | [Noisy alert and SLO burn](07-slo-burn-alerting/) | docker compose, Prometheus, Grafana | an alert that pages on every single 500 | intermediate |
 
 ## What you need
 

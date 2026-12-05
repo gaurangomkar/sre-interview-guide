@@ -97,4 +97,4 @@ Why 14.4? With 30-day budgets, burning at 14.4x for 1 hour uses 14.4 / 720 = 2% 
 - Add a latency SLO: 99% of requests faster than 100 ms. Use the histogram buckets (`http_request_duration_seconds_bucket{le="0.1"}`), then test it with `echo 200 > control/latency_ms`.
 - Add an "error budget remaining" panel to the dashboard for a 30-day window.
 - Read the multiwindow section of the Workbook chapter again and explain to someone why a single 1-hour window at 14.4x is slow to reset.
-- Background: [stages/stage-2-reliability-operations/slos.md](../../stages/stage-2-reliability-operations/slos.md).
+- Background: [path/2-intermediate/slos.md](../../path/2-intermediate/slos.md).

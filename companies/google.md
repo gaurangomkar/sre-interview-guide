@@ -21,9 +21,20 @@ A Staff SRE-SE interviewer on Reddit said SE coding is usually "real world" (par
 
 Coding is often in a shared doc with no IDE, sometimes with the problem given verbally.
 
+### Recent reports (2024-2025)
+
+| When | Track, location | What they described | Source |
+|---|---|---|---|
+| Sep 2024 | SRE-SE L4, India | a Linux/devops pre-screen; then coding (three LeetCode-medium-style questions that got harder), troubleshooting a 502, Linux/Unix fundamentals (parent and child processes, system calls), and "design a system which pushes updates to physical devices" | [r/sre](https://www.reddit.com/r/sre/comments/1fhki82/) |
+| Jul 2025 | SE SRE, Bengaluru | a DSA phone screen; onsite system design ("design a logging system with high availability"), Linux/Unix and debugging | [Jointaro](https://www.jointaro.com/interviews/companies/google/experiences/se-sre-bengaluru-karnataka-july-1-2025-no-offer-positive-6aed3bc1/) |
+| Dec 2025 | SWE III (SRE), EMEA | 45-minute scripting screen (parse a file, then productionise the script); troubleshooting errors after a deploy, run as a simulated incident in a shared doc; a Linux round that opened with "what happens when you type a URL"; Googleyness | [toptechtransition](https://experiences.toptechtransition.com/e/google-site-reliability-engineer-interview-3f10d4) |
+| Aug 2026 | SRE-SWE L3 | three coding rounds and a behavioural round | [r/leetcode](https://www.reddit.com/r/leetcode/comments/1w0czfm/l3_sre_at_google/) |
+
+All self-reported. The Jointaro page blocks automated checks, so I read it once and couldn't re-check it later. A LinkedIn post retelling a friend's Google SRE loop (scripting on parent and child processes and converting human-readable sizes to bytes, a three-tier architecture and debugging round, then a hiring manager round) fits the same pattern, but it's second-hand.
+
 ## What's tested
 
-- **Practical coding:** parse a log, count status codes (a 2026 comment mentioned counting 400s from a flat file, [r/sre](https://www.reddit.com/r/sre/comments/1shvm3a/lc_grind_or_advanced_k8s_to_cry_alone/)), then extend it.
+- **Practical coding:** parse a log, count status codes, then extend it. A Dec 2025 SWE III (SRE) candidate in EMEA described a 45-minute scripting screen: parse a file, then make the script production-ready ([toptechtransition](https://experiences.toptechtransition.com/e/google-site-reliability-engineer-interview-3f10d4)). A "count the 400s in a flat file" question is often repeated for Google, but I couldn't trace it to a readable first-hand post, so treat it as unverified.
 - **Linux:** interrupts, signal masks, process states, hard vs soft links, inodes, load average, zombies, traceroute, what happens to tmux when SSH drops ([Prepfully](https://prepfully.com/interview-guides/google-site-reliability-engineer)).
 - **Troubleshooting:** back-and-forth; you ask for command output, they give it. No dashboard.
 - **NALSD:** non-abstract design with real numbers, for example joining logs written in several datacenters ([SRE Workbook ch. 12](https://sre.google/workbook/non-abstract-design/), [Prepfully](https://prepfully.com/interview-guides/google-site-reliability-engineer)).
@@ -32,12 +43,15 @@ Coding is often in a shared doc with no IDE, sometimes with the problem given ve
 
 ## Prep tips
 
-- SE: [Stage 0 Linux](../stages/stage-0-foundations/linux.md), the [scenario bank](../interview/troubleshooting-scenarios.md), and practical coding daily.
+- SE: [Linux (beginner tier)](../path/1-beginner/linux.md), the [scenario bank](../interview/troubleshooting-scenarios.md), and practical coding daily.
 - SWE: DSA (mediums, some hards) in a plain doc, plus NALSD.
 - Both: work the [NALSD walkthroughs](../interview/nalsd-walkthroughs.md) with arithmetic out loud. Read Workbook chapter 12 twice.
 
 ## Sources
 
+- [r/sre: Google SRE-SE L4 experience](https://www.reddit.com/r/sre/comments/1fhki82/) (Sep 2024)
+- [Jointaro: Google SE SRE, Bengaluru](https://www.jointaro.com/interviews/companies/google/experiences/se-sre-bengaluru-karnataka-july-1-2025-no-offer-positive-6aed3bc1/) (Jul 2025)
+- [toptechtransition: Google SRE interview](https://experiences.toptechtransition.com/e/google-site-reliability-engineer-interview-3f10d4) (Dec 2025)
 - [r/sre: SRE SE @google](https://www.reddit.com/r/sre/comments/1hzm5s3/sre_se_google/) (Jan 2025; removed by moderators since)
 - [r/leetcode: L3 SRE at Google](https://www.reddit.com/r/leetcode/comments/1w0czfm/l3_sre_at_google/) (Aug 2026)
 - [r/sre: LC grind or advanced K8s](https://www.reddit.com/r/sre/comments/1shvm3a/lc_grind_or_advanced_k8s_to_cry_alone/) (Apr 2026)

@@ -22,7 +22,7 @@ Coding fundamentals, cloud and DR thinking, and (you'd expect) real IaC fluency.
 
 ## Prep tips
 
-- Terraform state, modules and drift ([IaC](../stages/stage-1-cloud-containers-delivery/iac.md)).
+- Terraform state, modules and drift ([IaC](../path/2-intermediate/iac.md)).
 - A disaster-recovery story with RPO/RTO numbers.
 - Python for coding rounds.
 

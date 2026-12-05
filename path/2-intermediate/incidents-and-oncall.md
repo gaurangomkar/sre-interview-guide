@@ -1,6 +1,6 @@
 # Incidents and on-call
 
-The r/sre FAQ has a line I like: you become an SRE when you start to champion production health, and "being oncall and flailing during some major outages can be a fast track" ([r/sre FAQ](https://www.reddit.com/r/sre/comments/1kqlh9u/faq_how_does_one_become_an_sre/)). If you've never been on call, the game days in this stage are the closest substitute.
+The r/sre FAQ has a line I like: you become an SRE when you start to champion production health, and "being oncall and flailing during some major outages can be a fast track" ([r/sre FAQ](https://www.reddit.com/r/sre/comments/1kqlh9u/faq_how_does_one_become_an_sre/)). If you've never been on call, the game days in this tier are the closest substitute.
 
 ## What to understand
 

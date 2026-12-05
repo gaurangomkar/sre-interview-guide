@@ -24,7 +24,7 @@ Method, narration and not jumping to conclusions. Getting the "answer" matters l
 
 ## Topics they probe
 
-From Prepfully's list and candidate reports: interrupts, signal masks, process states, hard vs soft links, inodes, load average, zombies, traceroute, what happens to tmux when SSH drops, fork/exec, file descriptors, virtual memory, page cache, OOM killer, `/proc`, how the shell runs a command, systemd. All covered in [Stage 0 Linux](../../stages/stage-0-foundations/linux.md).
+From Prepfully's list and candidate reports: interrupts, signal masks, process states, hard vs soft links, inodes, load average, zombies, traceroute, what happens to tmux when SSH drops, fork/exec, file descriptors, virtual memory, page cache, OOM killer, `/proc`, how the shell runs a command, systemd. All covered in [Linux (beginner tier)](../../path/1-beginner/linux.md).
 
 ## Practice
 

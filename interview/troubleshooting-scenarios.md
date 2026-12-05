@@ -91,7 +91,7 @@ Follow-up: add `copytruncate` or a `postrotate` reload to the logrotate config, 
 
 `ps` shows forty processes in `D` state, all with `wchan` in `nfs_*` or `rpc_wait_bit_killable`. `/proc/<pid>/stack` confirms they're waiting on NFS. `dmesg` has `nfs: server filer01 not responding, still trying`. The mount is `hard`, so processes wait forever rather than getting an error.
 
-Mitigation: fix or fail over the NFS server, and the processes resume by themselves. If it can't come back, the host needs a reboot: `kill -9` does nothing to them. Follow-up: is a hard mount right for this workload? Add monitoring on NFS latency, and remove the NFS dependency from the request path if you can.
+Mitigation: fix or fail over the NFS server, and the processes resume by themselves. If it can't come back, `kill -9` may clear some of them, because many NFS waits (like `rpc_wait_bit_killable`) are `TASK_KILLABLE` ([LWN](https://lwn.net/Articles/288056/)), but anything in a plain uninterruptible wait stays stuck. `umount -f` (or a lazy `umount -l`) can help; often the host needs a reboot. Follow-up: is a hard mount right for this workload? Add monitoring on NFS latency, and remove the NFS dependency from the request path if you can.
 
 </details>
 
@@ -215,7 +215,7 @@ Mitigation: restart the app to buy time. Fix: one shared client with a connectio
 
 ## 11. CrashLoopBackOff, exit 137, failed liveness, Service with no endpoints
 
-- **Path:** `kubectl get pods` → `describe pod` (Last State, reason, exit code, events) → `logs --previous` → exit 137 with `OOMKilled` means memory limit; 137 without it may be a liveness kill (SIGKILL after failed probes) → for no traffic: `kubectl get endpoints` and compare selector to pod labels; check readiness.
+- **Path:** `kubectl get pods` → `describe pod` (Last State, reason, exit code, events) → `logs --previous` → exit 137 with `OOMKilled` means memory limit; 137 without it may be a liveness kill (SIGKILL after failed probes) → for no traffic: `kubectl get endpointslices -l kubernetes.io/service-name=<svc>` (plain `get endpoints` still works but is deprecated) and compare selector to pod labels; check readiness.
 - **Watch for:** raising the memory limit without checking for a leak.
 - **Mitigate:** roll back the deployment; temporarily relax the probe or raise the limit while you find the cause.
 - **Say:** "137 is 128 plus 9, so something sent SIGKILL. Either the OOM killer or the kubelet after liveness failures. `describe` tells me which."
@@ -338,7 +338,7 @@ Mitigation: let the lag drain if the business can tolerate the delay; otherwise 
 
 Errors in all three regions began within the same minute. Dashboards are ten minutes behind because the metrics pipeline is overloaded by the error spike. Synthetic checks and the load balancer logs confirm about 40% 500s. The only global change in the last hour was a feature flag config push at 09:58. Roll it back and errors drop within three minutes. Then fix the config validation that let a malformed rule through, and stage config pushes by region.
 
-On the way: name an incident commander, a communications lead and someone working on the dashboards, and post status updates every 15-30 minutes. The Cloudflare July 2019 outage is a real example of one global change hitting everything at once; see [postmortems to study](../stages/stage-3-distributed-systems/postmortems-to-study.md).
+On the way: name an incident commander, a communications lead and someone working on the dashboards, and post status updates every 15-30 minutes. The Cloudflare July 2019 outage is a real example of one global change hitting everything at once; see [postmortems to study](../path/3-advanced/postmortems-to-study.md).
 
 </details>
 

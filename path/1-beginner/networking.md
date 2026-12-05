@@ -50,6 +50,8 @@ No connection, no retransmission. DNS mostly uses UDP (falls back to TCP for lar
 - Handshake: client hello (with SNI), server certificate, key exchange, finished. TLS 1.3 does it in one round trip.
 - Certificate chain: leaf → intermediate → trusted root. A missing intermediate works in some clients and fails in others.
 - Common failures: expired cert, wrong hostname (SAN), missing intermediate, client doesn't trust the CA, clock skew, SNI not sent, protocol/cipher mismatch.
+- Certificate lifetimes are getting short. The maximum lifetime of a public cert was 398 days until March 2026; it now steps down in stages to 47 days by March 2029 ([CA/B Forum ballot SC-081](https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/)); Let's Encrypt is going to 45 days ([announcement](https://letsencrypt.org/2025/12/02/from-90-to-45/)). Expect "how do you make sure certs never expire?" with automation (ACME, cert-manager) and expiry monitoring as the answer.
+- HTTP/3 runs over QUIC on UDP 443, with TLS 1.3 built in. If a firewall blocks UDP 443, browsers fall back to HTTP/2 over TCP, so "works but slower from one office" can be a QUIC problem.
 - `openssl s_client -connect host:443 -servername host`, `curl -v`.
 
 ### HTTP

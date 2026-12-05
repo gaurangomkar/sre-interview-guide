@@ -25,7 +25,7 @@ Things worth your time, grouped by what they're good for. I link to these instea
 
 ## Roadmaps
 
-- [sub-zero.dev SRE roadmap](https://sub-zero.dev/guides/sre-roadmap): the best short prose roadmap I found. Same order as this guide, and it insists each stage should end with something you ran and broke.
+- [sub-zero.dev SRE roadmap](https://sub-zero.dev/guides/sre-roadmap): the best short prose roadmap I found. Same order as this guide, and it insists each step should end with something you ran and broke.
 - [roadmap.sh DevOps](https://roadmap.sh/devops): good tool order; light on reliability practice.
 - X threads with 12-month plans, for example [Willie The SRE Guy](https://x.com/willie_sre/status/2053435036251128258) and [CodeCrafters](https://x.com/CodeCrafters11/status/2088244730576371743).
 
@@ -33,7 +33,7 @@ Things worth your time, grouped by what they're good for. I link to these instea
 
 | Repo | Good for |
 |---|---|
-| [bregman-arie/devops-exercises](https://github.com/bregman-arie/devops-exercises) | a huge drill bank of questions and exercises. Its own FAQ says most questions don't represent real interviews. |
+| [bregman-arie/devops-exercises](https://github.com/bregman-arie/devops-exercises) | a huge drill bank of questions and exercises. Its own FAQ warns not to assume your interview will include similar questions. |
 | [mxssl/sre-interview-prep-guide](https://github.com/mxssl/sre-interview-prep-guide) | a checklist of links by topic |
 | [dastergon/awesome-sre](https://github.com/dastergon/awesome-sre) | curated SRE reading |
 | [upgundecha/howtheysre](https://github.com/upgundecha/howtheysre) | how companies practise SRE |
@@ -41,6 +41,12 @@ Things worth your time, grouped by what they're good for. I link to these instea
 | [donnemartin/system-design-primer](https://github.com/donnemartin/system-design-primer) | system design building blocks (product-style) |
 | [alex/what-happens-when](https://github.com/alex/what-happens-when) | the URL question, answered in depth |
 | [danluu/post-mortems](https://github.com/danluu/post-mortems) | public postmortems |
+| [chassing/linux-sysadmin-interview-questions](https://github.com/chassing/linux-sysadmin-interview-questions) | Linux sysadmin questions from easy to hard, no answers; good for beginner-tier self-testing |
+| [trimstray/test-your-sysadmin-skills](https://github.com/trimstray/test-your-sysadmin-skills) | similar questions with answers for many of them; last updated 2024 |
+| [trimstray/the-book-of-secret-knowledge](https://github.com/trimstray/the-book-of-secret-knowledge) | a very large list of CLI tools, one-liners and references |
+| [jlevy/the-art-of-command-line](https://github.com/jlevy/the-art-of-command-line) | command-line fluency on one page |
+| [MichaelCade/90DaysOfDevOps](https://github.com/MichaelCade/90DaysOfDevOps) | a day-by-day DevOps learning journal; useful alongside the intermediate tier |
+| [milanm/DevOps-Roadmap](https://github.com/milanm/DevOps-Roadmap) | another tool-ordered roadmap with links |
 
 ## Performance and debugging
 

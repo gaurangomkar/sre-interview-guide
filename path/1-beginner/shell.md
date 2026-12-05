@@ -40,7 +40,7 @@ lsof +L1
 1. Do OverTheWire Bandit up to level 20 or so.
 2. Write a backup script: tar a directory into a timestamped file, keep the last 7, log what it did. Use `set -euo pipefail`, `trap`, `mktemp`. Run it from cron. Break it (remove write permission on the target) and make sure it fails loudly.
 3. Run [ShellCheck](https://www.shellcheck.net/) on every script you write. Fix what it finds.
-4. Take your Nginx log from the Stage 0 lab and answer five questions with one-liners: requests per minute, top paths, 5xx count, slowest requests, unique user agents.
+4. Take your Nginx log from the beginner-tier lab and answer five questions with one-liners: requests per minute, top paths, 5xx count, slowest requests, unique user agents.
 
 A LinkedIn post by Sai Chowdary Kukkapalli put it well: type the scripts, run them, break them, fix them. Reading scripts doesn't teach you much.
 

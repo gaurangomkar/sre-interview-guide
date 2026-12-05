@@ -25,7 +25,7 @@ Production Linux and AWS, observability, incident handling, resilience of paymen
 
 ## Prep tips
 
-- [Stage 0 Linux](../stages/stage-0-foundations/linux.md) and AWS networking ([cloud](../stages/stage-1-cloud-containers-delivery/cloud.md)).
+- [Linux (beginner tier)](../path/1-beginner/linux.md) and AWS networking ([cloud basics](../path/1-beginner/cloud-basics.md)).
 - Payments reliability even if the round is Linux/AWS heavy: [multi-region payments walkthrough](../interview/nalsd-walkthroughs.md#5-multi-region-payments-api-with-idempotency).
 - Expect a long process. Keep other options moving.
 

@@ -11,7 +11,7 @@ The Linux round is where SRE interviews differ most from SWE interviews. Google'
 - **Zombie:** the child exited but the parent hasn't called `wait()`. It holds a PID and an entry in the process table, nothing else. You can't kill a zombie; you fix or kill the parent.
 - **Orphan:** the parent died first. It gets re-parented to PID 1 (or a subreaper), which reaps it.
 - **Process states** in `ps`/`top`: `R` running/runnable, `S` interruptible sleep, `D` uninterruptible sleep (usually waiting on I/O, often NFS or a dying disk), `Z` zombie, `T` stopped.
-- A process stuck in `D` ignores signals, including SIGKILL, until the I/O returns. That's a common interview question.
+- A process stuck in `D` ignores signals, including SIGKILL, until the I/O returns. That's a common interview question. One nuance worth knowing: since Linux 2.6.25 many waits (NFS among them) use `TASK_KILLABLE`, which shows as `D` but does wake up for a fatal signal like SIGKILL ([LWN](https://lwn.net/Articles/288056/)). So `kill -9` sometimes works on a `D` process and sometimes doesn't, depending on where in the kernel it's stuck.
 
 ### Signals
 
@@ -112,7 +112,7 @@ Tools to be fluent with: `top`/`htop`, `vmstat`, `mpstat`, `pidstat`, `iostat`, 
    <details>
    <summary>Answer</summary>
 
-   SIGTERM (15) asks the process to exit and can be caught, so it can clean up. SIGKILL (9) can't be caught or ignored; the kernel removes the process. SIGKILL seems not to work when the process is in uninterruptible sleep (D state, stuck in the kernel waiting on I/O such as a dead NFS server) or is already a zombie. The kill is delivered when the syscall returns, which may be never. Also, PID 1 in a container ignores signals it has no handler for, though SIGKILL from the parent namespace still works.
+   SIGTERM (15) asks the process to exit and can be caught, so it can clean up. SIGKILL (9) can't be caught or ignored; the kernel removes the process. SIGKILL seems not to work when the process is in uninterruptible sleep (D state, stuck in the kernel waiting on I/O such as a dead disk or a hung NFS server) or is already a zombie. Waits marked `TASK_KILLABLE`, which many NFS paths use, do give way to SIGKILL; plain `TASK_UNINTERRUPTIBLE` waits don't. The kill is delivered when the syscall returns, which may be never. Also, PID 1 in a container ignores signals it has no handler for, though SIGKILL from the parent namespace still works.
 
    </details>
 

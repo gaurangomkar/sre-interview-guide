@@ -24,7 +24,7 @@ Pythonic coding, systematic incident handling, resume depth, communication and i
 
 ## Prep tips
 
-- Python internals, not just syntax ([programming](../stages/stage-0-foundations/programming.md)).
+- Python internals, not just syntax ([programming](../path/1-beginner/programming.md)).
 - [Scenario 2](../interview/troubleshooting-scenarios.md#2-checkout-error-rate-jumped-right-after-a-deploy) (errors after a deploy).
 - Influence-without-authority stories ([STAR bank](../interview/star-bank.md)). Take the behavioural rounds as seriously as the technical ones.
 

@@ -1,6 +1,6 @@
 # Interview track
 
-Do this after the stages, or alongside them if you already work in production. The goal is to walk into a specific company's loop knowing what it tests and having practised each round under time.
+Start this once you've passed the intermediate tier. If you already work in production, run it alongside the advanced tier. The goal is to walk into a specific company's loop knowing what it tests and having practised each round under time.
 
 ## Step 1: find out which track you're interviewing for
 
@@ -27,6 +27,8 @@ A typical senior SRE loop is a recruiter or hiring-manager screen, a technical s
 | Networking | [rounds/networking.md](rounds/networking.md) | request-path walkthroughs |
 | Design / NALSD | [rounds/design.md](rounds/design.md) | [walkthroughs with numbers](nalsd-walkthroughs.md) |
 | Behavioural | [rounds/behavioural.md](rounds/behavioural.md) | [STAR bank](star-bank.md) |
+
+For questions candidates have actually reported, grouped by topic and linked to their sources, see [commonly reported questions](common-questions.md).
 
 SLOs, observability and incidents don't usually get their own round; they show up inside troubleshooting, design and behavioural. Know the [error-budget math](cheatsheets/error-budget-math.md) cold.
 

@@ -24,7 +24,7 @@ Networking (DNS, TCP, TLS, HTTP), hands-on Linux, and either practical or algori
 
 ## Prep tips
 
-- [Stage 0 networking](../stages/stage-0-foundations/networking.md) until the URL question is easy.
+- [Networking (beginner tier)](../path/1-beginner/networking.md) until the URL question is easy.
 - Practise CTF-style Linux challenges ([OverTheWire Bandit](https://overthewire.org/wargames/bandit/) is a decent warm-up).
 - Ask the recruiter about the coding format.
 

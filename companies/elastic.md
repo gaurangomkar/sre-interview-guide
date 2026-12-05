@@ -22,7 +22,7 @@ Specific questions per round weren't published. Don't trust anything that claims
 
 ## Prep tips
 
-- Kubernetes depth ([Stage 1](../stages/stage-1-cloud-containers-delivery/kubernetes.md)).
+- Kubernetes depth ([Kubernetes](../path/2-intermediate/kubernetes.md)).
 - Practise giving complete answers without being prompted: context, what you did, why, trade-offs, result.
 
 ## Sources

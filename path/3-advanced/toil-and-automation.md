@@ -11,7 +11,7 @@
 
 ## Lab
 
-List every manual task you did during the Stage 2 game day and the following week. Pick one and automate it, with a dry-run mode and a log of what it did.
+List every manual task you did during the intermediate-tier game day and the following week. Pick one and automate it, with a dry-run mode and a log of what it did.
 
 ## Self-check questions
 
@@ -38,7 +38,7 @@ List every manual task you did during the Stage 2 game day and the following wee
    <details>
    <summary>Answer</summary>
 
-   AWS's S3 outage in February 2017: a command to remove a small number of servers had a typo and removed far more, taking out subsystems S3 needed. AWS's fix included making the tool remove capacity more slowly and refuse to go below a minimum. See the [AWS summary](https://aws.amazon.com/message/41926/) and [postmortems to study](../stage-3-distributed-systems/postmortems-to-study.md). Automation runs fast and at scale, so it needs rate limits and safety checks that a careful human would apply.
+   AWS's S3 outage in February 2017: a command to remove a small number of servers had a typo and removed far more, taking out subsystems S3 needed. AWS's fix included making the tool remove capacity more slowly and refuse to go below a minimum. See the [AWS summary](https://aws.amazon.com/message/41926/) and [postmortems to study](../3-advanced/postmortems-to-study.md). Automation runs fast and at scale, so it needs rate limits and safety checks that a careful human would apply.
 
    </details>
 
