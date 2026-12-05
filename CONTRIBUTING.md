@@ -17,6 +17,9 @@ The company pages are only as good as their sources. If you've interviewed somew
 - Mark reconstructions and aggregator summaries as such.
 - Don't invent rounds to fill a gap. "Unknown" is a fine answer.
 - No copying text from other repos or paywalled posts. Summarise in your own words and link.
+- Only put words in quotation marks if you've read them in the original. If you could only see a post or comment through search results, say so.
+- Add new sources to [SOURCES.md](SOURCES.md) with a status (verified, via search, not re-checked or unverified).
+- New pages go in the tier they belong to under [path/](path/README.md); update that tier's README and the [progress checklist](progress-checklist.md).
 
 ## Style
 
