@@ -1,0 +1,9 @@
+# Single-node cluster for the labs.
+# nftables mode avoids needing the xt_statistic kernel module, which some
+# VMs and minimal kernels don't ship.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+networking:
+  kubeProxyMode: nftables
+nodes:
+  - role: control-plane

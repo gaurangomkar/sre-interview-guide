@@ -1,0 +1,51 @@
+# SLO: 99% of checkout requests succeed (error budget = 1%).
+#
+# Burn-rate alerts from the SRE Workbook, chapter 5, with every window
+# divided by 12 so you can watch them fire in minutes instead of hours:
+#   page:   1h and 5m  at 14.4x  ->  5m and 25s (rounded to 30s)
+#   page:   6h and 30m at 6x     ->  30m and 2m30s
+#   ticket: 3d and 6h  at 1x     ->  6h and 30m
+# In a real system use the unscaled windows.
+groups:
+  - name: checkout-slo-recording
+    rules:
+      - record: checkout:error_ratio:rate30s
+        expr: sum(rate(http_requests_total{job="checkout",code=~"5.."}[30s])) / sum(rate(http_requests_total{job="checkout"}[30s]))
+      - record: checkout:error_ratio:rate2m30s
+        expr: sum(rate(http_requests_total{job="checkout",code=~"5.."}[2m30s])) / sum(rate(http_requests_total{job="checkout"}[2m30s]))
+      - record: checkout:error_ratio:rate5m
+        expr: sum(rate(http_requests_total{job="checkout",code=~"5.."}[5m])) / sum(rate(http_requests_total{job="checkout"}[5m]))
+      - record: checkout:error_ratio:rate30m
+        expr: sum(rate(http_requests_total{job="checkout",code=~"5.."}[30m])) / sum(rate(http_requests_total{job="checkout"}[30m]))
+      - record: checkout:error_ratio:rate6h
+        expr: sum(rate(http_requests_total{job="checkout",code=~"5.."}[6h])) / sum(rate(http_requests_total{job="checkout"}[6h]))
+
+  - name: checkout-slo-alerts
+    rules:
+      - alert: CheckoutErrorBudgetFastBurn
+        expr: |
+          checkout:error_ratio:rate5m > (14.4 * 0.01)
+          and
+          checkout:error_ratio:rate30s > (14.4 * 0.01)
+        labels:
+          severity: page
+        annotations:
+          summary: "checkout is burning its error budget at 14x or more"
+      - alert: CheckoutErrorBudgetBurn
+        expr: |
+          checkout:error_ratio:rate30m > (6 * 0.01)
+          and
+          checkout:error_ratio:rate2m30s > (6 * 0.01)
+        labels:
+          severity: page
+        annotations:
+          summary: "checkout is burning its error budget at 6x or more"
+      - alert: CheckoutErrorBudgetSlowBurn
+        expr: |
+          checkout:error_ratio:rate6h > (1 * 0.01)
+          and
+          checkout:error_ratio:rate30m > (1 * 0.01)
+        labels:
+          severity: ticket
+        annotations:
+          summary: "checkout is using error budget faster than it accrues"

@@ -14,8 +14,9 @@ I'm a Lead SRE. I put this together because the existing material splits into tw
 
 1. Pick a plan: the [12-month zero-to-hero plan](plans/12-month-zero-to-hero.md) (part-time, about 8-12 hours a week) or the [8-12 week interview intensive](plans/8-12-week-interview-intensive.md).
 2. Work through the stages in order. Each stage README lists goals, topics, labs and a self-check. Don't move on until you can pass the self-check out loud, without notes.
-3. Do the labs. Reading about a full disk is not the same as filling one and finding out why `du` and `df` disagree.
-4. When you have a target company, read its page in [companies/](companies/README.md), then confirm the actual loop with your recruiter. Loops change by team, level and location.
+3. Do the [labs](labs/README.md). Seven break-and-fix labs run on Docker and kind on your own machine. Reading about a full disk is not the same as filling one and finding out why `du` and `df` disagree.
+4. Tick things off in the [progress checklist](progress-checklist.md). Every self-check question has a folded answer under it; try it out loud first.
+5. When you have a target company, read its page in [companies/](companies/README.md), then confirm the actual loop with your recruiter. Loops change by team, level and location.
 
 ## Stage map
 
@@ -37,11 +38,28 @@ The order matters. The most common advice I found from people on Reddit, X and L
 - [NALSD walkthroughs with numbers](interview/nalsd-walkthroughs.md)
 - [STAR story bank](interview/star-bank.md)
 - [Cheat sheets](interview/cheatsheets/)
-- [Mock interview scripts](interview/mocks.md)
+- [Mock interview scripts](interview/mocks.md) with an interviewer script and scoring rubric for each round
+
+## Labs
+
+| Lab | What breaks |
+|---|---|
+| [01 DNS failure](labs/01-dns-failure/) | cluster DNS can't resolve external names |
+| [02 Disk full and inodes](labs/02-disk-full-inodes/) | a deleted file still held open, then a million tiny files |
+| [03 Memory leak and OOMKill](labs/03-memory-leak-oomkill/) | a cache that never evicts |
+| [04 CrashLoopBackOff](labs/04-crashloopbackoff/) | two bugs, one hiding the other |
+| [05 TLS certificate expiry](labs/05-tls-cert-expiry/) | an expired cert, then a reload nobody did |
+| [06 Bad deploy and rollback](labs/06-bad-deploy-rollback/) | a release that passes its probe and fails every request |
+| [07 Noisy alert and SLO burn](labs/07-slo-burn-alerting/) | an alert that pages on every single 500 |
 
 ## Companies
 
 [companies/README.md](companies/README.md) has the comparison table for all 36 companies: coding style, how much Linux, design style, how often Kubernetes comes up, the round that stands out, and how good the evidence is. Each company page is graded **strong**, **moderate** or **thin**. Thin pages say what isn't known instead of guessing.
+
+## Also in here
+
+- [Glossary](glossary.md) of the terms used across the guide
+- [FAQ](faq.md): switching careers into SRE, Google's SE vs SWE tracks, where to find level and salary data
 
 ## What this is not
 
