@@ -8,7 +8,9 @@
     // allow bold lines used as labels
     "MD036": false,
     // compact table delimiter rows (|---|) are fine
-    "MD060": false
+    "MD060": false,
+    // collapsible answers use <details>; <br> is used inside table cells
+    "MD033": { "allowed_elements": ["details", "summary", "br"] }
   },
   "ignores": ["node_modules/**"]
 }
