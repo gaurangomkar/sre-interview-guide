@@ -11,7 +11,7 @@ Learn it after Linux and containers, not before. A common line on r/kubernetes: 
 - **StatefulSet:** stable identity and storage, for databases and the like.
 - **DaemonSet:** one pod per node (log shippers, node agents).
 - **Service:** stable virtual IP and DNS name in front of pods chosen by a **label selector**. Types: ClusterIP, NodePort, LoadBalancer. A Service with the wrong selector has no endpoints.
-- **Ingress / Gateway API:** HTTP routing from outside into Services.
+- **Ingress / Gateway API:** HTTP routing from outside into Services. Gateway API is the newer, more expressive option. The community ingress-nginx controller, which many tutorials still use, is being retired: best-effort maintenance ended in March 2026 with no further releases or security fixes ([Kubernetes blog](https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/)). Expect a "how would you migrate off it" question; [Gateway API](https://gateway-api.sigs.k8s.io/) is the usual answer.
 - **ConfigMap / Secret:** config and credentials. Secrets are base64, not encrypted, unless you set up encryption at rest.
 - **Probes:** readiness (should this pod get traffic?), liveness (should it be restarted?), startup. A bad liveness probe causes restart loops; a bad readiness probe silently removes pods from the Service.
 - **Requests and limits:** requests drive scheduling; limits drive throttling and OOM kills.
@@ -31,7 +31,7 @@ Learn it after Linux and containers, not before. A common line on r/kubernetes: 
 1. `kubectl get pods -o wide` → status, restarts, node.
 2. `kubectl describe pod` → events (image pull errors, failed scheduling, probe failures, OOMKilled).
 3. `kubectl logs` and `kubectl logs --previous` (the crashed container's logs).
-4. `kubectl get endpoints <svc>` (or EndpointSlices) → is the Service pointing at anything?
+4. `kubectl get endpointslices -l kubernetes.io/service-name=<svc>` → is the Service pointing at anything? The older `kubectl get endpoints` still works but the v1 Endpoints API is deprecated since Kubernetes 1.33 and prints a warning ([Kubernetes blog](https://kubernetes.io/blog/2025/04/24/endpoints-deprecation/)).
 5. `kubectl exec` / `kubectl debug` → test DNS and connectivity from inside.
 6. `kubectl describe node` → conditions and allocated resources.
 
@@ -51,7 +51,7 @@ A LinkedIn post by Aditya Jaiswal on node conditions (NotReady, MemoryPressure a
 
 ## Labs
 
-1. kind or k3s cluster. Deploy your app with requests, limits, probes, a Service and an Ingress.
+1. kind or k3s cluster. Deploy your app with requests, limits, probes, a Service and an Ingress or a Gateway (Envoy Gateway, Cilium or another Gateway API implementation).
 2. Break the Service selector. Find it using only `kubectl`.
 3. Set the readiness probe to a path that 404s. Notice the pods run but get no traffic.
 4. Set the liveness probe too aggressive. Watch restarts climb.

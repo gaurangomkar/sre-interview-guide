@@ -39,7 +39,7 @@ The [12-month plan](plans/12-month-zero-to-hero.md) assumes 8-12 hours a week fr
 
 ### Do I need to grind LeetCode?
 
-It depends on the track. For Google SRE-SWE, yes: you're held to the SWE coding bar. For most SRE, DevOps and platform roles, coding rounds are practical (parse a log, call an API, automate a task). A 2026 r/sre thread on exactly this question had people describing practical tasks like counting status codes from a flat file ([r/sre](https://www.reddit.com/r/sre/comments/1shvm3a/lc_grind_or_advanced_k8s_to_cry_alone/)). Check the [company page](companies/README.md) and ask the recruiter. See [coding round](interview/rounds/coding.md).
+It depends on the track. For Google SRE-SWE, yes: you're held to the SWE coding bar. For most SRE, DevOps and platform roles, coding rounds are practical (parse a log, call an API, automate a task). Not everywhere, though: one 2026 r/sre commenter who interviewed at eight companies said it was LeetCode "90% of the time" ([r/sre](https://www.reddit.com/r/sre/comments/1shvm3a/lc_grind_or_advanced_k8s_to_cry_alone/)). Check the [company page](companies/README.md) and ask the recruiter. See [coding round](interview/rounds/coding.md).
 
 ## What's the difference between the SRE-SE and SRE-SWE tracks?
 
@@ -54,7 +54,7 @@ Reports from candidates that look contradictory ("it was all LeetCode" and "it w
 
 **Which one should you aim for?** If you're comfortable with algorithm problems at the SWE bar, SWE keeps more doors open. If your strength is systems and you'd rather spend prep time on Linux and troubleshooting, SE plays to it. Ask the recruiter which track the role is before you start preparing; people regularly prepare for the wrong one.
 
-Other companies mostly don't split SRE like this, but the same tension shows up. Meta's PE role is one interview bar across teams, leaning towards systems, and PEs usually can't switch to SWE without interviewing ([r/sre, Jan 2026](https://www.reddit.com/r/sre/comments/1q11sgz/google_sreswe_to_meta_pe/)).
+Other companies mostly don't split SRE like this, but the same tension shows up. Meta's PE role leans towards systems (Linux, kernel, networking). Replies in a Jan 2026 r/sre thread said it's one interview bar across PE teams and that moving from PE to SWE means interviewing again; I could only read those replies through search snippets, so treat that as unverified ([r/sre](https://www.reddit.com/r/sre/comments/1q11sgz/google_sreswe_to_meta_pe/)).
 
 ## Levels and salary
 

@@ -62,6 +62,8 @@ Things that commonly go wrong during a real renewal:
 
 What would have caught it: monitoring the served cert's expiry (the Prometheus [blackbox exporter](https://github.com/prometheus/blackbox_exporter) exposes `probe_ssl_earliest_cert_expiry`), alerting at 21 days and again at 7, and automating renewal (ACME / cert-manager) so humans aren't part of the loop.
 
+This matters more every year. Under CA/Browser Forum ballot SC-081, the maximum lifetime of a public TLS certificate drops from 398 days in steps starting in March 2026, down to 47 days by March 2029 ([CA/B Forum](https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/)). Let's Encrypt is moving from 90-day to 45-day certificates by 2028 ([Let's Encrypt](https://letsencrypt.org/2025/12/02/from-90-to-45/)). At those lifetimes, manual renewal stops being an option.
+
 </details>
 
 ## Cleanup
