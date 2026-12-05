@@ -1,0 +1,22 @@
+# Link checker config for lychee (https://lychee.cli.rs)
+max_retries = 2
+timeout = 30
+accept = ["200..=299", "403", "429"]
+user_agent = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
+
+# These sites block automated checks or rate-limit CI runners.
+# Check them by hand when they change.
+exclude = [
+  '^https://www\.glassdoor\.',
+  '^https://www\.jointaro\.com',
+  '^https://www\.teamblind\.com',
+  '^https://leetcode\.com',
+  '^https://www\.linkedin\.com',
+  '^https://x\.com',
+  '^https://www\.reddit\.com',
+  '^https://dataford\.io',
+  '^https://www\.datainterview\.com',
+  '^https://www\.atlassian\.com',
+  '^https://devopsnetwork\.in',
+  '^https://bytes\.swiggy\.com',
+]
