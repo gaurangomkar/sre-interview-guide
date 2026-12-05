@@ -15,7 +15,7 @@ You don't need Git internals for interviews. You do need to work in a team repo 
 ## Labs
 
 1. Do [Learn Git Branching](https://learngitbranching.js.org/) up to the rebase levels.
-2. Put all your Stage 0 labs in a repo. Use a branch and PR for each lab, even if you're the only reviewer.
+2. Put all your beginner-tier labs in a repo. Use a branch and PR for each lab, even if you're the only reviewer.
 3. Create a merge conflict on purpose and resolve it.
 4. Lose a commit with `git reset --hard` and get it back with `git reflog`.
 5. Add a pre-commit hook that runs ShellCheck on `*.sh`.

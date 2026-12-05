@@ -21,7 +21,7 @@ Terraform for provisioning, Ansible (or similar) for configuring hosts. HashiCor
 
 ## Labs
 
-1. Terraform the network, VM/cluster and database from the [cloud](cloud.md) lab. Remote state with locking.
+1. Terraform the network, VM/cluster and database from the [cloud basics](../1-beginner/cloud-basics.md) lab. Remote state with locking.
 2. Change a security group in the console. Run `plan` and read what it wants to do.
 3. Rename a resource in code and use a `moved` block so Terraform doesn't destroy it.
 4. Add `terraform fmt -check`, `validate` and `plan` to CI on pull requests.

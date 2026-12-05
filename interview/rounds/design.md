@@ -33,4 +33,4 @@ Prepare the first two by default. Prepare the third if the recruiter says so.
 | 40-50 | Operations: SLIs, alerts, rollout, capacity. |
 | 50-60 | Their follow-ups, usually "now 10x the load" or "now a region is gone". |
 
-Worked examples: [nalsd-walkthroughs.md](../nalsd-walkthroughs.md). Theory: [Stage 3 NALSD](../../stages/stage-3-distributed-systems/nalsd.md).
+Worked examples: [nalsd-walkthroughs.md](../nalsd-walkthroughs.md). Theory: [NALSD (advanced tier)](../../path/3-advanced/nalsd.md).

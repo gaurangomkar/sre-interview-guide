@@ -25,7 +25,7 @@ The PE bar is largely the same across PE teams and leans more toward systems fun
 
 ## Prep tips
 
-- [Stage 0 Linux](../stages/stage-0-foundations/linux.md) until you can answer 30 rapid-fire questions without notes.
+- [Linux (beginner tier)](../path/1-beginner/linux.md) until you can answer 30 rapid-fire questions without notes.
 - [File distribution walkthrough](../interview/nalsd-walkthroughs.md#2-distribute-a-file-to-10000-nodes-cheaply), out loud, no diagram.
 - Meta-tagged LeetCode mediums plus CSV-merge-style problems.
 - Stories that survive three "why"s.

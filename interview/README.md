@@ -1,6 +1,6 @@
 # Interview track
 
-Do this after the stages, or alongside them if you already work in production. The goal is to walk into a specific company's loop knowing what it tests and having practised each round under time.
+Start this once you've passed the intermediate tier. If you already work in production, run it alongside the advanced tier. The goal is to walk into a specific company's loop knowing what it tests and having practised each round under time.
 
 ## Step 1: find out which track you're interviewing for
 

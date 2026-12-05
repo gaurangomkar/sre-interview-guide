@@ -112,6 +112,6 @@ Process, host, rack, zone, region, provider. Know what fails together. Spread re
 - [SRE book: addressing cascading failures](https://sre.google/sre-book/addressing-cascading-failures/) and [handling overload](https://sre.google/sre-book/handling-overload/).
 - [Amazon Builders' Library: timeouts, retries and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/) and [making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/).
 - [AWS Architecture Blog: exponential backoff and jitter](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/).
-- *Designing Data-Intensive Applications* by Martin Kleppmann ([site](https://dataintensive.net/)). The best single book for this stage.
+- *Designing Data-Intensive Applications* by Martin Kleppmann ([site](https://dataintensive.net/)). The best single book for this part of the path.
 - *Release It!* by Michael Nygard ([publisher](https://pragprog.com/titles/mnee2/release-it-second-edition/)): stability patterns.
 - [The Raft paper and visualisation](https://raft.github.io/).

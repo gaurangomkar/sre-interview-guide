@@ -32,7 +32,7 @@ Coding is often in a shared doc with no IDE, sometimes with the problem given ve
 
 ## Prep tips
 
-- SE: [Stage 0 Linux](../stages/stage-0-foundations/linux.md), the [scenario bank](../interview/troubleshooting-scenarios.md), and practical coding daily.
+- SE: [Linux (beginner tier)](../path/1-beginner/linux.md), the [scenario bank](../interview/troubleshooting-scenarios.md), and practical coding daily.
 - SWE: DSA (mediums, some hards) in a plain doc, plus NALSD.
 - Both: work the [NALSD walkthroughs](../interview/nalsd-walkthroughs.md) with arithmetic out loud. Read Workbook chapter 12 twice.
 

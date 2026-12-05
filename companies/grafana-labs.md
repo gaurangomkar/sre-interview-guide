@@ -32,7 +32,7 @@ What the take-home involves in detail now, how the deep dive is scored, and whet
 
 ## Prep tips
 
-- Prometheus internals and PromQL ([observability](../stages/stage-2-reliability-operations/observability.md)), Kubernetes, IaC.
+- Prometheus internals and PromQL ([observability](../path/2-intermediate/observability.md)), Kubernetes, IaC.
 - For the take-home: clean, tested code with a README explaining your choices. Expect to defend it.
 - If you get the NALSD round instead, the [walkthroughs](../interview/nalsd-walkthroughs.md) are the right practice. Number 6 is a metrics pipeline, which is close to Grafana's own products.
 

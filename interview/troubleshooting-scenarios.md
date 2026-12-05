@@ -338,7 +338,7 @@ Mitigation: let the lag drain if the business can tolerate the delay; otherwise 
 
 Errors in all three regions began within the same minute. Dashboards are ten minutes behind because the metrics pipeline is overloaded by the error spike. Synthetic checks and the load balancer logs confirm about 40% 500s. The only global change in the last hour was a feature flag config push at 09:58. Roll it back and errors drop within three minutes. Then fix the config validation that let a malformed rule through, and stage config pushes by region.
 
-On the way: name an incident commander, a communications lead and someone working on the dashboards, and post status updates every 15-30 minutes. The Cloudflare July 2019 outage is a real example of one global change hitting everything at once; see [postmortems to study](../stages/stage-3-distributed-systems/postmortems-to-study.md).
+On the way: name an incident commander, a communications lead and someone working on the dashboards, and post status updates every 15-30 minutes. The Cloudflare July 2019 outage is a real example of one global change hitting everything at once; see [postmortems to study](../path/3-advanced/postmortems-to-study.md).
 
 </details>
 

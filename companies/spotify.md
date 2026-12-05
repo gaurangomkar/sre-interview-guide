@@ -20,7 +20,7 @@ Incident handling with partial information, practical coding that touches the OS
 ## Prep tips
 
 - Run the [60-minute troubleshooting mock](../interview/mocks.md) where information is revealed only on request.
-- Know hard links, inodes and how to walk a filesystem safely ([Stage 0 Linux](../stages/stage-0-foundations/linux.md)).
+- Know hard links, inodes and how to walk a filesystem safely ([Linux (beginner tier)](../path/1-beginner/linux.md)).
 - Design a monitoring system end to end: collection, storage, cardinality, alert routing, and when you'd buy instead of build.
 
 ## Sources

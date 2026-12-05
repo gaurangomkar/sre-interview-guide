@@ -21,7 +21,7 @@ Kubernetes and Terraform knowledge at speed, system design, and enough coding to
 ## Prep tips
 
 - Prepare for coding even if told there isn't any.
-- Drill short, precise answers on Kubernetes objects and Terraform state ([Stage 1](../stages/stage-1-cloud-containers-delivery/README.md)).
+- Drill short, precise answers on Kubernetes objects and Terraform state ([intermediate tier](../path/2-intermediate/README.md)).
 
 ## Sources
 

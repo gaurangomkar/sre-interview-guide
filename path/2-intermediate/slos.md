@@ -6,7 +6,7 @@
 - **SLO** (objective): a target for the SLI over a window. "99.9% of checkout requests are good, measured over 30 days."
 - **SLA** (agreement): a contract with consequences, usually looser than the SLO.
 - **Error budget:** 100% minus the SLO. At 99.9% over 30 days you can afford 0.1% bad requests, or about 43.2 minutes of full downtime.
-- **Error-budget policy:** what happens when the budget runs out (freeze risky launches, shift effort to reliability). Without a policy, an SLO is just a dashboard. More in [Stage 4](../stage-4-senior-staff/reliability-strategy.md).
+- **Error-budget policy:** what happens when the budget runs out (freeze risky launches, shift effort to reliability). Without a policy, an SLO is just a dashboard. More in the [advanced tier](../3-advanced/reliability-strategy.md).
 
 ### Picking SLIs
 

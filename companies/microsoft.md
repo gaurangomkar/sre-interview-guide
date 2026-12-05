@@ -21,7 +21,7 @@ Working Azure and Kubernetes knowledge, incident and release judgement, coding c
 
 ## Prep tips
 
-- [Stage 1](../stages/stage-1-cloud-containers-delivery/README.md) with Azure as your cloud.
+- The [intermediate tier](../path/2-intermediate/README.md), with Azure as your cloud.
 - LeetCode mediums.
 - Zero-downtime deploy and rollback stories.
 

@@ -171,7 +171,7 @@ Run sections 1, 2, 4 and 5 back to back with a different interviewer for each if
 
 1. Fill in the rubric for the round. Add one sentence of evidence per row ("didn't ask what changed until minute 12").
 2. Total the scores. Anything at 1 is the thing to practise first.
-3. Pick the matching material: [stages](../stages/README.md) for knowledge gaps, the [labs](../labs/README.md) for troubleshooting method, the [walkthroughs](nalsd-walkthroughs.md) for design numbers.
+3. Pick the matching material: [the tiers](../path/README.md) for knowledge gaps, the [labs](../labs/README.md) for troubleshooting method, the [walkthroughs](nalsd-walkthroughs.md) for design numbers.
 4. Track the result in the [progress checklist](../progress-checklist.md).
 
 Do at least four mocks before a real loop, with at least two different interviewers.

@@ -6,15 +6,15 @@ Questions that come up again and again in SRE threads on Reddit, X and LinkedIn.
 
 ### Can I become an SRE without a CS degree?
 
-Yes. Most SRE job ads ask for experience running production systems, not a degree, and Google's own SRE book describes hiring a large share of SREs for skills like "UNIX system internals and networking (Layer 1 to Layer 3)" on top of near-SWE coding ([SRE book, chapter 1](https://sre.google/sre-book/introduction/)). What you can't skip is the material in [Stage 0](stages/stage-0-foundations/README.md). Interviews test Linux, networking and coding whether or not you have a degree.
+Yes. Most SRE job ads ask for experience running production systems, not a degree, and Google's own SRE book describes hiring a large share of SREs for skills like "UNIX system internals and networking (Layer 1 to Layer 3)" on top of near-SWE coding ([SRE book, chapter 1](https://sre.google/sre-book/introduction/)). What you can't skip is the material in the [beginner tier](path/1-beginner/README.md). Interviews test Linux, networking and coding whether or not you have a degree.
 
 ### I'm in support / sysadmin / QA / backend. What's my fastest route?
 
 My opinion, based on the threads collected for this guide:
 
-- **Sysadmin or support:** you already have the troubleshooting instinct. Your gap is usually coding and cloud. Spend most of your time on [programming](stages/stage-0-foundations/programming.md) and [Stage 1](stages/stage-1-cloud-containers-delivery/README.md).
-- **Backend developer:** you have the coding. Your gap is Linux internals, networking and operating something at 3 am. Do the Stage 0 self-checks honestly, then the [labs](labs/README.md).
-- **QA:** you know how to break things on purpose and write it down, which is half of chaos engineering. Build the [running project](stages/README.md#the-running-project) and put it on GitHub.
+- **Sysadmin or support:** you already have the troubleshooting instinct. Your gap is usually coding and cloud. Spend most of your time on [programming](path/1-beginner/programming.md) and the [intermediate tier](path/2-intermediate/README.md).
+- **Backend developer:** you have the coding. Your gap is Linux internals, networking and operating something at 3 am. Do the beginner-tier self-checks honestly, then the [labs](labs/README.md).
+- **QA:** you know how to break things on purpose and write it down, which is half of chaos engineering. Build the [running project](path/README.md#the-running-project) and put it on GitHub.
 
 The most common route people describe is an internal move: join a company in an adjacent role, volunteer for on-call and incident work, and move across. The r/sre FAQ puts it as championing production health, and says "being oncall and flailing during some major outages can be a fast track" ([r/sre FAQ](https://www.reddit.com/r/sre/comments/1kqlh9u/faq_how_does_one_become_an_sre/)).
 
@@ -75,7 +75,7 @@ Some practical points that apply to every source:
 
 ### Where do I start if I already work as an SRE?
 
-Take the [Stage 0](stages/stage-0-foundations/README.md) and [Stage 2](stages/stage-2-reliability-operations/README.md) self-checks without opening the answers. Whatever you can't answer out loud is where to start. Then go to the [interview track](interview/README.md).
+Take the [beginner](path/1-beginner/README.md) and [intermediate](path/2-intermediate/README.md) tier self-checks without opening the answers. Whatever you can't answer out loud is where to start. Then go to the [interview track](interview/README.md).
 
 ### What if my company isn't listed, or its page is wrong?
 

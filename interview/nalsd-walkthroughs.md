@@ -4,7 +4,7 @@ Eight worked problems with the arithmetic shown. Problems 6-8 hide the model ans
 
 The numbers below are my assumptions for practice, not facts about any company. In an interview, state your assumptions out loud and let the interviewer correct them. Machine throughput figures in particular ("one machine handles N writes/s") vary hugely; say you'd measure them.
 
-Method and theory: [Stage 3 NALSD](../stages/stage-3-distributed-systems/nalsd.md) and [SRE Workbook chapter 12](https://sre.google/workbook/non-abstract-design/).
+Method and theory: [NALSD (advanced tier)](../path/3-advanced/nalsd.md) and [SRE Workbook chapter 12](https://sre.google/workbook/non-abstract-design/).
 
 ## Timing guide (45 minutes)
 
@@ -326,7 +326,7 @@ Total: 10 minutes canary + about 15 minutes rollout ≈ 25-30 minutes per deploy
 
 **Failure during the deploy.** A server fails to come back healthy: stop the rollout, don't keep going. A different server dies for unrelated reasons mid-deploy: you've only got 44 in service for a few minutes, about 227 req/s each, still under capacity, which is why you left headroom.
 
-**Operate.** Track deploy frequency, deploy duration, change failure rate and time to restore (the four DORA metrics). Freeze deploys automatically when the error budget is exhausted ([Stage 2 SLOs](../stages/stage-2-reliability-operations/slos.md)).
+**Operate.** Track deploy frequency, deploy duration, change failure rate and time to restore (the four DORA metrics). Freeze deploys automatically when the error budget is exhausted ([SLOs (intermediate tier)](../path/2-intermediate/slos.md)).
 
 **Twist to expect:** "now it's 5,000 servers in three regions." Same ideas, more stages: one canary server, then one region's 1%, then one full region, then the others, with bake time between. And deploy regions one at a time, never all three at once.
 
