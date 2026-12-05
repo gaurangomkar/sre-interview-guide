@@ -1,2 +1,58 @@
 # sre-interview-guide
-Zero-to-hero SRE study path and interview prep, with round-by-round loops for 36 companies
+
+A study path for site reliability engineering, from "I've never used Linux properly" to senior/staff, with an interview track at the end and round-by-round notes on how 36 companies run their SRE loops.
+
+I'm a Lead SRE. I put this together because the existing material splits into two piles: link lists and question banks for people who already know the job, and tool roadmaps that skip the parts interviews actually test (troubleshooting method, networking, SLO math, numbered design). This repo tries to be one ordered path with labs you run and break yourself.
+
+## Who it's for
+
+- **Career changers and early-career engineers** coming from support, sysadmin, QA or backend work. Start at Stage 0.
+- **DevOps/platform engineers** who know the tools but keep failing the Linux or troubleshooting round. Take the Stage 0 and Stage 2 self-checks, then go to the interview track.
+- **Working SREs preparing for a move.** Use the [8-12 week intensive](plans/8-12-week-interview-intensive.md) and the [company pages](companies/README.md).
+
+## How to use it
+
+1. Pick a plan: the [12-month zero-to-hero plan](plans/12-month-zero-to-hero.md) (part-time, about 8-12 hours a week) or the [8-12 week interview intensive](plans/8-12-week-interview-intensive.md).
+2. Work through the stages in order. Each stage README lists goals, topics, labs and a self-check. Don't move on until you can pass the self-check out loud, without notes.
+3. Do the labs. Reading about a full disk is not the same as filling one and finding out why `du` and `df` disagree.
+4. When you have a target company, read its page in [companies/](companies/README.md), then confirm the actual loop with your recruiter. Loops change by team, level and location.
+
+## Stage map
+
+| Stage | Focus | You can... |
+|---|---|---|
+| [0. Foundations](stages/stage-0-foundations/README.md) | Linux, shell, networking, Git, Python | diagnose a slow or unreachable host with a method, not guesses |
+| [1. Cloud, containers, delivery](stages/stage-1-cloud-containers-delivery/README.md) | one cloud, Docker, Kubernetes, Terraform, CI/CD | deploy, break and fix an app in a cluster, and roll it back |
+| [2. Reliability operations](stages/stage-2-reliability-operations/README.md) | observability, SLOs, incidents, on-call | define an SLO, page on burn rate, run an incident and write the postmortem |
+| [3. Distributed systems and NALSD](stages/stage-3-distributed-systems/README.md) | retries, queues, consistency, numbered design | size a system with real numbers and explain what happens when a region dies |
+| [4. Senior and staff](stages/stage-4-senior-staff/README.md) | strategy, capacity, chaos, toil, team practice, AI in ops | review a system the way a staff SRE would and write a 90-day plan |
+| [Interview track](interview/README.md) | the five round types, banks, mocks | walk into a named company's loop knowing what it weights |
+
+The order matters. The most common advice I found from people on Reddit, X and LinkedIn was the same: don't start with Kubernetes. Linux and networking first. Stage 0 is there for that reason.
+
+## Interview track
+
+- [Round types](interview/README.md): coding, Linux and live troubleshooting, networking, design/NALSD, behavioural
+- [Troubleshooting scenario bank](interview/troubleshooting-scenarios.md)
+- [NALSD walkthroughs with numbers](interview/nalsd-walkthroughs.md)
+- [STAR story bank](interview/star-bank.md)
+- [Cheat sheets](interview/cheatsheets/)
+- [Mock interview scripts](interview/mocks.md)
+
+## Companies
+
+[companies/README.md](companies/README.md) has the comparison table for all 36 companies: coding style, how much Linux, design style, how often Kubernetes comes up, the round that stands out, and how good the evidence is. Each company page is graded **strong**, **moderate** or **thin**. Thin pages say what isn't known instead of guessing.
+
+## What this is not
+
+- Not a copy of other repos. Where someone has already done a good job, I link to it. See [resources.md](resources.md).
+- Not a certification guide. Certs can help you get past a CV filter. They don't get you through a troubleshooting round.
+- Not a transcript of real interview questions. Company pages summarise public candidate reports and say where each claim comes from.
+
+## Contributing
+
+Interview reports, corrections and dead links are all welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first, especially the part about sources.
+
+## License
+
+[MIT](LICENSE).
