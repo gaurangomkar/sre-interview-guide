@@ -63,11 +63,58 @@ A LinkedIn post by Aditya Jaiswal on node conditions (NotReady, MemoryPressure a
 ## Self-check questions
 
 1. Why did this pod get OOMKilled with exit 137?
+
+   <details>
+   <summary>Answer</summary>
+
+   The container's memory use reached its `limits.memory`, and the kernel OOM killer sent SIGKILL (128 + 9 = 137). Check `kubectl describe pod` for `Last State: Terminated, Reason: OOMKilled`. Then decide: is it a leak (memory climbs until it dies, see [lab 03](../../labs/03-memory-leak-oomkill/)) or a limit set too low for normal peak use? For JVMs and similar runtimes, check that the heap settings fit inside the limit with room for everything else. A node-level OOM can also kill pods that are under their limits if the node runs out of memory.
+
+   </details>
+
 2. The Service has endpoints but `curl` to it hangs. Which layers do you check, in order?
+
+   <details>
+   <summary>Answer</summary>
+
+   Endpoints exist, so selectors match and pods are Ready. Then: can you reach a pod IP directly on the target port (`kubectl exec` into another pod and curl the pod IP)? If not, the app isn't listening on that port, or it's bound to 127.0.0.1. If pod IP works but the Service IP doesn't, check the Service's `targetPort`, then NetworkPolicies, then kube-proxy (its logs and iptables or nftables rules on the node). Check DNS separately with `nslookup`. A hang rather than "refused" points at policy or routing dropping packets.
+
+   </details>
+
 3. NotReady vs MemoryPressure: what's the first thing you check for each?
+
+   <details>
+   <summary>Answer</summary>
+
+   NotReady: the kubelet stopped reporting. Check the node's conditions and whether the kubelet and container runtime are running (`systemctl status kubelet`, `journalctl -u kubelet`), then network to the API server. MemoryPressure: the node is low on memory and evicting pods. Check which pods use the most memory and whether their requests are honest; overcommitted limits are the usual cause.
+
+   </details>
+
 4. Readiness vs liveness probe. What goes wrong if you mix them up?
+
+   <details>
+   <summary>Answer</summary>
+
+   Readiness decides whether a pod gets traffic; failing it removes the pod from Service endpoints without restarting it. Liveness decides whether to restart the container. If you use a liveness probe where you meant readiness, a dependency outage or a slow start makes the kubelet restart every pod, turning a slowdown into an outage. If readiness is missing or too weak, broken pods get traffic ([lab 06](../../labs/06-bad-deploy-rollback/)). Keep liveness cheap and local to the process.
+
+   </details>
+
 5. Why might an HPA never scale up?
+
+   <details>
+   <summary>Answer</summary>
+
+   No metrics (metrics-server not installed, or the custom metric isn't available, so `kubectl describe hpa` shows `unknown`); pods with no CPU requests, so utilisation can't be calculated; `maxReplicas` already reached; the metric never crosses the target because the bottleneck is elsewhere (a database, not CPU); or new pods stay Pending because the cluster has no room and the cluster autoscaler is missing or capped.
+
+   </details>
+
 6. What happens to running pods if the control plane goes down?
+
+   <details>
+   <summary>Answer</summary>
+
+   They keep running. The kubelet manages local containers and restarts them, and kube-proxy's existing rules keep routing. What stops: anything needing the API server. No new scheduling, no rescheduling if a node dies, no scaling, no deploys, no new Service endpoints. If the control plane is down for long enough, nodes can't renew their leases, but there's nothing running to act on that until it comes back.
+
+   </details>
 
 ## Links
 

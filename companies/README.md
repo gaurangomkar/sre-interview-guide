@@ -32,15 +32,15 @@ Coding: **P** practical/scripting, **L** LeetCode-style, **M** mixed. Design: **
 | [Visa](visa.md) | P (log OA) | yes | I | often (K8s, VPC) | Python log-processing OA | M |
 | [PayPal](paypal.md) | M | Linux, TLS, timeouts | I, money movement | sometimes | trace one transaction; idempotent payments | M |
 | [Revolut](revolut.md) | L | unclear | I (90-min, pushback) | likely | aggressive "what if" design | M |
-| [Coinbase](coinbase.md) | ? | ? | ? | likely | CCAT test at the screen | T |
+| [Coinbase](coinbase.md) | P (production-grade pair programming) | ? | P (e.g. a Twitter feed) | likely | pair programming, where most candidates fail | M |
 | [Block](block.md) | pair programming | ? | ? | ? | public SRE evidence is old | T |
 | [Datadog](datadog.md) | P, test-driven | expected | I (telemetry) | sometimes | buffered writer; log-query matcher | M |
 | [Cloudflare](cloudflare.md) | M | networking + SSH challenges | I / light product | sometimes | timed Linux challenges | M |
 | [Elastic](elastic.md) | ? | likely | ? | heavily | five rounds up to SRE director | M |
-| [Grafana Labs](grafana-labs.md) | take-home | K8s/Prometheus | ? | yes | take-home then team deep dive | T |
+| [Grafana Labs](grafana-labs.md) | take-home or live pair | K8s/Prometheus | N (NALSD, backend guide) | yes | take-home then team deep dive | T |
 | [HashiCorp](hashicorp.md) | CodeSignal + live | cloud / DR | I | yes (Terraform) | DR strategy question | M |
 | [GitLab](gitlab.md) | light | K8s troubleshooting | I (your own architecture) | yes | STAR-heavy HM and leadership rounds | S |
-| [Confluent](confluent.md) | P (CSV merge) | Linux + Docker | I (pre-sent design doc) | likely | written design report (2019) | T |
+| [Confluent](confluent.md) | P (CSV merge) | Linux + Docker | I (pre-sent design doc) | likely | design prepared in advance, then defended (2018-2021) | T |
 | [Uber](uber.md) | M (rate limiter + sliding window) | on-call scenario | I (surge pricing) | sometimes | incident command with lagging dashboards | T |
 | [Airbnb](airbnb.md) | L (two rounds) | ? | ? | likely | little SRE-specific data | T |
 | [Shopify](shopify.md) | pair programming (often LeetCode) | less classic Linux | craft deep dive | sometimes | Life Story | S |
@@ -51,7 +51,7 @@ Coding: **P** practical/scripting, **L** LeetCode-style, **M** mixed. Design: **
 | [Spotify](spotify.md) | graph / filesystem | incident case study | monitoring system | sometimes | case study with revealed dashboards | M |
 | [Bloomberg](bloomberg.md) | L + Python internals | deploy-down drill | resume + K8s scenarios | sometimes | communication / influence round | M |
 | [Goldman Sachs](goldman-sachs.md) | L easy | lighter | I (logging, notifications) | ? | DevOps report, not SRE | M |
-| [Intercom](intercom.md) | ? | ? | ? | ? | no SRE loop found | T |
+| [Intercom](intercom.md) | take-home + L (easy/medium) | ? | architecture | ? | coding round that extends your take-home | T |
 | [Flipkart](flipkart.md) | L (DSA OA) | 502-under-load | resume / Redis | sometimes | reconstructed only | T |
 | [Swiggy](swiggy.md) | OA + coding | Kafka lag, HPA | peak scaling | yes | reconstructed only | T |
 | [Razorpay](razorpay.md) | OA | payment success-rate drop | payments infra, idempotency | yes | payments consistency | T |

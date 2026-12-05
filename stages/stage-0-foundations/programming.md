@@ -31,10 +31,49 @@ Bloomberg's screen has asked Python internals (lists vs dicts, `collections`, `.
 ## Self-check questions
 
 1. How do you process a file bigger than RAM?
+
+   <details>
+   <summary>Answer</summary>
+
+   Stream it: read line by line or in fixed-size chunks rather than loading it all. Keep only aggregates in memory (counts, sums, a bounded heap for top-K). If the aggregate itself is too big, split the input by hash into smaller files and process each, or use external sort. For many files, run it in parallel and merge. Command-line tools like `sort`, `awk` and `uniq` already stream.
+
+   </details>
+
 2. Why does every network call need a timeout?
+
+   <details>
+   <summary>Answer</summary>
+
+   Without one, a call to a hung server can wait forever, holding a thread, a connection and memory. Enough of those and your service stops serving even though it's "up": that's how one slow dependency takes down its callers. Set connect and read timeouts, make them shorter than your own caller's timeout, and pair them with bounded retries.
+
+   </details>
+
 3. What makes a script idempotent? Give an example of one that isn't.
+
+   <details>
+   <summary>Answer</summary>
+
+   Running it again leaves the system in the same state as running it once. You get there by checking state before acting ("create if missing"), by using operations that are naturally idempotent (setting a value instead of incrementing it, `mkdir -p`, `PUT`), and by keying side effects with an ID so repeats are ignored. Not idempotent: `echo "line" >> config` (appends a duplicate every time), or a script that charges a card or sends an email with no record of having done it.
+
+   </details>
+
 4. Dict vs list lookup cost?
+
+   <details>
+   <summary>Answer</summary>
+
+   Membership checks on a list are O(n): Python scans every element. A dict (or set) lookup is O(1) on average, because it's a hash table. For a million items checked a million times, that's the difference between seconds and hours. A list is fine for ordered data you iterate over.
+
+   </details>
+
 5. When would you not use Bash for something?
+
+   <details>
+   <summary>Answer</summary>
+
+   When it needs real data structures, error handling or tests; when it handles JSON or APIs (more than a little `jq`); when it's longer than a page or two; when it needs to be maintained by other people; when it needs concurrency or retries with backoff. Bash is great as glue for a few commands, and a poor programming language.
+
+   </details>
 
 ## Links
 

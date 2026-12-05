@@ -1,0 +1,5 @@
+# Generated while a lab runs
+.state/
+05-tls-cert-expiry/certs/
+07-slo-burn-alerting/control/
+07-slo-burn-alerting/prometheus/rules.yml

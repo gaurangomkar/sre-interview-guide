@@ -2,6 +2,8 @@
 max_retries = 2
 timeout = 30
 accept = ["200..=299", "403", "429"]
+# labs link to services running on your own machine
+exclude_loopback = true
 user_agent = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
 
 # These sites block automated checks or rate-limit CI runners.

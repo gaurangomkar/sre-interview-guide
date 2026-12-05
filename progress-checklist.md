@@ -1,0 +1,107 @@
+# Progress checklist
+
+Copy this file into your own fork or notes and tick things off as you go. A box only gets ticked when you can do the thing without notes, out loud, to someone else. "I read about it" doesn't count.
+
+Each stage ends with its self-check. The answers are folded under each question in the stage pages, so test yourself before you open them.
+
+## Stage 0: Foundations
+
+**Linux and shell**
+
+- [ ] Explain load average, and why it can be high with idle CPUs
+- [ ] Explain inodes, hard links and symlinks, and what happens when a file is deleted while open
+- [ ] Find what's using a port, a file or a directory (`ss`, `lsof`, `fuser`)
+- [ ] Run the [60-second checklist](interview/cheatsheets/linux-60-seconds.md) on a loaded box and say what each command told you
+- [ ] Write a Bash script with `set -euo pipefail`, a `trap` and quoted variables, and explain each
+- [ ] [Lab 02: disk full and inodes](labs/02-disk-full-inodes/)
+
+**Networking**
+
+- [ ] Walk through "what happens when you type a URL" with a failure mode at each step
+- [ ] Use `dig`, `curl -v`, `ss`, `tcpdump` and `openssl s_client` to answer a specific question each
+- [ ] Explain the TCP handshake, `TIME_WAIT` and what a reset means
+- [ ] [Lab 01: DNS failure](labs/01-dns-failure/)
+- [ ] [Lab 05: TLS certificate expiry](labs/05-tls-cert-expiry/)
+
+**Git and programming**
+
+- [ ] Rebase a branch, resolve a conflict, and explain rebase vs merge
+- [ ] Write a Python log parser with tests that streams a large file
+- [ ] Call an HTTP API with timeouts and retries in Python
+
+**Stage project**
+
+- [ ] A small app behind Nginx with TLS, on a VM you control
+
+- [ ] **Stage 0 self-check passed** ([questions](stages/stage-0-foundations/README.md))
+
+## Stage 1: Cloud, containers, delivery
+
+- [ ] Explain what a container is in terms of namespaces and cgroups
+- [ ] Write a small, multi-stage Dockerfile that runs as non-root
+- [ ] Deploy to Kubernetes with requests, limits, probes, a Service and an Ingress
+- [ ] Debug a broken Service selector, a bad probe and an OOMKill from `kubectl` output alone
+- [ ] Create, destroy and recreate infrastructure with Terraform; explain state and drift
+- [ ] Build a pipeline that tests, builds, deploys and rolls back
+- [ ] [Lab 03: memory leak and OOMKill](labs/03-memory-leak-oomkill/)
+- [ ] [Lab 04: CrashLoopBackOff](labs/04-crashloopbackoff/)
+- [ ] [Lab 06: bad deploy and rollback](labs/06-bad-deploy-rollback/)
+
+- [ ] **Stage 1 self-check passed** ([questions](stages/stage-1-cloud-containers-delivery/README.md))
+
+## Stage 2: Reliability operations
+
+- [ ] Name the four golden signals, RED and USE, and when you'd use each
+- [ ] Write PromQL for error rate and p99 latency from a histogram
+- [ ] Explain cardinality and how one label can take down a metrics system
+- [ ] Define an availability SLI and a latency SLI for a user journey, and a 30-day SLO
+- [ ] Compute an error budget in minutes and requests, and a burn rate ([cheat sheet](interview/cheatsheets/error-budget-math.md))
+- [ ] Write a multi-window, multi-burn-rate alert and explain the numbers 14.4 and 6
+- [ ] Run a game day as incident commander, and write a blameless postmortem with owned actions
+- [ ] [Lab 07: noisy alert and SLO burn](labs/07-slo-burn-alerting/)
+
+- [ ] **Stage 2 self-check passed** ([questions](stages/stage-2-reliability-operations/README.md))
+
+## Stage 3: Distributed systems and NALSD
+
+- [ ] Explain why retries need backoff and jitter, and show a retry storm
+- [ ] Add an idempotency key to a "create" endpoint
+- [ ] Explain quorum reads and writes, and what consistency you get from them
+- [ ] Explain how a cascading failure starts and three ways to stop one
+- [ ] Do the [NALSD walkthroughs](interview/nalsd-walkthroughs.md) 1-3 on paper before reading them
+- [ ] Do walkthroughs 6-8 cold, then compare with the model answers
+- [ ] Review two [public postmortems](stages/stage-3-distributed-systems/postmortems-to-study.md) in writing
+
+- [ ] **Stage 3 self-check passed** ([questions](stages/stage-3-distributed-systems/README.md))
+
+## Stage 4: Senior and staff
+
+- [ ] Write an error-budget policy someone outside SRE would sign
+- [ ] Compute composite availability for a service with three serial dependencies
+- [ ] Write a one-page capacity plan with a forecast, headroom and a peak
+- [ ] Design a chaos experiment with a hypothesis, blast radius and abort condition
+- [ ] Measure toil for two weeks and automate the biggest piece
+- [ ] Write a "safe autonomy" note for an automated remediation tool
+
+- [ ] **Stage 4 self-check passed** ([questions](stages/stage-4-senior-staff/README.md))
+
+## Interview track
+
+**Preparation**
+
+- [ ] Confirmed which track you're interviewing for, and the rounds, in writing from the recruiter
+- [ ] Read your target [company pages](companies/README.md) and noted how good their evidence is
+- [ ] Six STAR stories written from the [bank](interview/star-bank.md), each with a number in the result
+- [ ] All 17 [troubleshooting scenarios](interview/troubleshooting-scenarios.md) talked through out loud
+
+**Mocks** (record the score for each, from the [rubrics](interview/mocks.md))
+
+| Date | Round | Interviewer | Lowest-scoring row | What to practise next |
+|---|---|---|---|---|
+| | | | | |
+| | | | | |
+| | | | | |
+| | | | | |
+
+- [ ] Four mocks done, with at least two different interviewers
+- [ ] No row scored 1 in the last two mocks

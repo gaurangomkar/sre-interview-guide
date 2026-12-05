@@ -53,6 +53,24 @@ and
 )
 ```
 
+### How SLIs, budgets and alerts fit together
+
+```mermaid
+flowchart TD
+    J[Critical user journey] --> S[SLI<br>good events / valid events]
+    S --> O[SLO<br>e.g. 99.9% over 30 days]
+    O --> B[Error budget<br>0.1% = about 43 minutes or 1 in 1,000 requests]
+    B --> R{Burn rate}
+    R -- "14.4x over 1h and 5m" --> P[Page]
+    R -- "6x over 6h and 30m" --> P
+    R -- "1x over 3d and 6h" --> K[Ticket]
+    B --> Q{Budget left this window?}
+    Q -- yes --> V[Ship features, take planned risk]
+    Q -- no --> W[Freeze risky changes,<br>spend time on reliability]
+```
+
+The SLO sets the budget. Burn-rate alerts decide when a human is needed. The error-budget policy decides what the team does when the budget runs out, and that part needs agreement from product, not just SRE.
+
 ## Labs
 
 1. Write down two CUJs for your app. For each, one availability SLI and one latency SLI, with the exact Prometheus query.
@@ -64,10 +82,49 @@ and
 ## Self-check questions
 
 1. 99.9% over 30 days. How many minutes of downtime?
+
+   <details>
+   <summary>Answer</summary>
+
+   30 days x 24 x 60 = 43,200 minutes, and 0.1% of that is 43.2 minutes.
+
+   </details>
+
 2. Why not set the SLO to 100%?
+
+   <details>
+   <summary>Answer</summary>
+
+   You can't reach it (users' networks, phones and ISPs aren't 100% reliable, so they can't tell 100% from 99.99%), and trying costs a huge amount while freezing all change, because every deploy is a risk. An SLO below 100% gives an error budget you can spend on releases and experiments. The target should be the level where users stop noticing or caring.
+
+   </details>
+
 3. Your service depends on three others, each at 99.9%. What's the best you can promise?
+
+   <details>
+   <summary>Answer</summary>
+
+   If you need all three for every request and they fail independently: 0.999^3 is about 0.997, so roughly 99.7% before any failures of your own. To promise more, reduce hard dependencies: cache, degrade gracefully when one is down, call them asynchronously, or add redundancy.
+
+   </details>
+
 4. Explain burn rate. Why use two windows?
+
+   <details>
+   <summary>Answer</summary>
+
+   Burn rate is how fast you're using the error budget compared to the rate that would use exactly all of it by the end of the window. Burn rate 1 uses the budget in exactly 30 days; 14.4 uses 2% of a 30-day budget in an hour. Two windows: the long one (1 hour) makes sure the problem is significant and not a blip, and the short one (5 minutes) makes sure it's still happening, so the alert resets soon after you fix it. See the [SRE Workbook chapter](https://sre.google/workbook/alerting-on-slos/) and [lab 07](../../labs/07-slo-burn-alerting/).
+
+   </details>
+
 5. Where should you measure an availability SLI, and why?
+
+   <details>
+   <summary>Answer</summary>
+
+   As close to the user as you can while still having good data. Load balancer logs or metrics are a common choice: they see every request, including ones where your app crashed or never answered. Measuring in the app misses failures in front of it. Client-side measurement (RUM, synthetic probes) is closest to the user but noisier. Often you use load balancer data for the SLO and synthetics to cover low-traffic periods.
+
+   </details>
 
 ## Links
 

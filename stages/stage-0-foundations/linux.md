@@ -81,15 +81,94 @@ Tools to be fluent with: `top`/`htop`, `vmstat`, `mpstat`, `pidstat`, `iostat`, 
 ## Self-check questions
 
 1. What does load average measure on Linux, and why can it be high with idle CPU?
+
+   <details>
+   <summary>Answer</summary>
+
+   The average number of tasks that are runnable or in uninterruptible sleep (D state), over 1, 5 and 15 minutes. Linux counts D state, which is usually tasks waiting on disk or NFS I/O, so load can be high while the CPUs are idle. Compare load to the number of cores, then look at `vmstat` (the `b` column and `wa`) and `ps -eo state,pid,cmd | grep '^D'`. Brendan Gregg's [Linux load averages](https://www.brendangregg.com/blog/2017-08-08/linux-load-averages.html) explains the history.
+
+   </details>
+
 2. Soft link vs hard link. What happens to each when you delete the original?
+
+   <details>
+   <summary>Answer</summary>
+
+   A hard link is another directory entry for the same inode. Delete the original name and the data stays, because the inode still has a link. A symlink is a separate file whose content is a path. Delete the target and the symlink dangles. Hard links can't cross filesystems or (normally) point at directories; symlinks can do both.
+
+   </details>
+
 3. What's in an inode? What isn't?
+
+   <details>
+   <summary>Answer</summary>
+
+   Metadata: type and permissions, owner and group, size, timestamps (atime, mtime, ctime), link count, and pointers to the data blocks (or extents). Not the file name; names live in directory entries that map name to inode number. That's why renaming a file within a filesystem is cheap, and why an open file survives deletion.
+
+   </details>
+
 4. SIGTERM vs SIGKILL. Why might SIGKILL not work on a process?
+
+   <details>
+   <summary>Answer</summary>
+
+   SIGTERM (15) asks the process to exit and can be caught, so it can clean up. SIGKILL (9) can't be caught or ignored; the kernel removes the process. SIGKILL seems not to work when the process is in uninterruptible sleep (D state, stuck in the kernel waiting on I/O such as a dead NFS server) or is already a zombie. The kill is delivered when the syscall returns, which may be never. Also, PID 1 in a container ignores signals it has no handler for, though SIGKILL from the parent namespace still works.
+
+   </details>
+
 5. What is a zombie process and how do you get rid of one?
+
+   <details>
+   <summary>Answer</summary>
+
+   A process that has exited but whose parent hasn't called `wait()` to collect its exit status. It uses no memory or CPU, just a PID table entry. You can't kill it, because it's already dead. Fix the parent: signal it to reap (`SIGCHLD`), or kill or restart the parent so init adopts and reaps the zombie. Thousands of zombies point to a buggy parent and can exhaust PIDs.
+
+   </details>
+
 6. Disk is 100% full but `du` adds up to 60%. What are the likely causes?
+
+   <details>
+   <summary>Answer</summary>
+
+   Most likely a deleted file that's still open (common after log rotation): find it with `lsof +L1`, then restart the process or truncate it through `/proc/<pid>/fd/N`. Other causes: files hidden under a mount point (data written to `/data` before a volume was mounted over it), reserved blocks for root on ext4 (about 5% by default), or `du` not crossing into another filesystem. See [lab 02](../../labs/02-disk-full-inodes/).
+
+   </details>
+
 7. Why does a job started over SSH die when the connection drops, and why doesn't it under tmux?
+
+   <details>
+   <summary>Answer</summary>
+
+   When the SSH session closes, the terminal hangs up and the shell sends SIGHUP to its jobs, whose default action is to exit. tmux (or screen) runs a server process that owns the terminal for your shell; detaching or losing SSH only disconnects your client from it, so nothing gets SIGHUP. `nohup` or `setsid` are lighter alternatives, and for anything that matters, a systemd unit.
+
+   </details>
+
 8. What does exit code 137 mean?
+
+   <details>
+   <summary>Answer</summary>
+
+   128 + 9: the process was killed by SIGKILL. In containers that's usually the OOM killer (Kubernetes shows `Reason: OOMKilled`), or the kubelet killing it after the grace period ran out. Check `dmesg` or the pod's Last State to tell which. Exit 143 is 128 + 15, a normal SIGTERM exit.
+
+   </details>
+
 9. How would you find which process is doing the most disk I/O?
+
+   <details>
+   <summary>Answer</summary>
+
+   `iotop` (needs root) shows per-process read and write rates. `pidstat -d 1` does the same with sysstat. `iostat -xz 1` tells you which device is busy and whether it's saturated (`%util`, `await`), but not which process. For history, `atop` or `sar` if they were already recording.
+
+   </details>
+
 10. What does `free` mean by "available" and why is low "free" memory usually fine?
+
+    <details>
+    <summary>Answer</summary>
+
+    "Available" estimates how much memory could be given to new work without swapping: free memory plus page cache and reclaimable slab that the kernel can drop. Linux uses spare RAM for cache on purpose, so "free" is usually small on a healthy box. Worry when "available" is low, or when you see swapping (`si`/`so` in `vmstat`) or OOM kills.
+
+    </details>
 
 ## Links
 

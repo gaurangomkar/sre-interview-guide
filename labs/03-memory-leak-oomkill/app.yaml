@@ -1,0 +1,56 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-oom
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: worker-code
+  namespace: lab-oom
+data:
+  worker.py: |
+    import time
+
+    # Remembers every response "so repeat requests are fast".
+    # Nothing is ever evicted.
+    response_cache = {}
+
+    def handle(request_id):
+        body = "x" * (1024 * 1024)  # pretend this is a 1 MiB rendered response
+        response_cache[request_id] = body
+        return body
+
+    n = 0
+    while True:
+        n += 1
+        handle(f"req-{n}")
+        if n % 10 == 0:
+            print(f"processed {n} requests, cache size {len(response_cache)}", flush=True)
+        time.sleep(0.25)
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: lab-oom
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: worker}
+  template:
+    metadata:
+      labels: {app: worker}
+    spec:
+      containers:
+        - name: worker
+          image: python:3.12-alpine
+          command: ["python", "-u", "/app/worker.py"]
+          resources:
+            requests: {memory: 64Mi, cpu: 50m}
+            limits: {memory: 100Mi}
+          volumeMounts:
+            - {name: code, mountPath: /app}
+      volumes:
+        - name: code
+          configMap: {name: worker-code}

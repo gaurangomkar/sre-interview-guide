@@ -47,10 +47,55 @@ A LinkedIn post by Sai Chowdary Kukkapalli put it well: type the scripts, run th
 ## Self-check questions
 
 1. What does `set -euo pipefail` do, and what can still go wrong with it on?
+
+   <details>
+   <summary>Answer</summary>
+
+   `-e` exits when a command fails, `-u` treats unset variables as errors, and `-o pipefail` makes a pipeline fail if any part fails, not only the last. Still wrong with it on: `-e` is ignored inside `if` conditions, `&&`/`||` lists and functions called from them; a failure inside `$(...)` in a `local` declaration is swallowed (`local x=$(false)` succeeds); `grep` returning 1 for "no match" kills the script; and a pipeline into `head` can fail with SIGPIPE. It's a safety net, not error handling.
+
+   </details>
+
 2. Why does a script work in your terminal but fail in cron?
+
+   <details>
+   <summary>Answer</summary>
+
+   cron runs with a minimal environment: a short `PATH`, no shell profile or aliases, a different working directory (usually home), often `sh` instead of `bash`, no terminal, and none of your environment variables. Use absolute paths, set `PATH` and `SHELL` at the top of the crontab or script, `cd` explicitly, and redirect output to a log so you can see errors. Also check that `%` is escaped in the crontab line.
+
+   </details>
+
 3. Difference between `$*` and `"$@"`?
+
+   <details>
+   <summary>Answer</summary>
+
+   Unquoted, both split every argument on whitespace and expand globs. Quoted, `"$*"` joins all arguments into one string (separated by the first character of `IFS`), while `"$@"` expands to each argument as its own word, preserved exactly. Use `"$@"` when passing arguments through to another command.
+
+   </details>
+
 4. How do you make sure a temp file is removed even if the script crashes?
+
+   <details>
+   <summary>Answer</summary>
+
+   Create it with `mktemp`, then set a trap right away: `tmp=$(mktemp); trap 'rm -f "$tmp"' EXIT`. The EXIT trap runs on normal exit and on `set -e` failures; add `INT TERM` if you also want it on Ctrl-C and kill. Nothing runs on SIGKILL, so for important cleanup also put temp files somewhere that gets cleared (like a tmpfs `/tmp`).
+
+   </details>
+
 5. Write a one-liner to count 500s per minute from an access log.
+
+   <details>
+   <summary>Answer</summary>
+
+   For the common nginx/Apache combined format, where field 4 is `[05/Dec/2026:10:15:32` and field 9 is the status:
+
+   ```bash
+   awk '$9 == 500 { print substr($4, 2, 17) }' access.log | sort | uniq -c
+   ```
+
+   `substr($4, 2, 17)` keeps `05/Dec/2026:10:15`, so each line counts one minute. Check the format before trusting field numbers; a quoted user agent with spaces doesn't move them, but a custom log format will.
+
+   </details>
 
 ## Links
 

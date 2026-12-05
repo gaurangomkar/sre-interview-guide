@@ -2,6 +2,22 @@
 
 Work through these in order. Each stage ends with a self-check. Pass it out loud before moving on.
 
+```mermaid
+flowchart LR
+    S0[Stage 0<br>Linux, shell, networking,<br>Git, Python] --> S1[Stage 1<br>cloud, containers,<br>Kubernetes, IaC, CI/CD]
+    S1 --> S2[Stage 2<br>observability, SLOs,<br>incidents]
+    S2 --> S3[Stage 3<br>distributed systems,<br>NALSD]
+    S3 --> S4[Stage 4<br>strategy, capacity,<br>chaos, toil]
+    S2 --> IT[Interview track<br>rounds, mocks,<br>company pages]
+    S3 --> IT
+    S4 --> IT
+    L[Labs 01-07] -.-> S0
+    L -.-> S1
+    L -.-> S2
+```
+
+You can start the interview track after Stage 2 if you already work in production; Stages 3 and 4 then run alongside it. Track where you are with the [progress checklist](../progress-checklist.md).
+
 | Stage | Topics |
 |---|---|
 | [0. Foundations](stage-0-foundations/README.md) | [Linux](stage-0-foundations/linux.md), [shell](stage-0-foundations/shell.md), [networking](stage-0-foundations/networking.md), [Git](stage-0-foundations/git.md), [programming](stage-0-foundations/programming.md) |

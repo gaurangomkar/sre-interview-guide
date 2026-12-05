@@ -36,7 +36,7 @@ Read 2-3 pages in [companies/](../companies/README.md). Each page says how good 
 
 ## Step 4: mocks
 
-[mocks.md](mocks.md) has scripts for a 45-minute mixed mock, a 60-minute troubleshooting mock and a 60-minute NALSD mock. Do at least four before a real loop.
+[mocks.md](mocks.md) has an interviewer script, follow-ups and a scoring rubric for each of the five round types, plus a 45-minute screen and a full mock loop. Do at least four before a real loop.
 
 ## Cheat sheets
 

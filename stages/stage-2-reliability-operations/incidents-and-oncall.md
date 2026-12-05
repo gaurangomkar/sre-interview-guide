@@ -4,6 +4,25 @@ The r/sre FAQ has a line I like: you become an SRE when you start to champion pr
 
 ## What to understand
 
+### The lifecycle at a glance
+
+```mermaid
+flowchart LR
+    A[Alert or user report] --> B{Real user impact?}
+    B -- no --> T[Tune or delete the alert]
+    B -- yes --> C[Declare incident<br>set severity, assign IC]
+    C --> D[Mitigate<br>rollback, failover, shed load]
+    D --> E{Impact stopped?}
+    E -- no --> F[Escalate, try the next mitigation]
+    F --> D
+    E -- yes --> G[Monitor and resolve]
+    G --> H[Blameless postmortem]
+    H --> I[Action items with owners]
+    I -. guardrails, alerts, tests .-> A
+```
+
+Comms run alongside every box from "declare" to "resolve". The dotted line back is the point of the whole thing: each incident should change something so the next one is caught earlier or doesn't happen.
+
 ### During an incident
 
 - **Mitigate first, root-cause later.** Roll back, fail over, drain the bad zone, shed load, turn off the feature flag. Users care that it stops, not why yet.
@@ -47,9 +66,40 @@ The r/sre FAQ has a line I like: you become an SRE when you start to champion pr
 ## Self-check questions
 
 1. What do you do in the first five minutes of a Sev1?
+
+   <details>
+   <summary>Answer</summary>
+
+   Acknowledge, and declare the incident out loud: open the channel, name an incident commander (you, until someone takes it). Establish impact from user-facing signals: what's broken, for whom, since when. Check for an obvious recent change (deploy, config, flag, traffic). Start a timeline. Pull in the people you need. Post a first status update with a time for the next one. If a recent change lines up, roll it back now and keep investigating.
+
+   </details>
+
 2. Why mitigate before you know the root cause?
+
+   <details>
+   <summary>Answer</summary>
+
+   Every minute of impact costs users and error budget, and root-causing can take hours. Rolling back, failing over, shedding load or disabling a feature usually stops the damage in minutes and is reversible. You also investigate better once the pressure is off. Preserve evidence before you mitigate if you can (a heap dump, a log snapshot, a quarantined host), but don't let it delay the mitigation much.
+
+   </details>
+
 3. What makes a postmortem blameless? What makes it useless?
+
+   <details>
+   <summary>Answer</summary>
+
+   Blameless: it assumes people acted reasonably with the information they had, asks how the system let the mistake happen and what made the wrong action easy, and leaves out names as causes. Useless: no timeline, vague action items ("be more careful", "improve monitoring") with no owner or date, actions nobody tracks to completion, or a document written only to close a ticket. The test is whether the same failure is less likely or less damaging afterwards.
+
+   </details>
+
 4. Your team gets 30 pages a week. What do you do?
+
+   <details>
+   <summary>Answer</summary>
+
+   That's about four pages a day, which is too many to handle well (the [Google SRE book](https://sre.google/sre-book/being-on-call/) puts the upper bound at two incidents per 12-hour shift). Get the data: list every page from the last month by alert, and mark each one actionable or not, and urgent or not. Delete or downgrade alerts nobody acts on, turn cause-based alerts into symptom- or SLO-based ones, fix the top recurring causes, and make it a standing review item. Track pages per shift as a metric and agree a target with the team and their manager.
+
+   </details>
 
 ## Links
 

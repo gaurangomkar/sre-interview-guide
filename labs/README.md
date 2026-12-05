@@ -1,0 +1,55 @@
+# Break-and-fix labs
+
+Seven small labs you run on your own machine. Each one starts a working system, breaks it the way real systems break, and leaves you to find out why from the symptoms. Reading about `lsof +L1` is not the same as needing it.
+
+| # | Lab | Runs on | What breaks | Stage |
+|---|---|---|---|---|
+| 01 | [DNS failure](01-dns-failure/) | kind | cluster DNS can't resolve external names | 0, 1 |
+| 02 | [Disk full and inode exhaustion](02-disk-full-inodes/) | docker compose | a deleted file that's still open; then a million tiny files | 0 |
+| 03 | [Memory leak and OOMKill](03-memory-leak-oomkill/) | kind | a cache that never evicts, killed at its limit | 1 |
+| 04 | [CrashLoopBackOff](04-crashloopbackoff/) | kind | two separate bugs, one hiding the other | 1 |
+| 05 | [TLS certificate expiry](05-tls-cert-expiry/) | docker compose | an expired cert, then a reload nobody did | 0, 1 |
+| 06 | [Bad deploy and rollback](06-bad-deploy-rollback/) | kind | a release that passes its probe and fails every request | 1, 2 |
+| 07 | [Noisy alert and SLO burn](07-slo-burn-alerting/) | docker compose, Prometheus, Grafana | an alert that pages on every single 500 | 2 |
+
+## What you need
+
+- Docker with the compose plugin (`docker compose version` should work). The standalone `docker-compose` works too.
+- For labs 01, 03, 04 and 06: [kind](https://kind.sigs.k8s.io/docs/user/quick-start/#installation) and [kubectl](https://kubernetes.io/docs/tasks/tools/).
+- `curl`, and about 4 GB of free memory.
+- Linux or macOS. On Windows, use WSL2.
+
+The kind labs share one single-node cluster called `sre-labs`. The first setup script creates it from [lib/kind-config.yaml](lib/kind-config.yaml). Delete it when you're done with `kind delete cluster --name sre-labs`.
+
+## How each lab works
+
+Every lab folder has the same files:
+
+| File | What it does |
+|---|---|
+| `README.md` | the story, the symptoms, hints and the solution (folded, so you don't see it by accident) |
+| `setup.sh` | builds the system and breaks it |
+| `check.sh` | tells you if it's fixed; exits 0 when it is |
+| `solution.sh` | the fix, scripted. Only run it after you've tried |
+| `cleanup.sh` | removes everything the lab created |
+
+Work the lab like an incident:
+
+1. Run `./setup.sh` and don't read the manifests or compose file yet. You don't get to read the source in a real outage either, at least not first.
+2. Start from the symptom the README gives you. Write down what you check and what each result tells you.
+3. Mitigate, then fix properly, then run `./check.sh`.
+4. Write three lines: what broke, how you found it, what would have caught it earlier. That's your STAR story material (see [interview/star-bank.md](../interview/star-bank.md)).
+
+To make it closer to an interview, have a friend run `setup.sh` and answer your questions while you talk through it, as in [interview/mocks.md](../interview/mocks.md).
+
+## Testing
+
+`./test-all.sh` runs every lab end to end: setup, check (must fail), solution, check (must pass), cleanup. It takes about 15-20 minutes. Run it after you change a lab.
+
+All seven labs were last run end to end on 5 Dec 2026 with Docker 26.1, Compose 2.26, kind 0.33 (Kubernetes 1.37), Prometheus 3.5 and Grafana 12.1.
+
+## If a lab won't start
+
+- **Pods stuck in `ImagePullBackOff` with "server misbehaving" or DNS timeouts:** the kind node can't reach a DNS server. On Linux this is often a host firewall with `FORWARD` set to `DROP` for Docker's bridge networks. Check `sudo iptables -S FORWARD` (and `iptables-legacy` if both are in use). Fixing this is a decent lab in itself.
+- **Services with more than one endpoint don't answer:** some minimal kernels don't ship the `xt_statistic` module that kube-proxy's iptables mode needs. The lab cluster uses nftables mode for that reason. If you made your own cluster, use the config in `lib/`.
+- **Port 3000 or 9090 already in use (lab 07):** stop whatever is using it, or change the left-hand port in `07-slo-burn-alerting/compose.yaml`.

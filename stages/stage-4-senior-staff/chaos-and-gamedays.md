@@ -19,8 +19,31 @@ Design and run one experiment against your local setup: inject 500 ms of latency
 ## Self-check questions
 
 1. What makes a chaos experiment safe to run in production?
+
+   <details>
+   <summary>Answer</summary>
+
+   A clear hypothesis about steady state and what should happen; a small blast radius you can widen gradually; abort conditions tied to SLO metrics, plus a tested way to stop the experiment instantly; good observability so you can see the effect; people watching and on-call aware; running it during business hours; and having done it in staging first. Don't run it during an incident or while the error budget is exhausted.
+
+   </details>
+
 2. Game day vs chaos experiment?
+
+   <details>
+   <summary>Answer</summary>
+
+   A chaos experiment is a specific, controlled test of a hypothesis about the system ("if one AZ's instances die, latency stays under SLO"), often automated and repeatable. A game day is a planned exercise for people as well as systems: a team works through a simulated incident to practise detection, response, communication and runbooks. Game days often include chaos experiments.
+
+   </details>
+
 3. What would you test first on a new service, and why?
+
+   <details>
+   <summary>Answer</summary>
+
+   The failures most likely to happen, with the biggest impact: losing one instance or pod (does traffic shift and does it recover?), a dependency getting slow rather than down (do timeouts and circuit breakers work?), and a restart under load. These test basic assumptions cheaply. If they fail, there's no point testing region failover yet.
+
+   </details>
 
 ## Links
 

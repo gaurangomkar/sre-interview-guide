@@ -30,9 +30,40 @@ Terraform for provisioning, Ansible (or similar) for configuring hosts. HashiCor
 ## Self-check questions
 
 1. What is Terraform state for, and what happens if two people apply at once without locking?
+
+   <details>
+   <summary>Answer</summary>
+
+   State maps the resources in your code to real resource IDs and stores their last known attributes, so Terraform can work out what to create, change or destroy. Without locking, two applies can read the same state, both make changes, and the last writer overwrites the other's state. You end up with resources Terraform doesn't know about (orphans) or duplicate resources. Use a remote backend that supports locking.
+
+   </details>
+
 2. What happens if state drifts from reality?
+
+   <details>
+   <summary>Answer</summary>
+
+   `plan` refreshes state from the real world and shows the difference as changes to make. If someone changed something by hand, Terraform will try to put it back to what the code says. If someone deleted a resource, Terraform plans to recreate it. Decide whether the code or reality is right: update the code, use `terraform import` for new things, or let the apply restore it.
+
+   </details>
+
 3. How do you stop Terraform from deleting a production database?
+
+   <details>
+   <summary>Answer</summary>
+
+   `lifecycle { prevent_destroy = true }` on the resource, deletion protection on the database itself (most clouds have a flag), requiring human review of `plan` output in CI with a check that fails on any destroy of protected resources, splitting long-lived data resources into their own state so a mistake elsewhere can't reach them, and backups or snapshots that Terraform doesn't manage.
+
+   </details>
+
 4. What does idempotent mean for an Ansible task?
+
+   <details>
+   <summary>Answer</summary>
+
+   Running it a second time changes nothing and reports "ok", not "changed". Built-in modules like `file`, `package` and `service` work that way because they check current state first. `command` and `shell` run every time unless you add `creates:`, `removes:` or `changed_when:` to make them idempotent.
+
+   </details>
 
 ## Links
 

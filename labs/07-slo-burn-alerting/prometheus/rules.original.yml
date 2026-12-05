@@ -1,0 +1,10 @@
+# The alerting the team inherited. Read it, watch it, then replace it.
+groups:
+  - name: checkout
+    rules:
+      - alert: CheckoutAny500
+        expr: increase(http_requests_total{job="checkout",code="500"}[1m]) > 0
+        labels:
+          severity: page
+        annotations:
+          summary: "checkout returned at least one 500 in the last minute"

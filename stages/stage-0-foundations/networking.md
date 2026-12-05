@@ -76,13 +76,76 @@ No connection, no retransmission. DNS mostly uses UDP (falls back to TCP for lar
 ## Self-check questions
 
 1. Walk a request from typing a URL in the browser to the process that answers it. Name every lookup and handshake.
+
+   <details>
+   <summary>Answer</summary>
+
+   The browser checks its cache, then the OS resolver (`/etc/hosts`, then DNS through the stub resolver to a recursive resolver, which walks root, TLD and authoritative servers if it has nothing cached). With the IP: ARP for the gateway's MAC if needed, a TCP three-way handshake (SYN, SYN-ACK, ACK) to port 443, then the TLS handshake: ClientHello with SNI, the server's certificate, chain validation, key exchange. Then the HTTP request goes out, often over HTTP/2. On the server side: a CDN or load balancer terminates TLS, picks a backend, maybe a reverse proxy (nginx) in front of an app server, which might call a cache or database before answering. Interviewers will pick any step and go deeper, so know DNS and TLS well.
+
+   </details>
+
 2. Explain TIME_WAIT. Who gets it, why does it exist, and when is it a problem?
+
+   <details>
+   <summary>Answer</summary>
+
+   The side that closes the connection first ends up in TIME_WAIT for 2 x MSL (60 seconds on Linux). It exists so delayed packets from the old connection can't be mistaken for a new one on the same four-tuple, and so the final ACK can be resent if it was lost. It becomes a problem when a client opens many short connections to the same destination and runs out of ephemeral ports. Fix with connection reuse (keep-alive, pooling) first. `net.ipv4.tcp_tw_reuse` helps outbound connections. Don't use the removed `tcp_tw_recycle`.
+
+   </details>
+
 3. Lots of CLOSE_WAIT sockets on a server. What does it tell you?
+
+   <details>
+   <summary>Answer</summary>
+
+   CLOSE_WAIT means the remote side closed the connection and the local application hasn't called `close()` yet. The kernel can't fix that for you. Lots of CLOSE_WAIT is an application bug: a leaked socket or connection pool, often after an error path that skips cleanup. Find the process with `ss -tanp state close-wait`, and expect file descriptor exhaustion if it keeps growing.
+
+   </details>
+
 4. Connection refused vs connection timed out. What does each tell you?
+
+   <details>
+   <summary>Answer</summary>
+
+   Refused: the host was reached and sent back a RST, because nothing is listening on that port (or a firewall actively rejects). The path is fine; the service isn't. Timed out: no answer at all. Packets are being dropped by a firewall or security group, the host is down, or routing is broken. Timeouts send you to network policy and routing; refusals send you to the process.
+
+   </details>
+
 5. How does traceroute work?
+
+   <details>
+   <summary>Answer</summary>
+
+   It sends packets with TTL 1, 2, 3 and so on. Each router decrements TTL and, when it hits zero, drops the packet and sends back an ICMP Time Exceeded, which reveals its address. The default on Linux is UDP to high ports; `-I` uses ICMP echo and `-T` uses TCP SYN, which gets through more firewalls. `* * *` just means that hop didn't reply, not necessarily that traffic stops there. `mtr` runs it continuously and shows loss per hop.
+
+   </details>
+
 6. A hostname resolves with `dig` but the app can't resolve it. Why might that be?
+
+   <details>
+   <summary>Answer</summary>
+
+   `dig` talks to a DNS server directly and ignores parts of the system resolver. The app goes through libc (or its own resolver). Check `/etc/nsswitch.conf` and `/etc/hosts`. Check the `search` and `ndots` settings in `/etc/resolv.conf`, which change which names get queried (common in Kubernetes). It could also be a stale cache in the app or JVM (Java caches DNS by its own rules), the container having a different `resolv.conf` than the host, or IPv6 AAAA lookups failing while A works.
+
+   </details>
+
 7. List four reasons a TLS handshake can fail.
+
+   <details>
+   <summary>Answer</summary>
+
+   Any four of: an expired or not-yet-valid certificate (or clock skew on the client); a hostname that isn't in the SAN; a missing intermediate in the chain, or a CA the client doesn't trust; no shared protocol version or cipher (an old client against a TLS 1.2+ server); SNI not sent, so the server presents the default cert; mutual TLS where the client cert is missing or rejected; a middlebox intercepting TLS.
+
+   </details>
+
 8. Who usually returns a 502? A 504?
+
+   <details>
+   <summary>Answer</summary>
+
+   A proxy or load balancer returns both. 502 Bad Gateway: it reached out to the upstream and got an invalid response, or the connection was refused or reset (the app crashed, wrong port, upstream closed a keep-alive connection the proxy reused). 504 Gateway Timeout: the upstream didn't answer within the proxy's timeout, so the app or something behind it is slow.
+
+   </details>
 
 ## Links
 

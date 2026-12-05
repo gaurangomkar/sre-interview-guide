@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout
+  namespace: lab-deploy
+  annotations:
+    kubernetes.io/change-cause: "v2: new payment client"
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: checkout}
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  template:
+    metadata:
+      labels: {app: checkout}
+    spec:
+      containers:
+        - name: checkout
+          image: hashicorp/http-echo:1.0
+          args: ["-listen=:8080", "-text=checkout v2", "-status-code=500"]
+          ports: [{containerPort: 8080}]
+          readinessProbe:
+            tcpSocket: {port: 8080}
+            periodSeconds: 2
