@@ -16,8 +16,31 @@ List every manual task you did during the Stage 2 game day and the following wee
 ## Self-check questions
 
 1. Is answering a page toil? Is writing a postmortem?
+
+   <details>
+   <summary>Answer</summary>
+
+   The Google SRE book's [chapter on toil](https://sre.google/sre-book/eliminating-toil/) lists "handling pager alerts" as an example of tactical, interrupt-driven toil. In practice, the same page again and again with no lasting fix is clearly toil. A novel incident that leads to real fixes is closer to engineering, though it still counts against on-call load. Writing a postmortem isn't toil: it takes judgement and produces lasting value. Doing it as a box-ticking exercise wastes the value it should have.
+
+   </details>
+
 2. How would you measure toil on a team?
+
+   <details>
+   <summary>Answer</summary>
+
+   Ask people to log time on interrupt work for a few weeks, or sample it (a quick weekly survey of percentage of time on toil), and pull data from tickets and pages: count by type, time to handle, and how often each type recurs. The SRE book suggests keeping toil under 50% of an SRE's time. Use the breakdown to pick what to automate first: frequent, predictable and time-consuming tasks.
+
+   </details>
+
 3. Give an example where automation made an outage worse.
+
+   <details>
+   <summary>Answer</summary>
+
+   AWS's S3 outage in February 2017: a command to remove a small number of servers had a typo and removed far more, taking out subsystems S3 needed. AWS's fix included making the tool remove capacity more slowly and refuse to go below a minimum. See the [AWS summary](https://aws.amazon.com/message/41926/) and [postmortems to study](../stage-3-distributed-systems/postmortems-to-study.md). Automation runs fast and at scale, so it needs rate limits and safety checks that a careful human would apply.
+
+   </details>
 
 ## Links
 

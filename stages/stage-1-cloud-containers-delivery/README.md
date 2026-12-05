@@ -34,8 +34,31 @@ Now the tools. Because you did Stage 0, most of this is Linux and networking wit
 ## Self-check (pass before Stage 2)
 
 - Debug a crashlooping app someone else wrote (swap broken manifests with a friend, or use a broken-cluster exercise).
+
+  <details>
+  <summary>What good looks like</summary>
+
+  Good looks like: you start from `kubectl describe` (Last State, exit code, Events) and `logs --previous`, separate "the app exits by itself" from "something kills it" (OOM, liveness probe), and fix the manifest rather than patching live. [Lab 04](../../labs/04-crashloopbackoff/) and [lab 03](../../labs/03-memory-leak-oomkill/) are ready-made versions of this.
+
+  </details>
+
 - Apply and destroy a Terraform stack safely, and explain what happens if someone changes a resource by hand.
+
+  <details>
+  <summary>What good looks like</summary>
+
+  Good looks like: remote state with locking, `plan` reviewed before every `apply`, and `destroy` on a throwaway workspace. If someone changes a resource by hand, the next `plan` shows drift and would revert it. You either import or codify the change, or let Terraform put it back, but you decide on purpose instead of finding out during the next apply.
+
+  </details>
+
 - Show a pipeline that deploys and rolls back.
+
+  <details>
+  <summary>What good looks like</summary>
+
+  Good looks like: a pipeline that builds an immutable, versioned artifact, deploys it, checks health automatically after deploying, and can redeploy the previous version with one action. Show the rollback actually happening, not only the button. [Lab 06](../../labs/06-bad-deploy-rollback/) covers the Kubernetes side.
+
+  </details>
 
 ## A note on scope
 

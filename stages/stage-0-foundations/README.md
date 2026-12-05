@@ -36,7 +36,30 @@ Linux, shell, networking, Git and one programming language. This is the stage pe
 ## Self-check (pass before Stage 1)
 
 - Someone gives you SSH to a host that's "slow". Talk through what you'd run, in order, and what each result would tell you.
+
+  <details>
+  <summary>What good looks like</summary>
+
+  Start broad, then narrow. `uptime` for the load trend, `dmesg -T | tail` for OOM kills and disk errors, `vmstat 1` for run queue, swap and iowait, `mpstat -P ALL 1` for one hot core, `pidstat 1` for the culprit process, `iostat -xz 1` for disk saturation, `free -m`, `sar -n DEV,TCP,ETCP 1` for network errors and retransmits, then the app's own logs and latency by endpoint. Say what each result rules in or out as you go. Before all of that, ask whether this host is the only slow one; if they're all slow, the problem is probably shared. The [60-second checklist](../../interview/cheatsheets/linux-60-seconds.md) is the same list with notes.
+
+  </details>
+
 - Explain the difference between a TLS failure and a DNS failure, and how you'd tell them apart from the client side.
+
+  <details>
+  <summary>What good looks like</summary>
+
+  DNS fails before any connection is made: you get "could not resolve host", NXDOMAIN or SERVFAIL, and `dig name` shows the problem. TLS fails after TCP connects: the name resolved and port 443 answered, but the handshake failed (expired or untrusted cert, wrong name, protocol or cipher mismatch). From the client: `dig +short name` first, then `nc -vz ip 443` (or `curl -v`) to show TCP works, then `openssl s_client -connect host:443 -servername host` to see the handshake and the cert. [Lab 01](../../labs/01-dns-failure/) and [lab 05](../../labs/05-tls-cert-expiry/) let you see both.
+
+  </details>
+
 - Show a small Python tool in a Git repo that's safe to run twice (no duplicate side effects).
+
+  <details>
+  <summary>What good looks like</summary>
+
+  Good looks like: a repo with a README, a small script with argument parsing and timeouts, tests that run in CI, and a design where running it twice is harmless. For example, it checks whether the record or file already exists before creating it, uses a deterministic name or an idempotency key, and writes to a temp file then renames atomically. You should be able to explain what happens if it dies halfway through.
+
+  </details>
 
 If you can't do these without notes, spend another week here. Everything later assumes it.

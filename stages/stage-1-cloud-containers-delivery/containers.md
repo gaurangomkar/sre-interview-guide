@@ -21,9 +21,40 @@
 ## Self-check questions
 
 1. What is a container, in terms of kernel features?
+
+   <details>
+   <summary>Answer</summary>
+
+   A normal Linux process (or group of processes) with namespaces that limit what it can see (PID, mount, network, UTS, IPC, user), cgroups that limit what it can use (CPU, memory, I/O, PIDs), a root filesystem from an image (usually overlay layers), and security settings like capabilities and seccomp. There's no separate kernel; that's the difference from a VM.
+
+   </details>
+
 2. What happens when a container hits its memory limit? Its CPU limit?
+
+   <details>
+   <summary>Answer</summary>
+
+   Memory: when the cgroup can't reclaim enough, the kernel's OOM killer kills a process in it (exit 137, `OOMKilled` in Kubernetes). CPU: nothing is killed. The container is throttled, meaning it gets no more CPU time until the next CFS period, which shows up as latency. Check `nr_throttled` in `cpu.stat`.
+
+   </details>
+
 3. Why does `docker stop` sometimes take 10 seconds?
+
+   <details>
+   <summary>Answer</summary>
+
+   `docker stop` sends SIGTERM, waits 10 seconds by default, then sends SIGKILL. It takes the full 10 seconds when the process ignores SIGTERM. The usual reason is that it runs as PID 1, which gets no default signal handlers, or that a shell-form `CMD` makes `sh` PID 1 and it doesn't forward the signal. Use exec-form `CMD`, handle SIGTERM in the app, or run an init like `tini` (`docker run --init`).
+
+   </details>
+
 4. How do you keep secrets out of image layers?
+
+   <details>
+   <summary>Answer</summary>
+
+   Don't `COPY` them in or pass them as `ARG`/`ENV` (they're visible in `docker history` and the image config). Deleting a file in a later layer doesn't remove it from the earlier one. Use BuildKit secret mounts (`RUN --mount=type=secret,...`) for build-time secrets, multi-stage builds so build tooling never reaches the final image, and inject runtime secrets from the orchestrator or a secrets manager.
+
+   </details>
 
 ## Links
 

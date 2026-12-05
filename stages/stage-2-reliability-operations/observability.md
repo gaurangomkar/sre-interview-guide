@@ -68,10 +68,49 @@ histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket[
 ## Self-check questions
 
 1. Why not alert on CPU?
+
+   <details>
+   <summary>Answer</summary>
+
+   High CPU isn't a user problem by itself. A healthy service can run hot, and a broken one can sit at 5%. CPU alerts page people for things that don't hurt anyone and miss outages that don't touch CPU. Page on symptoms users feel (errors, latency, SLO burn), and keep CPU as a dashboard and capacity signal, or as a ticket if saturation is clearly predictive for that system.
+
+   </details>
+
 2. Why use histograms for latency instead of averages?
+
+   <details>
+   <summary>Answer</summary>
+
+   Averages hide the tail. If 1% of requests take 10 seconds, the mean barely moves, but those users are having a terrible time, and in a page that makes many calls most users hit the tail somewhere. Histograms give you percentiles (p50, p99) and can be aggregated across instances correctly. Averaging per-instance percentiles is mathematically wrong.
+
+   </details>
+
 3. How would you trace one payment through five services?
+
+   <details>
+   <summary>Answer</summary>
+
+   Distributed tracing. Each service propagates a trace context (W3C `traceparent` headers via OpenTelemetry), creates spans for its work and calls, and sends them to a backend (Jaeger, Tempo, a vendor). Put the trace ID in every log line so you can jump between traces and logs, and attach the payment ID as a span attribute (not a metric label) so you can search for it. For async hops like queues, carry the context in message headers.
+
+   </details>
+
 4. What is cardinality and how does it hurt you?
+
+   <details>
+   <summary>Answer</summary>
+
+   The number of unique label combinations for a metric. Each one is its own time series. Labels with unbounded values (user ID, request ID, full URL) create millions of series, which blow up memory and storage, slow queries, and can take your monitoring down when you need it. Keep metric labels to small, bounded sets. Put high-cardinality detail in logs and traces.
+
+   </details>
+
 5. Head vs tail sampling?
+
+   <details>
+   <summary>Answer</summary>
+
+   Head sampling decides at the start of a trace (keep 1% at random). It's cheap and simple, but it throws away most errors and slow requests because it decides before knowing how the request went. Tail sampling buffers whole traces and decides at the end, so you can keep every error and slow trace plus a sample of normal ones. It costs more: a collector has to hold spans until each trace finishes.
+
+   </details>
 
 ## Links
 

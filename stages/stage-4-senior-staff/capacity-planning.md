@@ -18,8 +18,31 @@ One-page capacity plan for your app: current peak QPS, per-instance capacity at 
 ## Self-check questions
 
 1. How do you find the real capacity of one instance?
+
+   <details>
+   <summary>Answer</summary>
+
+   Load test one instance with production-like traffic and a realistic request mix, increase load step by step, and watch latency and errors, not only throughput. The real capacity is the load at which your latency SLO starts to fail, usually well before CPU hits 100%. Find which resource saturates first (CPU, memory, connections, a downstream dependency) and note the safe operating point with headroom below it. Recheck after big code changes.
+
+   </details>
+
 2. Traffic is expected to triple for a one-day event in six weeks. What do you do this week?
+
+   <details>
+   <summary>Answer</summary>
+
+   Get the forecast in numbers (peak RPS, request mix, which flows). Measure current per-instance capacity and work out how much is needed at 3x plus headroom. Check every dependency, not only your service: databases, caches, third-party APIs and their rate limits, and cloud quotas, which can take weeks to raise. Request quota increases now. Plan load tests at the target level, decide on graceful degradation and load shedding in case the forecast is wrong, and schedule a change freeze and staffing for the day.
+
+   </details>
+
 3. Why might autoscaling not save you in a sudden spike?
+
+   <details>
+   <summary>Answer</summary>
+
+   Scaling takes time: metrics lag, the autoscaler waits for its window, new nodes take minutes to boot, and apps need to warm caches and JIT. A spike can overwhelm you before new capacity arrives. It also doesn't help if the bottleneck is a database or a dependency that doesn't scale, if you hit quotas or `maxReplicas`, or if cold instances make latency worse at first. Keep headroom, pre-scale for known events, and shed load gracefully.
+
+   </details>
 
 ## Links
 

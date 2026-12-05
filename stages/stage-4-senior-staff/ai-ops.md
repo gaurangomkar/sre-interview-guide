@@ -30,8 +30,31 @@ Write a one-page "safe autonomy" note for a bot that rolls back deploys automati
 ## Self-check questions
 
 1. What guardrails would you put on an auto-remediation agent?
+
+   <details>
+   <summary>Answer</summary>
+
+   Start read-only, then suggest actions for a human to approve, and allow autonomous action only for a small allow-list of reversible actions (restart a pod, scale up, roll back a deploy) with rate limits and blast-radius limits (one cell or a few percent of hosts at a time). Give it least-privilege credentials, a kill switch, a full audit log of what it saw and did, and a dry-run mode. Stop automatically if the situation gets worse after an action. Review its actions like you'd review a new on-call engineer's.
+
+   </details>
+
 2. How would you monitor an LLM-backed feature?
+
+   <details>
+   <summary>Answer</summary>
+
+   Like any service (latency, errors, cost per request, provider rate limits and outages), plus quality, which doesn't show up as an error: sample outputs for human or automated evaluation, track user feedback signals, watch for drift after model or prompt changes, and check for safety issues like leaking data or following injected instructions. Version prompts and models so you can correlate quality changes with deploys, and have a fallback when the provider is down.
+
+   </details>
+
 3. When would you not automate a remediation?
+
+   <details>
+   <summary>Answer</summary>
+
+   When the action is irreversible or hard to undo (deleting data, failing over a database); when the trigger is ambiguous and a wrong call is costly; when the situation is rare, so the automation would be poorly tested; when "fixing" the symptom would hide a real problem (restarting a leaking process forever); or when the system involved is the one the automation itself depends on.
+
+   </details>
 
 ## Links
 

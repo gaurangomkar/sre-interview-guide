@@ -24,9 +24,40 @@ Pick one: AWS, GCP or Azure. The concepts transfer. AWS shows up most in the int
 ## Self-check questions
 
 1. A VM in a private subnet can't reach the internet. What do you check?
+
+   <details>
+   <summary>Answer</summary>
+
+   In order: the subnet's route table has `0.0.0.0/0` pointing at a NAT gateway (not an internet gateway, which only works for public subnets); the NAT gateway lives in a public subnet whose route table points at an internet gateway; security group egress rules allow it; NACLs allow outbound and the return traffic on ephemeral ports; DNS resolution works in the VPC. Then test from the VM: `curl -v https://example.com` and `dig example.com`.
+
+   </details>
+
 2. Security group vs NACL?
+
+   <details>
+   <summary>Answer</summary>
+
+   (AWS terms.) A security group attaches to an instance or interface, is stateful (return traffic is allowed automatically), and only has allow rules. A NACL attaches to a subnet, is stateless (you must allow return traffic on ephemeral ports explicitly), has allow and deny rules, and is evaluated in rule-number order. Most teams use security groups for almost everything and leave NACLs at the defaults.
+
+   </details>
+
 3. Why use roles instead of access keys on a VM?
+
+   <details>
+   <summary>Answer</summary>
+
+   A role gives the VM short-lived credentials from the metadata service that rotate automatically, and there's nothing on disk to leak or forget to rotate. Access keys are long-lived; they end up in images, repos and logs, and revoking one means finding everywhere it was copied. Roles also make it clear which workload has which permissions.
+
+   </details>
+
 4. How would you make this app survive the loss of one availability zone?
+
+   <details>
+   <summary>Answer</summary>
+
+   Run at least two (better three) instances spread across AZs behind a load balancer that spans them, with health checks. Use a managed database with a synchronous standby in another AZ (multi-AZ). Keep enough headroom that the remaining AZs can carry full load (N+1 by zone). Don't keep state on local disks, and check that dependencies like NAT gateways aren't single-AZ. Then test it by actually taking an AZ's instances away.
+
+   </details>
 
 ## Links
 

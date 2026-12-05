@@ -63,10 +63,49 @@ Process, host, rack, zone, region, provider. Know what fails together. Spread re
 ## Self-check questions
 
 1. What happens when a dependency gets slow (not down)? Walk through every layer.
+
+   <details>
+   <summary>Answer</summary>
+
+   Calls to it take longer, so each caller holds threads, connections and memory for longer. Their pools fill up, their queues grow, their own latency rises, and they start timing out, so their callers start retrying, which adds more load to the slow dependency. Without timeouts, bounded pools and backpressure, the slowness spreads upstream until the front end fails. That's why "slow" is often worse than "down": a down dependency fails fast. Defences: timeouts shorter than the caller's, bulkheads (separate pools per dependency), circuit breakers, load shedding, and retry budgets.
+
+   </details>
+
 2. Why add jitter to retries?
+
+   <details>
+   <summary>Answer</summary>
+
+   If many clients fail at the same moment and retry on the same schedule, the retries arrive in synchronized waves that can knock the recovering service over again. Random jitter spreads them out. See the AWS Architecture Blog post on [exponential backoff and jitter](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/).
+
+   </details>
+
 3. Design a payment endpoint so a client retry can't double-charge.
+
+   <details>
+   <summary>Answer</summary>
+
+   The client generates an idempotency key per payment attempt and sends it with every retry. The server stores the key with the request hash and the result, using a unique constraint so concurrent duplicates can't both proceed. On a repeat key with the same request it returns the stored result; with a different request it returns an error. Keep keys for a defined period (Stripe [documents](https://docs.stripe.com/api/idempotent_requests) 24 hours for theirs). The payment and the key record must commit atomically, or you need a state machine (pending, then succeeded or failed) that a retry can safely resume.
+
+   </details>
+
 4. Why run 3 etcd nodes and not 2? Why not 4?
+
+   <details>
+   <summary>Answer</summary>
+
+   etcd needs a majority (quorum) to commit writes. With 3 nodes the quorum is 2, so it survives one failure. With 2 the quorum is still 2, so losing either node stops writes: worse than one node, since you have two things that can fail. With 4 the quorum is 3, so it still only survives one failure, but every write has to reach more nodes. Use odd numbers: 3 tolerates 1 failure, 5 tolerates 2.
+
+   </details>
+
 5. What's a thundering herd and how do you prevent it?
+
+   <details>
+   <summary>Answer</summary>
+
+   Lots of clients do the same thing at the same moment: retries after an outage, every cache entry expiring at once, all cron jobs at the top of the hour, everyone reconnecting after a failover. Prevent it with jittered backoff, staggered TTLs, request coalescing (one request refills a cache key while the others wait), rate limits and load shedding at the server, and gradual ramp-up after recovery.
+
+   </details>
 
 ## Links
 
