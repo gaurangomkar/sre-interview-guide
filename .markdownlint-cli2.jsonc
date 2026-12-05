@@ -1,0 +1,14 @@
+{
+  "config": {
+    "default": true,
+    // long lines are fine in prose and tables
+    "MD013": false,
+    // repeated headings like "Sources" across sections are expected
+    "MD024": { "siblings_only": true },
+    // allow bold lines used as labels
+    "MD036": false,
+    // compact table delimiter rows (|---|) are fine
+    "MD060": false
+  },
+  "ignores": ["node_modules/**"]
+}
