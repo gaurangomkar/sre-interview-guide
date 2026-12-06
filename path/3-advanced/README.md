@@ -6,6 +6,8 @@ Not every loop has a design round, so check the [company pages](../../companies/
 
 **Time:** about 12 weeks part-time, and you'll keep coming back to it.
 
+Next, if you're aiming for staff roles: the [staff depth tier](../4-staff/README.md) covers the internals behind these pages, and [the staff SRE loop](../../interview/staff-loop.md) covers what staff interviews test.
+
 ## Learning goals
 
 - Reason about retries, timeouts, backpressure, idempotency, replication, consistency, load balancing and cascading failure.

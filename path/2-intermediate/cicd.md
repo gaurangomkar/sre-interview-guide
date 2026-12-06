@@ -2,6 +2,8 @@
 
 Most outages start with a change. A good pipeline makes changes small, tested and easy to undo.
 
+> **Staff depth:** for what happens underneath and staff-level interview questions, see [CI/CD and progressive delivery at scale](../4-staff/progressive-delivery.md).
+
 ## What to understand
 
 - **CI:** every push runs lint, tests and a build. Fast feedback beats exhaustive tests that take an hour.

@@ -6,6 +6,8 @@ The second half (observability, SLOs, incidents) is what makes it SRE rather tha
 
 **Time:** about 16-18 weeks part-time.
 
+Each topic here has a staff-level deep dive in the [staff depth tier](../4-staff/README.md), for later.
+
 ## Learning goals
 
 - Explain images, layers, namespaces, cgroups and resource limits.

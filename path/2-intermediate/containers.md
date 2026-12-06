@@ -1,5 +1,7 @@
 # Containers
 
+> **Staff depth:** for what happens underneath and staff-level interview questions, see [container runtime internals](../4-staff/container-runtime-internals.md).
+
 ## What to understand
 
 - A container is a Linux process with **namespaces** (its own view of PIDs, mounts, network, hostname, users) and **cgroups** (limits on CPU, memory, I/O). There's no hidden VM.

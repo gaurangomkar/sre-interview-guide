@@ -4,6 +4,8 @@ Google's SRE design round is **non-abstract large system design**. You design a 
 
 Other companies ask the same kind of thing without the name. Meta PE has asked "distribute a file to a very large number of nodes, with minimal cost", verbally, no diagrams, and a candidate who prepped product-style design felt they bombed it ([r/leetcode](https://www.reddit.com/r/leetcode/comments/1nj3fvg/meta_production_engineer_e4_interview_experience/)). LinkedIn has asked how to move a file to 10,000 servers ([Jointaro, 2025](https://www.jointaro.com/interviews/companies/linkedin/experiences/senior-sre-india-march-11-2025-no-offer-positive-9680fd85/)). This is not "design Twitter".
 
+> **Staff depth:** for what happens underneath and staff-level interview questions, see [staff-level NALSD](../4-staff/distributed-systems-at-scale.md#staff-level-nalsd) and [capacity planning math](../4-staff/capacity-planning-math.md).
+
 ## The method
 
 The Workbook frames it as iterating through: **is it possible → can we do better → is it feasible (on real hardware, within budget) → is it resilient**. In an interview that becomes:

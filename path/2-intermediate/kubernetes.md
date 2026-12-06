@@ -2,6 +2,8 @@
 
 Learn it after Linux and containers, not before. A common line on r/kubernetes: "before you even think about learning K8s you better be intimately familiar with linux… then move to containers then K8s" ([thread](https://www.reddit.com/r/kubernetes/comments/1eyjlog/kubernetes_advice/)).
 
+> **Staff depth:** for what happens underneath and staff-level interview questions, see [Kubernetes internals](../4-staff/kubernetes-internals.md).
+
 ## What to understand
 
 ### Objects you'll use every week

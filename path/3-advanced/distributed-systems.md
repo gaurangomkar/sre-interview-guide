@@ -1,5 +1,7 @@
 # Distributed systems for SREs
 
+> **Staff depth:** for what happens underneath and staff-level interview questions, see [distributed systems at scale](../4-staff/distributed-systems-at-scale.md).
+
 ## What to understand
 
 ### Timeouts and retries

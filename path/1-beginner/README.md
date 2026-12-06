@@ -4,6 +4,8 @@ Linux, networking, scripting, Git, one cloud and the basics of monitoring. This 
 
 **Time:** about 10-12 weeks part-time. Less if you already work on Linux every day.
 
+When you can pass this tier, the [staff depth tier](../4-staff/README.md) goes much deeper on the same Linux and networking topics. You don't need it yet.
+
 ## Learning goals
 
 - Use a Linux shell without looking things up every five minutes.

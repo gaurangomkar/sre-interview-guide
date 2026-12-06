@@ -28,6 +28,8 @@ A typical senior SRE loop is a recruiter or hiring-manager screen, a technical s
 | Design / NALSD | [rounds/design.md](rounds/design.md) | [walkthroughs with numbers](nalsd-walkthroughs.md) |
 | Behavioural | [rounds/behavioural.md](rounds/behavioural.md) | [STAR bank](star-bank.md) |
 
+Interviewing for staff? Read [the staff SRE loop](staff-loop.md): what's been reported from staff loops, what the rounds look for, and worked example answers.
+
 For questions candidates have actually reported, grouped by topic and linked to their sources, see [commonly reported questions](common-questions.md).
 
 SLOs, observability and incidents don't usually get their own round; they show up inside troubleshooting, design and behavioural. Know the [error-budget math](cheatsheets/error-budget-math.md) cold.

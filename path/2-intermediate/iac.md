@@ -2,6 +2,8 @@
 
 Terraform for provisioning, Ansible (or similar) for configuring hosts. HashiCorp and Salesforce Dublin reports both mention Terraform depth; Mastercard technicals have included Ansible playbooks (see [companies/](../../companies/README.md)).
 
+> **Staff depth:** for what happens underneath and staff-level interview questions, see [IaC at scale](../4-staff/iac-at-scale.md).
+
 ## What to understand
 
 ### Terraform
