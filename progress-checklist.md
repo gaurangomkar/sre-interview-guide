@@ -94,6 +94,30 @@ Each tier ends with self-checks and a "you're ready when" bar. The answers are f
 
 - [ ] **Advanced self-checks passed and "ready when" bar met** ([questions](path/3-advanced/README.md))
 
+## Tier 4: Staff depth
+
+**Linux, networking and Kubernetes internals**
+
+- [ ] Explain CPU throttling under `cpu.max` with numbers, and show it in `cpu.stat` ([Linux internals](path/4-staff/linux-internals.md))
+- [ ] Explain the difference between `memory.high` and `memory.max`, and read PSI
+- [ ] Take a flame graph with `perf` and use two bcc or bpftrace tools on a live problem
+- [ ] Walk through the TCP states, the two listen queues and where `TIME_WAIT` comes from ([networking internals](path/4-staff/networking-internals.md))
+- [ ] Explain the Kubernetes `ndots:5` DNS behaviour and the conntrack 5-second delay
+- [ ] Explain what happens when etcd's disk is slow, and when etcd hits its quota ([Kubernetes internals](path/4-staff/kubernetes-internals.md))
+- [ ] Explain how requests and limits become cgroup settings, and who gets evicted first
+
+**Systems at scale**
+
+- [ ] Work out quorum sizes, retry amplification and zone headroom on a whiteboard ([distributed systems at scale](path/4-staff/distributed-systems-at-scale.md), [capacity math](path/4-staff/capacity-planning-math.md))
+- [ ] Explain a metastable failure with a real postmortem, and how you'd get out of one
+- [ ] Find the highest-cardinality metric in a Prometheus server and size its storage ([observability at scale](path/4-staff/observability-at-scale.md))
+- [ ] Trace a container start from the kubelet to `execve` ([container runtime internals](path/4-staff/container-runtime-internals.md))
+- [ ] Design a staged rollout that covers config and flags, not just code ([progressive delivery](path/4-staff/progressive-delivery.md))
+- [ ] Explain how you'd split Terraform state for 50 teams ([IaC at scale](path/4-staff/iac-at-scale.md))
+- [ ] Plan a chaos programme's first 90 days ([chaos engineering](path/4-staff/chaos-engineering.md))
+
+- [ ] **Staff depth self-checks passed and "ready when" bar met** ([questions](path/4-staff/README.md))
+
 ## Interview track
 
 **Preparation**
@@ -102,6 +126,7 @@ Each tier ends with self-checks and a "you're ready when" bar. The answers are f
 - [ ] Read your target [company pages](companies/README.md) and noted how good their evidence is
 - [ ] Six STAR stories written from the [bank](interview/star-bank.md), each with a number in the result
 - [ ] All 17 [troubleshooting scenarios](interview/troubleshooting-scenarios.md) talked through out loud
+- [ ] For staff roles: the [staff loop](interview/staff-loop.md) examples practised with your own stories, including a presentation
 
 **Mocks** (record the score for each, from the [rubrics](interview/mocks.md))
 

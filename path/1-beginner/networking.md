@@ -2,6 +2,8 @@
 
 Almost every systems-heavy SRE loop tests the request path. Apple has had a dedicated networking round on TCP, TLS, HTTP and DNS ([Blind, 2024](https://www.teamblind.com/post/apple-sre-interview-experience-offer-uwt0l2vp)). LinkedIn has asked TCP/IP, ARP and DNS resolution ([Glassdoor](https://www.glassdoor.ca/Interview/LinkedIn-Site-Reliability-Engineer-Interview-Questions-EI_IE34865.0,8_KO9,34.htm)). Cloudflare still asks "what happens when you type google.com" ([Jointaro, Dec 2025](https://www.jointaro.com/interviews/companies/cloudflare/experiences/sre-engineer-san-francisco-california-december-10-2025-accepted-offer-positive-9bc458d3/)). And people moving into infra keep saying networking is the gap Kubernetes tutorials don't fill ([r/sre](https://www.reddit.com/r/sre/comments/1cp0fne/how_to_learn_about_networking_and_infrastructure/)).
 
+> **Staff depth:** for what happens underneath and staff-level interview questions, see [networking internals](../4-staff/networking-internals.md).
+
 ## What to understand
 
 ### Layers, practically

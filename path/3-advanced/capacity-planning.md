@@ -1,5 +1,7 @@
 # Capacity planning
 
+> **Staff depth:** for what happens underneath and staff-level interview questions, see [capacity planning math](../4-staff/capacity-planning-math.md).
+
 ## What to understand
 
 - **Forecast demand:** organic growth from historical trends, plus known events (launches, sales, seasonal peaks, marketing campaigns). Talk to the business; the graph won't tell you about next month's campaign.

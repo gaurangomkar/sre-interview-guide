@@ -1,5 +1,7 @@
 # Chaos engineering and game days
 
+> **Staff depth:** for what happens underneath and staff-level interview questions, see [chaos engineering at scale](../4-staff/chaos-engineering.md).
+
 ## What to understand
 
 - Chaos engineering is running **experiments**, not breaking things for fun. Each experiment has:

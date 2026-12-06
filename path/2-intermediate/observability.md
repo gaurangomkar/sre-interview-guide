@@ -1,5 +1,7 @@
 # Observability
 
+> **Staff depth:** for what happens underneath and staff-level interview questions, see [observability at scale](../4-staff/observability-at-scale.md).
+
 ## What to understand
 
 ### Which signal answers which question
