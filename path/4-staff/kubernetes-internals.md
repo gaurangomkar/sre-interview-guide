@@ -83,6 +83,34 @@ How the pod spec turns into kernel settings ([resource management](https://kuber
 - It ranks pods for memory eviction by whether usage exceeds requests, then by priority, then by usage above request. BestEffort and over-request Burstable pods go first.
 - Eviction is the kubelet acting before the kernel OOM killer does. If memory runs out faster than the kubelet's housekeeping interval, the kernel OOM killer gets there first, guided by `oom_score_adj`.
 
+### Graceful termination and the endpoint race
+
+When a pod is deleted, two things start at the same time ([pod termination](https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/)):
+
+1. The kubelet runs the `preStop` hook, if any, then sends `SIGTERM` to each container's main process.
+2. The control plane removes the pod from the Service's EndpointSlices, and every kube-proxy, ingress controller and mesh sidecar then has to notice and update its routing.
+
+Step 2 takes time to reach every node, and nothing makes step 1 wait for it. A process that exits as soon as it gets `SIGTERM` can still be receiving new connections from proxies that haven't caught up, and those get refused. That's the source of "we get a few 502s on every deploy".
+
+- The usual fix is a short `preStop` sleep (a few seconds) so the process keeps serving while routing catches up, then a server that, on `SIGTERM`, stops accepting, finishes in-flight requests and exits.
+- `terminationGracePeriodSeconds` defaults to 30 seconds and covers the `preStop` hook *and* the shutdown. If the hook is still running when it expires, the kubelet gives a one-off 2-second extension, then sends `SIGKILL`. A 25-second sleep plus a 10-second drain gets killed mid-drain.
+- The process has to actually receive the signal: a shell-form `CMD` makes `/bin/sh` PID 1, which doesn't forward `SIGTERM`, so the app waits the full grace period and gets killed.
+- Long-lived connections (WebSockets, gRPC streams) need the server to tell clients to reconnect (HTTP/2 GOAWAY) rather than wait for them to finish.
+
+### Spreading and autoscaling nodes
+
+- **Topology spread constraints** spread a workload's pods across zones or nodes: `maxSkew` is the largest allowed difference in pod count between domains, and `whenUnsatisfiable` is `DoNotSchedule` or `ScheduleAnyway` ([topology spread](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/)). Without them the scheduler can legally put every replica in one zone. Spread is checked at scheduling time only; it doesn't move running pods back after a zone recovers.
+- **Cluster Autoscaler** adds nodes when pods are unschedulable and removes a node when the sum of pod *requests* on it is below a threshold (default 0.5 of allocatable) and its pods can move elsewhere, after it has been unneeded for 10 minutes by default ([CA FAQ](https://github.com/kubernetes/autoscaler/blob/master/cluster-autoscaler/FAQ.md)). It looks at requests, not usage, so pods without requests confuse it, and pods with no controller, restrictive PDBs or local storage can block scale-down.
+- **Karpenter** provisions nodes directly from the pending pods' requirements rather than scaling fixed node groups, and consolidates by replacing or removing under-used nodes ([Karpenter docs](https://karpenter.sh/docs/)). Consolidation means pods get evicted more often, so PDBs and graceful termination matter more.
+- Scale-up isn't instant: node boot, image pulls and readiness add minutes. Capacity for a sudden spike has to exist before it arrives (headroom, or low-priority placeholder pods that get preempted).
+
+### Upgrades and version skew
+
+- The project supports the three most recent minor releases, each with about a year of patches ([version skew policy](https://kubernetes.io/releases/version-skew-policy/)). At three minors a year, a cluster that isn't upgraded falls out of support within about a year.
+- Skew rules: the kubelet must never be newer than the API server, and may be up to three minor versions older (two for kubelets older than 1.25). Upgrade order is API servers first, then controller-manager, scheduler and cloud controller, then kubelets. Control planes move one minor version at a time.
+- Before an upgrade, the things that break are mostly in your own manifests and tooling: removed API versions (check the [deprecation guide](https://kubernetes.io/docs/reference/using-api/deprecation-guide/) and the `apiserver_requested_deprecated_apis` metric, added in 1.19 ([Kubernetes blog: warnings](https://kubernetes.io/blog/2020/09/03/warnings/))), admission webhooks and operators that don't support the new version, and CNI/CSI/ingress versions with their own compatibility matrix.
+- At fleet scale, the safer pattern is a canary cluster per environment, surge node pools or blue/green node groups (new nodes, cordon and drain the old ones respecting PDBs), and an upgrade cadence that's routine, not a yearly project.
+
 ## Control-plane failure modes
 
 | Failure | What you see | Root causes | Defences |
@@ -240,6 +268,33 @@ nft list ruleset | wc -l       # nftables mode
     <summary>Answer</summary>
 
     Usually not the 5,000-node limit itself. Common first limits: etcd DB size and write latency (watch `etcd_mvcc_db_total_size_in_bytes`, fsync latency), kube-proxy sync time with many Services (`kubeproxy_sync_proxy_rules_duration_seconds`), API latency on large lists (`apiserver_request_duration_seconds` by verb and resource), pod IP exhaustion in the CNI's IPAM, conntrack table size on busy nodes, and cloud API quotas for load balancers and disks. Set SLOs on API latency per the upstream scalability SLIs and alert on trends, so you see it coming months before the outage.
+
+    </details>
+
+13. Every deploy causes a short burst of 502s from the ingress, even with readiness probes. Explain why and fix it.
+
+    <details>
+    <summary>Answer</summary>
+
+    Pod deletion starts two things in parallel: the kubelet sends `SIGTERM` (after any `preStop`), and the pod is removed from EndpointSlices, which ingress controllers and kube-proxy pick up a moment later. Readiness probes don't help here, because the pod is already being removed. If the app exits immediately on `SIGTERM`, the ingress still routes a few requests to it and they fail. Fix: a `preStop` sleep of a few seconds so the app keeps serving until routing updates, an app that drains on `SIGTERM` (stop accepting, finish in-flight work, close keep-alive connections), a `terminationGracePeriodSeconds` that covers sleep plus drain, and an exec-form entrypoint so `SIGTERM` reaches the app. I'd verify by watching the ingress's upstream errors during a rolling restart before and after. Same fix applies to node drains and autoscaler scale-downs, which use the same eviction path.
+
+    </details>
+
+14. You run 40 clusters, two minor versions behind. Plan the upgrade programme.
+
+    <details>
+    <summary>Answer</summary>
+
+    First, the constraint: control planes move one minor at a time, kubelets can't be newer than the API server and can lag up to three minors, so two versions means two control-plane hops, and nodes can be replaced once at the end if they stay within skew. Before anything: scan for removed APIs (manifests in Git, plus `apiserver_requested_deprecated_apis` on live clusters to catch clients nobody remembers), check webhooks, operators, CNI, CSI and ingress against the target versions, and read both release notes' "urgent upgrade notes". Then order clusters by risk: dev, then a canary production cluster with real traffic, then waves, with a soak time and stop criteria (error rates, pod restart rates, API latency). Nodes go via surge or blue/green node pools with PDB-respecting drains. The staff part is making it repeatable: automate the checks, put upgrades on a quarterly calendar so the gap never reaches two versions again, and track version currency as a fleet metric.
+
+    </details>
+
+15. An app's replicas all landed in one zone and an AZ outage took it down. How do you stop that across the platform?
+
+    <details>
+    <summary>Answer</summary>
+
+    For the app: a topology spread constraint on `topology.kubernetes.io/zone` with `maxSkew: 1`, and `DoNotSchedule` for things that must survive a zone loss (accepting that pods may stay Pending if a zone has no capacity), plus enough replicas that losing a third still covers peak. Spread is only checked at scheduling time, so after a zone recovers the deployment stays lopsided until pods are rescheduled; the descheduler can rebalance. Node autoscaling has to be zone-aware too, with node groups per zone or Karpenter allowed all zones, or the pods have nowhere to go. For the platform: make spread a default (cluster-level default constraints or a policy in Kyverno/Gatekeeper that warns, then blocks, multi-replica deployments without it), add a report of workloads whose replicas share a zone, and test it with a zone-drain game day.
 
     </details>
 

@@ -12,20 +12,26 @@ In priority order: the first three come up in almost every staff SRE loop.
 
 | Page | What's in it |
 |---|---|
-| [Linux internals](linux-internals.md) | process lifecycle, CFS/EEVDF, cgroups v2 throttling and memory, PSI, namespaces, virtual memory, page cache and writeback, OOM killer, I/O stack, syscalls, perf, eBPF, the USE method |
-| [Networking internals](networking-internals.md) | TCP states, listen queues, retransmits, CUBIC and BBR, TIME_WAIT, conntrack, MTU and PMTUD black holes, DNS and `ndots`, TLS cost, L4/L7 load balancing, the kernel packet path, XDP |
-| [Kubernetes internals](kubernetes-internals.md) | API server, APF and watch cache, etcd (Raft, compaction, limits), controllers, scheduler, kubelet and CRI/CNI/CSI, kube-proxy modes, QoS and cgroups, eviction, control-plane failures, scaling limits |
-| [Distributed systems at scale](distributed-systems-at-scale.md) | consensus and quorum math, tail latency and hedging, retry budgets, load shedding, metastable failures, cells and shuffle sharding, staff-level NALSD |
-| [Observability at scale](observability-at-scale.md) | cardinality, Prometheus TSDB internals, sizing, histograms, trace sampling, alerting at scale |
-| [Capacity planning math](capacity-planning-math.md) | Little's law, utilisation and queueing, the Universal Scalability Law, N+2 and zone headroom, HPA maths, bin packing |
-| [Container runtime internals](container-runtime-internals.md) | kubelet → containerd → shim → runc, overlayfs and copy-up, capabilities, seccomp, user namespaces, image pulls at scale |
-| [CI/CD and progressive delivery](progressive-delivery.md) | staged rollouts, canary analysis, feature flags, config as a deploy, DORA metrics, postmortems from global pushes |
-| [IaC at scale](iac-at-scale.md) | state splitting and blast radius, module versioning, `moved`/`import`/`removed`, policy as code, drift |
-| [Chaos engineering at scale](chaos-engineering.md) | steady-state hypotheses, choosing experiments, blast radius and stop conditions, running a programme |
+| [Linux internals](linux-internals.md) | process lifecycle, CFS/EEVDF, cgroups v2 throttling and memory, PSI, namespaces, virtual memory, reclaim (kswapd and direct), NUMA, THP, page cache and writeback, OOM killer, I/O stack, io_uring, softirqs, D state, perf, eBPF, the USE method |
+| [Networking internals](networking-internals.md) | TCP states, listen queues, retransmits, CUBIC and BBR, TIME_WAIT, ephemeral ports and NAT limits, idle timeouts, conntrack, MTU and PMTUD black holes, DNS and `ndots`, TLS cost, L4/L7 load balancing, SO_REUSEPORT, anycast and BGP, the kernel packet path, XDP |
+| [Kubernetes internals](kubernetes-internals.md) | API server, APF and watch cache, etcd (Raft, compaction, limits), controllers, scheduler, kubelet and CRI/CNI/CSI, kube-proxy modes, QoS and cgroups, eviction, control-plane failures, graceful termination and the endpoint race, topology spread and autoscaling, upgrades and version skew, scaling limits |
+| [Distributed systems at scale](distributed-systems-at-scale.md) | consensus and quorum math, tail latency and hedging, retry budgets, load shedding, metastable failures, time, leases and fencing, exactly-once and the outbox, partitioning and hot keys, backpressure, cells and shuffle sharding, staff-level NALSD |
+| [Observability at scale](observability-at-scale.md) | cardinality, Prometheus TSDB internals, remote write and its queues, sizing, native histograms and exemplars, trace sampling, the OTel Collector, logs at scale, alerting at scale |
+| [Capacity planning math](capacity-planning-math.md) | Little's law, utilisation and queueing, Erlang C, the Universal Scalability Law, N+2 and zone headroom, connection pools, HPA maths, bin packing, forecasting |
+| [Container runtime internals](container-runtime-internals.md) | kubelet → containerd → shim → runc, overlayfs and copy-up, PID 1 and signals, capabilities, seccomp, user namespaces, runc escapes, logs and working set, image pulls and lazy pulling |
+| [CI/CD and progressive delivery](progressive-delivery.md) | staged rollouts and bake time, canary statistics, automated rollback, feature flags, config as a deploy, rollout mechanics, DORA metrics, postmortems from global pushes |
+| [IaC at scale](iac-at-scale.md) | state and locking, splitting and blast radius, module versioning, `moved`/`import`/`removed`, testing, policy as code, GitOps, drift, pipeline credentials |
+| [Chaos engineering at scale](chaos-engineering.md) | steady-state hypotheses, how fault injection works, choosing experiments, zone and region evacuation, gray failure, blast radius and stop conditions, running a programme |
+| [Databases and storage](databases-and-storage.md) | WAL and durability, replication and lag, failover and split brain, backups and PITR, vacuum and wraparound, pooling, online schema changes |
+| [Security and supply chain](security-and-supply-chain.md) | identity and least privilege, secrets, workload identity and mTLS, network segmentation, audit logs, SBOM, SLSA provenance and signing, CI/CD attacks, vulnerability triage |
+| [Cloud internals and multi-region](cloud-and-multi-region.md) | regions and zones, control vs data plane, static stability, global services, DNS and anycast failover, multi-region patterns, cells, AWS and Google Cloud outage write-ups |
+| [Incident leadership at org scale](incident-leadership.md) | incident command and roles, severity, cadence and communication, postmortem programmes, reliability reviews, incident metrics |
 
 Interview practice for this tier: [the staff SRE loop](../../interview/staff-loop.md), with what's been reported from staff loops and worked example answers.
 
 ## Labs
+
+The repo's [break-and-fix labs](../../labs/README.md) 08-12 are built for this tier: CPU throttling, memory pressure, etcd out of space, a retry storm and a TSDB cardinality explosion. They run in docker compose and each has a test script. The exercises below need a Linux VM instead.
 
 You need a Linux VM (not a container) where you have root. A small cloud VM or a local VM works.
 

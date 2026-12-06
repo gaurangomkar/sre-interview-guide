@@ -1,0 +1,22 @@
+name: lab-throttle
+services:
+  api:
+    image: python:3.12-alpine
+    command: ["python", "-u", "/app/server.py"]
+    volumes:
+      - ./app:/app:ro
+    # The limit someone set after "average CPU is only 0.3 cores".
+    cpus: 0.5
+    ports: ["127.0.0.1:8088:8080"]
+  loadgen:
+    # Bursts of 4 parallel requests twice a second: about 0.3 CPU on average.
+    image: curlimages/curl:8.11.1
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        while true; do
+          for i in 1 2 3 4; do curl -s -o /dev/null http://api:8080/ & done
+          wait
+          sleep 0.5
+        done
+    depends_on: [api]

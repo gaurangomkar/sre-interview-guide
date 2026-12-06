@@ -1,6 +1,6 @@
 # Break-and-fix labs
 
-Seven small labs you run on your own machine. Each one starts a working system, breaks it the way real systems break, and leaves you to find out why from the symptoms. Reading about `lsof +L1` is not the same as needing it.
+Twelve small labs you run on your own machine. Labs 08-12 are for the [staff tier](../path/4-staff/): the symptoms are the kind that don't show up on the default dashboards. Each one starts a working system, breaks it the way real systems break, and leaves you to find out why from the symptoms. Reading about `lsof +L1` is not the same as needing it.
 
 | # | Lab | Runs on | What breaks | Tier |
 |---|---|---|---|---|
@@ -11,6 +11,11 @@ Seven small labs you run on your own machine. Each one starts a working system, 
 | 05 | [TLS certificate expiry](05-tls-cert-expiry/) | docker compose | an expired cert, then a reload nobody did | beginner |
 | 06 | [Bad deploy and rollback](06-bad-deploy-rollback/) | kind | a release that passes its probe and fails every request | intermediate |
 | 07 | [Noisy alert and SLO burn](07-slo-burn-alerting/) | docker compose, Prometheus, Grafana | an alert that pages on every single 500 | intermediate |
+| 08 | [CPU throttling at 30% CPU](08-cpu-throttling/) | docker compose | a CPU limit that throttles every burst while average use looks low | staff |
+| 09 | [Memory pressure without OOM](09-memory-pressure/) | docker compose | a container that thrashes its page cache at its memory limit, never killed | staff |
+| 10 | [etcd database space exceeded](10-etcd-nospace/) | docker compose, etcd | a controller writes a big object every loop until etcd refuses all writes | staff |
+| 11 | [Retry storm](11-retry-storm/) | docker compose | a 20-second slowdown turns into an overload that keeps itself going | staff |
+| 12 | [Prometheus cardinality explosion](12-tsdb-cardinality/) | docker compose, Prometheus | a user ID in a histogram label | staff |
 
 ## What you need
 
@@ -44,12 +49,12 @@ To make it closer to an interview, have a friend run `setup.sh` and answer your 
 
 ## Testing
 
-`./test-all.sh` runs every lab end to end: setup, check (must fail), solution, check (must pass), cleanup. It takes about 15-20 minutes. Run it after you change a lab.
+`./test-all.sh` runs every lab end to end: setup, check (must fail), solution, check (must pass), cleanup. It takes about 25-30 minutes. `./test-all.sh 08 09` runs only the labs you name. Run it after you change a lab.
 
-All seven labs were last run end to end on 5 Dec 2026 with Docker 26.1, Compose 2.26, kind 0.33 (Kubernetes 1.37), Prometheus 3.5 and Grafana 12.1.
+Labs 01-07 were last run end to end on 5 Dec 2026, and labs 08-12 on 6 Dec 2026, with Docker 26.1, Compose 2.26, kind 0.33 (Kubernetes 1.37), Prometheus 3.5, Grafana 12.1 and etcd 3.6.6.
 
 ## If a lab won't start
 
 - **Pods stuck in `ImagePullBackOff` with "server misbehaving" or DNS timeouts:** the kind node can't reach a DNS server. On Linux this is often a host firewall with `FORWARD` set to `DROP` for Docker's bridge networks. Check `sudo iptables -S FORWARD` (and `iptables-legacy` if both are in use). Fixing this is a decent lab in itself.
 - **Services with more than one endpoint don't answer:** some minimal kernels don't ship the `xt_statistic` module that kube-proxy's iptables mode needs. The lab cluster uses nftables mode for that reason. If you made your own cluster, use the config in `lib/`.
-- **Port 3000 or 9090 already in use (lab 07):** stop whatever is using it, or change the left-hand port in `07-slo-burn-alerting/compose.yaml`.
+- **Port 3000 or 9090 already in use (lab 07):** stop whatever is using it, or change the left-hand port in `07-slo-burn-alerting/compose.yaml`. Labs 08, 09, 11 and 12 use ports 8088, 8089, 9000 and 9091 on 127.0.0.1.

@@ -1,0 +1,23 @@
+name: lab-etcd
+services:
+  etcd:
+    image: gcr.io/etcd-development/etcd:v3.6.6
+    command:
+      - etcd
+      - --name=lab
+      - --data-dir=/var/lib/etcd
+      - --listen-client-urls=http://0.0.0.0:2379
+      - --advertise-client-urls=http://etcd:2379
+      # A small quota so the lab fills in a minute instead of hours (the default is 2 GiB).
+      - --quota-backend-bytes=67108864
+    volumes:
+      - etcd-data:/var/lib/etcd
+  writer:
+    image: python:3.12-alpine
+    command: ["python", "-u", "/app/writer.py"]
+    volumes:
+      - ./app:/app:ro
+      - ./control:/control:ro
+    depends_on: [etcd]
+volumes:
+  etcd-data:

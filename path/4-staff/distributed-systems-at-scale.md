@@ -73,6 +73,32 @@ The independence assumption is the part to attack in an interview. Three replica
 - In October 2018, 43 seconds of lost connectivity between GitHub's US East network hub and its primary US East data center led to 24 hours and 11 minutes of degraded service. Orchestrator (their Raft-based MySQL failover tool) promoted primaries on the West Coast; some writes on the East Coast hadn't replicated, and the application tier couldn't cope with cross-country latency to the new primaries. GitHub chose to restore consistency first, "to prioritize data integrity over site usability and time to recovery" ([GitHub post-incident analysis](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/)).
 - The lesson isn't "never fail over automatically". It's that failover decisions need to know about topology and latency your application can support, and that a partition forces a choice between availability and consistency you should make in advance, not at 3 a.m.
 
+### Time, leases and fencing
+
+- Clocks on different machines disagree, and NTP-disciplined clocks can jump. Never order events across machines by wall-clock time without a bound on the error.
+- Google's Spanner makes that bound explicit: its TrueTime API returns an interval, and in production the uncertainty ε was a sawtooth of about 1 to 7 ms, 4 ms most of the time. To commit, Spanner waits out the uncertainty ("commit wait") so timestamps respect real-time order ([Spanner paper, OSDI 2012](https://research.google/pubs/spanner-googles-globally-distributed-database-2/)). The design point: they bought correctness with bounded clock error and a few milliseconds of latency.
+- A **lease** is a lock with a time limit, so a crashed holder doesn't block everyone forever. But the holder can't be sure it still has the lease: a GC pause, a VM freeze or a slow network can outlast it. Kleppmann's example: client 1 takes the lease, pauses, the lease expires, client 2 takes it, and then client 1 wakes up and writes anyway ([How to do distributed locking](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html)).
+- The fix is a **fencing token**: a number that goes up every time the lock is granted, sent with every write, and checked by the storage, which rejects anything older than the latest token it has seen. etcd's revision numbers and ZooKeeper's zxid can serve as tokens. A lock without fencing is an efficiency optimisation, not a correctness guarantee.
+
+### Exactly-once is a property of the whole system
+
+- Networks give you at-most-once (no retries) or at-least-once (retries, so duplicates). "Exactly-once" in practice means at-least-once delivery plus **idempotent** processing: the consumer records what it has applied (an idempotency key, a message ID, a sequence number per partition) and ignores repeats.
+- **Dual writes** (update the database, then publish an event) fail halfway: the DB commits and the publish fails, or the reverse. The **transactional outbox** pattern writes the event to an outbox table in the same database transaction, and a relay publishes from the table afterwards ([transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html)). Delivery becomes at-least-once, so consumers still dedupe.
+- Multi-service workflows that can't share a transaction use a **saga**: a sequence of local transactions, each with a compensating action to undo it if a later step fails ([saga pattern](https://microservices.io/patterns/data/saga.html)). Compensation is business logic (refund, release the hold), not a rollback, and it has to be idempotent too.
+- Operational consequence: replaying a queue, re-running a failed batch or failing over a consumer is only safe if processing is idempotent. Ask that question in every design review.
+
+### Partitioning, consistent hashing and hot keys
+
+- `hash(key) mod N` moves almost every key when N changes. **Consistent hashing** places nodes and keys on a ring so adding or removing a node only moves the keys next to it; Dynamo used many **virtual nodes** per server to even out load and let bigger machines take more ([Dynamo paper](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf)).
+- Even perfect hashing can't split one key. A **hot key** (a celebrity's profile, one big tenant, a global counter) lands on one partition. Mitigations: cache it close to clients (with request coalescing so a cache miss doesn't become a thousand identical backend reads), replicate reads of it, split it into sub-keys (`counter#0..15`) and sum on read, or move the big tenant to its own shard.
+- Find hot keys before they find you: per-key or per-tenant top-N metrics at the storage layer, and load tests with realistic skew (Zipf-like), not uniform random keys.
+
+### Backpressure
+
+- Every queue between two components is either bounded or a memory leak with a delay. **Backpressure** means the slow consumer's limit propagates upstream: a full bounded queue blocks or rejects the producer, TCP's receive window slows the sender, gRPC and HTTP/2 flow control limit streams, and a reactive-streams consumer requests only what it can handle.
+- Pick the response at each boundary on purpose: block (fine inside one process), reject fast with a retryable error (at service edges, combined with the load shedding above), or drop the oldest (telemetry, where fresh beats complete).
+- An unbounded in-memory queue in front of a slow dependency turns a slowdown into an OOM kill and a restart that loses everything queued. Kafka between services moves the queue to disk and makes the lag visible, which is better, but consumer lag still needs an alert and a plan for catching up.
+
 ## Staff-level NALSD
 
 Staff design rounds go past "draw boxes". Interviewers expect you to drive scope, do the arithmetic, and talk about how the system fails and evolves. On top of the [NALSD method](../3-advanced/nalsd.md):
@@ -218,6 +244,33 @@ In a live incident, the first useful action is often to **reduce offered load** 
     <summary>Answer</summary>
 
     The request must be idempotent or read-only, the slowness must be per-replica rather than shared, and the extra load must be bounded. Start by hedging only after the p95 latency for that request class, which caps extra load at around 5%, and tag hedges as lower priority or cancel the loser. Check that the backend has headroom for the extra 5% during an incident, not just at normal load. Turn it off automatically when the backend is overloaded, because hedging into a saturated backend makes things worse.
+
+    </details>
+
+13. A team uses a Redis lock with a 10-second TTL so only one worker processes each job. They still see double processing. Why, and what do you recommend?
+
+    <details>
+    <summary>Answer</summary>
+
+    A TTL lock only guarantees mutual exclusion if the holder always finishes, or notices it has lost the lock, within the TTL, and nothing guarantees that: a GC pause, CPU throttling, a slow dependency call or a network delay can stretch past 10 seconds, the lock expires, a second worker takes it, and the first wakes up and finishes its write. Failover of the Redis node itself can also lose a lock that wasn't replicated. Recommendations: make the job processing idempotent (a unique job ID recorded with the result, so a second run is a no-op), which fixes the problem regardless of locking; if a lock is really needed for correctness, use a fencing token from a consensus-backed store (an etcd revision, a ZooKeeper zxid) and have the storage reject writes with an older token. Then measure: log lock-expiry-while-held events, which tell you how often the assumption fails.
+
+    </details>
+
+14. One tenant's traffic makes one shard of your key-value store hot while the rest sit idle. What are your options, short and long term?
+
+    <details>
+    <summary>Answer</summary>
+
+    Short term: protect everyone else first, with per-tenant rate limits or concurrency caps at the front door so one tenant can't saturate the shard; add a cache with request coalescing in front of the hottest keys if it's read-heavy. Then find out whether it's one hot key or one hot tenant spread over many keys, because the fixes differ. One hot key: replicate it for reads, or split writes across sub-keys (a counter split 16 ways and summed on read). A hot tenant: move it to a dedicated shard or cell, which is easiest if routing is by tenant ID through a lookup table rather than pure hashing. Long term: top-N per-key and per-tenant load metrics on every shard, automatic split of hot ranges if the store supports it, and load tests with skewed key distributions. I'd also check the hashing: plain `mod N` or too few virtual nodes can create hot shards with no hot tenant at all.
+
+    </details>
+
+15. An order service writes to its database and then publishes an "order created" event. Downstream, some orders never get shipped. What's wrong and how do you fix it?
+
+    <details>
+    <summary>Answer</summary>
+
+    It's a dual write: if the process crashes or the broker call fails after the database commit, the order exists but no event is published, and nothing retries it. The reverse order has the opposite bug (event for an order that was rolled back). Fix with a transactional outbox: insert the event into an outbox table in the same transaction as the order, and have a relay (a poller or CDC like Debezium) publish from the outbox and mark rows sent. That gives at-least-once publishing, so the shipping consumer must be idempotent on order ID. Operationally: alert on outbox age (oldest unsent row), reconcile daily (orders with no shipment after N hours), and repair the existing missing orders with a one-off backfill through the same idempotent path.
 
     </details>
 

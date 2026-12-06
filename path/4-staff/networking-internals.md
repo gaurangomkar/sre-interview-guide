@@ -90,6 +90,21 @@ Fixes for the `ndots` cost: use fully qualified names with a trailing dot (`api.
 - Long-lived connections break L4 balancing: gRPC and HTTP/2 multiplex every request over one connection, so an L4 balancer pins all of a client's traffic to one backend. New backends get no traffic until clients reconnect. Use L7 (a proxy or service mesh), client-side balancing, or a maximum connection age on the server.
 - Health checks and connection draining decide what happens during deploys: a backend should fail its readiness check, stop getting new connections, and finish in-flight requests before it exits.
 
+### Ephemeral ports, NAT and idle timeouts
+
+- A TCP connection is a 4-tuple: source IP, source port, destination IP, destination port. A client picks the source port from `net.ipv4.ip_local_port_range`, which defaults to 32768-60999, so 28,232 ports ([ip-sysctl](https://docs.kernel.org/networking/ip-sysctl.html)). That's the limit for concurrent connections (including TIME_WAIT) from one source IP **to one destination IP and port**, not in total.
+- So exhaustion shows up when many connections go to one place: a proxy talking to one backend VIP, a service hitting one database endpoint, everything leaving through one NAT IP. The error is `EADDRNOTAVAIL` on `connect()` or "Cannot assign requested address".
+- `tcp_tw_reuse` lets a new outgoing connection reuse a TIME_WAIT port when it's safe from the protocol's point of view. Current kernels default it to 2 (loopback only); the docs say not to change it without expert advice.
+- **NAT multiplies this.** Everything behind a NAT shares the NAT's IPs. AWS documents 55,000 simultaneous connections per NAT gateway IPv4 address to each unique destination (IP, port and protocol), raised by adding up to 8 IPs ([NAT gateway basics](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html)). Google Cloud NAT gives each VM a fixed slice of ports, 64 by default with static allocation ([Cloud NAT ports](https://cloud.google.com/nat/docs/ports-and-addresses)), so one busy VM runs out while the NAT has plenty spare. Kubernetes nodes doing SNAT for pods have the same problem on the node IP.
+- **Middleboxes forget idle connections.** An AWS NAT gateway times out a connection idle for 350 seconds and answers later packets with a RST, not a FIN ([NAT gateway troubleshooting](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html)). AWS NLBs default to a 350-second TCP idle timeout, configurable from 60 to 6000 ([NLB docs](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/network-load-balancers.html)). Linux's own keepalive starts after 2 hours (`tcp_keepalive_time` 7200 s), far too late. A connection pool that keeps idle connections for 10 minutes will hand out dead ones: the first query after a quiet period hangs or gets a reset.
+- Fix it at the client: enable keepalive with an interval below the shortest middlebox timeout (for example `TCP_KEEPIDLE` 60 s), and set the pool's max idle time below it too. Then you never depend on which device in the path has the shortest timer.
+
+### SO_REUSEPORT, anycast and BGP
+
+- `SO_REUSEPORT` (Linux 3.9+) lets several sockets bind the same address and port; the kernel spreads incoming connections across them ([socket(7)](https://man7.org/linux/man-pages/man7/socket.7.html)). It avoids one shared accept queue and the thundering herd of many workers waking for one connection, and it lets a new process bind alongside the old one for a zero-downtime restart. All the sockets must belong to the same effective UID. The catch: each socket has its own accept queue, so a stuck worker's queue fills while others are idle, and connections already queued on a socket that closes are reset.
+- **Anycast** announces the same IP prefix from many locations over BGP; the internet routes each user to the "nearest" one by BGP's idea of distance ([RFC 4786](https://www.rfc-editor.org/rfc/rfc4786.html)). It's how public DNS resolvers and CDNs serve one IP worldwide, and how a site drops out of service: withdraw the route. It suits short UDP exchanges well; long TCP connections can break if routing changes mid-connection.
+- Health-driven route withdrawal has a sharp edge. In Facebook's October 2021 outage, a backbone change disconnected the data centres; the DNS servers, seeing no healthy backbone, withdrew their own BGP announcements as designed, so the whole internet lost the route to Facebook's DNS even though the servers were running ([Facebook: more details about the outage](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)). The lesson for design reviews: an automatic "take myself out" rule needs a floor, so it can't take *every* location out at once.
+
 ### The kernel packet path
 
 Receive, roughly in order:
@@ -155,6 +170,8 @@ In Wireshark, "TCP analysis flags" (retransmissions, duplicate ACKs, zero window
 **Large downloads hang from one office; small pages work.** A new firewall drops all ICMP. PMTUD breaks on a path with a 1400-byte MTU tunnel. `ping -M do -s 1472` fails and `-s 1372` works. Fix: allow ICMP frag-needed and clamp MSS on the tunnel.
 
 **Ephemeral port exhaustion.** A service calls a dependency with a new connection per request. `ss -tan state time-wait dst <dep>` shows 28,000 sockets and `connect()` fails with `EADDRNOTAVAIL`. Fix: connection pooling. `tcp_tw_reuse=1` and a wider port range buy time but don't fix it.
+
+**Database errors after every quiet weekend.** The first queries on Monday morning hang for minutes and then fail with "connection reset". The app's pool keeps idle connections forever; the path crosses a NAT gateway that drops idle flows after 350 seconds. `tcpdump` shows the client's query, then a RST from the NAT's address. Fix: TCP keepalive at 60 s and a pool max-idle time of a few minutes, plus pool validation on borrow.
 
 **New pods get no traffic after a scale-up.** gRPC clients behind an L4 balancer keep their existing connections. Fix: L7 balancing or client-side load balancing, and `MaxConnectionAge` on the servers so clients reconnect periodically.
 
@@ -276,6 +293,24 @@ In Wireshark, "TCP analysis flags" (retransmissions, duplicate ACKs, zero window
     <summary>Answer</summary>
 
     Go layer by layer with counters before capturing. `ip -s link` and `ethtool -S` for NIC and driver drops, `/proc/net/softnet_stat` for backlog drops (and `ethtool -l`/`-x` for queue and RSS layout if one CPU is doing all the softirq work), `nstat -az` for TCP/UDP drops and overflows, `conntrack -S` for netfilter. Then `dropwatch` or `perf record -e skb:kfree_skb` (or `bpftrace` on that tracepoint, which includes a drop reason on recent kernels) to see exactly which kernel function drops them. Capture with `tcpdump` last, because a capture shows only what reached the capture point.
+
+    </details>
+
+14. A fleet of 500 pods in private subnets calls a third-party API through a cloud NAT. At peak, some calls fail to connect while the NAT's own CPU and bandwidth are fine. What's going on?
+
+    <details>
+    <summary>Answer</summary>
+
+    Port exhaustion on the NAT. All 500 pods share the NAT's IPs, and every connection to one destination IP and port needs a unique source port on a NAT IP, so the limit is per NAT IP per destination: on AWS, 55,000 simultaneous connections per NAT IPv4 address to each unique destination; on Google Cloud NAT, a per-VM port allocation (64 by default with static allocation) that one busy VM can exhaust alone. The API being one hostname with few IPs makes it worse. I'd confirm with the NAT's metrics (AWS `ErrorPortAllocation`, Cloud NAT dropped-sent-packets with reason OUT_OF_RESOURCES) and connection counts per destination. Fixes, in order: connection reuse (keepalive and pooling in the client, since a new connection per call is the real bug), more NAT IPs or dynamic port allocation, and splitting traffic across NAT gateways per zone. If the provider offers a private endpoint, that skips the NAT entirely.
+
+    </details>
+
+15. When would you use anycast for a service, and what can go wrong?
+
+    <details>
+    <summary>Answer</summary>
+
+    Anycast fits services that need one global address and short, stateless exchanges: DNS, the front edge of a CDN, DDoS absorption, where traffic should land at the nearest site and a site can leave by withdrawing its route. Problems: BGP "nearest" isn't latency-nearest, so some users land far away; route changes can move a long TCP flow to a different site mid-connection and reset it; and there's no load awareness, so one site can be overloaded while BGP keeps sending traffic. Health-based withdrawal needs care: if every site uses the same health check against a shared dependency, a failure of that dependency withdraws every site at once, which is what happened to Facebook's DNS in October 2021. I'd want a rule that stops the last sites from withdrawing, staged rollout of route changes, and out-of-band access that doesn't depend on the same network.
 
     </details>
 

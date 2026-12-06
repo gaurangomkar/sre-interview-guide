@@ -29,6 +29,21 @@ The [advanced capacity planning page](../3-advanced/capacity-planning.md) covers
 - Many servers sharing one queue (a load balancer over a pool) tolerate higher utilisation than one server, because a request waits only if all of them are busy. That's one reason big pools run hotter than small ones.
 - The useful number isn't "CPU at 100%". It's the throughput at which your latency SLO starts to fail, found by load testing.
 
+### Why big pools run hotter: M/M/c
+
+The M/M/1 table is the worst case. With `c` servers sharing one queue (the M/M/c model), a request waits only when all `c` are busy; the Erlang C formula gives that probability ([M/M/c queue](https://en.wikipedia.org/wiki/M/M/c_queue)). Mean time in system, as a multiple of service time, computed from Erlang C:
+
+| Servers sharing a queue | 70% busy | 80% busy | 90% busy | 95% busy |
+| ----------------------- | -------- | -------- | -------- | -------- |
+| 1                       | 3.3×     | 5×       | 10×      | 20×      |
+| 4                       | 1.36×    | 1.75×    | 2.97×    | 5.46×    |
+| 16                      | 1.03×    | 1.10×    | 1.37×    | 1.98×    |
+| 64                      | 1.00×    | 1.00×    | 1.05×    | 1.18×    |
+
+- A worker pool of 64 threads behind one queue can run at 90% with almost no queueing. Four separate single-threaded processes, each with its own queue, behave like four M/M/1 queues and fall apart much earlier. Shared queues beat per-server queues, which is why "least outstanding requests" balancing beats random or round-robin at high load.
+- The same table is the argument against splitting a pool into many small ones (one per tenant, one per zone with no spillover): each small pool needs more headroom than the big one did.
+- The catch is the mean. The tail is worse, and the averages hide bursts. Use the table to reason about *direction*, and load testing to get the number.
+
 ### Scaling isn't linear
 
 - The **Universal Scalability Law** models throughput with N nodes or threads as C(N) = N / (1 + α(N − 1) + βN(N − 1)), where α is **contention** (queueing on a shared resource, like Amdahl's serial fraction) and β is **coherency** (the cost of keeping nodes in agreement). With β > 0, throughput eventually goes **down** as you add nodes ([USL](https://www.perfdynamics.com/Manifesto/USLscalability.html)).
@@ -48,6 +63,28 @@ The [advanced capacity planning page](../3-advanced/capacity-planning.md) covers
 
 - "Capacity" here means the load where you still meet the SLO, not the hardware maximum. If an instance meets the SLO up to 70% CPU, three zones at peak should sit at no more than 0.67 × 70% ≈ 47% CPU.
 - Failover isn't instant. Autoscaling in the surviving zones needs time, so either keep that headroom running or know how long you can survive on load shedding while it scales.
+
+### Worked example: sizing a service end to end
+
+Example numbers, to show the order of the steps, not a real system:
+
+1. **Demand.** Peak 50,000 requests per second, forecast to grow 40% in the next year, so plan for 70,000.
+2. **Cost per request.** Profiling and a load test show 12 ms of CPU per request on average, and one instance meets the p99 SLO up to 65% CPU.
+3. **Raw cores.** 70,000 × 0.012 s = 840 cores busy. At 65%: 840 / 0.65 ≈ 1,292 cores.
+4. **Failure headroom.** Three zones, must survive one: each zone must be able to carry half the load, so total = 1,292 × 3 / 2 ≈ 1,938 cores.
+5. **Deploys.** A rolling deploy with 10% surge takes 10% of capacity out at a time unless surge is extra: plan for it or deploy off-peak. Say 2,100 cores.
+6. **Pack it.** On 32-core nodes with about 28 allocatable to pods: 75 nodes, 25 per zone.
+7. **Check the dependencies.** In flight per Little's law: 70,000 × 30 ms average latency = 2,100 requests. If each holds a database connection for 5 ms of its 30, the database sees 70,000 × 0.005 = 350 connections busy on average, across 300 pods. A pool of 10 per pod is 3,000 possible connections; PostgreSQL's default `max_connections` is typically 100 ([PostgreSQL docs](https://www.postgresql.org/docs/current/runtime-config-connection.html)), so this needs a pooler, and the database needs its own capacity plan.
+8. **Lead time.** Can you get 25 more nodes per zone today? Is the quota there? Is the instance type available in all three zones?
+
+The part interviewers listen for: you separated demand, unit cost, safe utilisation, failure headroom and deploy headroom, and you checked the downstream systems instead of stopping at your own service.
+
+### Storage and network arithmetic
+
+- **Bandwidth:** 10 Gbit/s is 1.25 GB/s on the wire, less after protocol overhead. A Kafka broker taking 200 MB/s of producer writes with replication factor 3 also sends 400 MB/s to followers (it leads some partitions and follows others, so in a balanced cluster each broker sends and receives about that much), plus consumer reads. NICs often saturate before disks.
+- **Storage growth:** bytes per event × events per second × retention × replication. 2 KB × 20,000/s × 7 days × 3 replicas = 2 KB × 20,000 × 604,800 × 3 ≈ 72.6 TB. Then add free-space headroom (compaction and rebalancing need room).
+- **IOPS versus throughput:** 4 KB random reads at 50,000 IOPS is only 200 MB/s. A database's limit is usually IOPS or latency per I/O, not MB/s. Cloud block volumes cap both, per volume and per instance, so check the instance's limit as well as the volume's.
+- **Memory for caches:** working set, not dataset. If 20% of keys get 80% of reads, size the cache for that 20% plus headroom, then measure the hit ratio at that size before buying more.
 
 ### Forecasting and lead time
 
@@ -81,6 +118,21 @@ The [advanced capacity planning page](../3-advanced/capacity-planning.md) covers
 | Will a zone loss hurt? | Peak utilisation per zone × zones / (zones − 1) | Above your SLO-safe utilisation |
 | Do we have quota? | Cloud quota dashboards or CLI, e.g. `aws service-quotas list-service-quotas --service-code ec2` | Usage within a few weeks' growth of the limit |
 
+Commands for the arithmetic itself:
+
+```bash
+# open-loop load at fixed rates, stepping up; record latency per step
+for r in 500 1000 1500 2000 2500; do
+  echo "GET http://svc.internal/api" | vegeta attack -rate=$r/s -duration=2m | vegeta report -type=text | sed -n '1,8p'
+done
+# k6: constant arrival rate, so the tool doesn't back off when the server slows
+k6 run -e RATE=2000 script.js     # scenario executor: constant-arrival-rate
+# cost per request from production: CPU seconds per request over a day
+# sum(rate(container_cpu_usage_seconds_total{app="api"}[1d])) / sum(rate(http_requests_total{app="api"}[1d]))
+```
+
+The PromQL in the last line gives CPU-seconds per request, the unit cost for step 2 of the worked example. Track it per release: a regression of 20% in cost per request is a capacity problem a year early.
+
 ## Failure scenarios
 
 1. **Zone loss overloads survivors.** Three zones at 75% of safe capacity each. One fails; the other two get 112%, latency spikes, retries add more, and the incident spreads. Fix: plan at no more than 67% of safe capacity per zone for three zones, and have load shedding ready.
@@ -88,7 +140,9 @@ The [advanced capacity planning page](../3-advanced/capacity-planning.md) covers
 3. **Autoscaler can't save a step change.** Traffic triples in a minute at a ticket sale. HPA reacts after metrics catch up, new nodes take minutes, and cold pods are slow. Fix: pre-scale before known events, keep warm headroom, use queueing or a waiting room.
 4. **Load test measured the wrong thing.** A closed-loop test showed 10,000 RPS at good latency, because the tool sent fewer requests when the server slowed. Production fell over at 6,000. Fix: open-loop load at fixed arrival rates, production-like request mix and data.
 5. **Adding instances made it slower.** All instances share one database primary or a global lock. Past a point, contention and coordination dominate (USL β > 0). Fix: measure scaling, shard the bottleneck, reduce cross-node coordination.
-6. **Quota is the real limit.** Plenty of budget, but the cloud account hits its instance or IP quota during a scale-out. Fix: track quotas like capacity, raise them ahead of forecasts, and alert at a percentage of each limit.
+6. **The database ran out of connections, not CPU.** A scale-out from 100 to 300 pods, each with a pool of 20, tries to open 6,000 connections to a database with `max_connections` set to 500. New pods crash-loop on startup and the old ones get errors. Fix: a connection pooler between the app and the database, pools sized from Little's law rather than defaults, and the database's connection budget in the capacity plan.
+7. **The cache was the capacity.** A cache cluster restart drops the hit ratio from 95% to 0. The database was sized for 5% of reads and now gets all of them. Fix: size the backend for cache-cold load or warm caches before taking traffic, and roll cache restarts slowly.
+8. **Quota is the real limit.** Plenty of budget, but the cloud account hits its instance or IP quota during a scale-out. Fix: track quotas like capacity, raise them ahead of forecasts, and alert at a percentage of each limit.
 
 ## Interview questions
 
@@ -172,6 +226,42 @@ The [advanced capacity planning page](../3-advanced/capacity-planning.md) covers
    When the bottleneck is downstream: more pods mean more connections and requests to a database that's already saturated. When the metric is wrong: scaling on CPU while the service is blocked on I/O. When scale-out brings cold pods that are slower and fail health checks, getting killed and replaced. When it hits quotas or `maxReplicas` mid-incident. And when scaling down too fast after a spike leaves you short for the next wave. Fixes: scale on a metric that tracks saturation (concurrency, queue depth), cap scale-out by downstream capacity, warm-up and slow start, and damped scale-down.
 
    </details>
+
+10. Size a service for 70,000 RPS at peak. Talk me through it.
+
+    <details>
+    <summary>Answer</summary>
+
+    Example answer, following the worked example above: get unit cost (CPU per request) from profiling and a load test, and the utilisation where the instance still meets its p99 SLO. Raw cores = RPS × CPU per request; divide by safe utilisation; multiply by zones/(zones − 1) for zone loss; add deploy surge; pack into nodes. Then the parts that usually decide it: Little's law for in-flight requests and the connection pools they need, the database's own limits, caches and their cold-start behaviour, quota and instance availability per zone, and lead time for each layer. I'd state each assumption out loud and say which one I'd measure first, because unit cost is usually the most uncertain and the most sensitive.
+
+    </details>
+
+11. Why does one pool of 64 workers handle load better than 4 pools of 16?
+
+    <details>
+    <summary>Answer</summary>
+
+    Queueing theory. In an M/M/c system a request waits only when every server is busy, and the probability of that at a given utilisation falls as `c` grows. At 90% utilisation, mean time in system is about 1.05× the service time with 64 servers sharing a queue, but about 1.37× with 16, and 10× for a single server. Splitting a pool means one part can be saturated while another has idle workers. That's the case for shared queues, least-outstanding-requests balancing, and against over-partitioning capacity per tenant or zone without spillover. The caveat: bigger shared pools also share failures, so you balance this against blast radius.
+
+    </details>
+
+12. Size the storage and network for a Kafka cluster taking 200 MB/s of writes with 7-day retention.
+
+    <details>
+    <summary>Answer</summary>
+
+    Storage: 200 MB/s × 604,800 s ≈ 121 TB per copy; with replication factor 3, about 363 TB, plus 30-40% free space for rebalancing and headroom, so roughly 500 TB raw. Network: each byte is written once by producers and replicated twice, so 600 MB/s of incoming traffic across the cluster, plus consumers (each consumer group reads the full 200 MB/s, so three consumer groups add 600 MB/s outgoing). On brokers with 25 Gbit/s NICs (about 3 GB/s), I'd want the per-broker share well under half of that to survive a broker loss and a rebalance at the same time. Then the number of brokers comes from whichever is largest: storage per broker, network per broker, or partitions per broker. And check whether tiered storage changes the retention maths.
+
+    </details>
+
+13. Your cost per request went up 25% this quarter. Traffic is flat. How do you find out why?
+
+    <details>
+    <summary>Answer</summary>
+
+    Split the number: CPU per request, memory per pod, requested versus used (efficiency), and price per unit (instance types, discounts, spot share). If CPU per request rose, compare profiles before and after the releases in that window (continuous profiling makes this a query rather than a project) and check for new dependencies, retries, logging or serialisation changes. If efficiency fell, look for requests raised without matching use, or autoscaler minimums set high after an incident and never lowered. If the price changed, check reserved capacity expiring or a shift to on-demand. Then make it a tracked metric per release, so a regression shows up in a week, not a quarter.
+
+    </details>
 
 ## Links
 

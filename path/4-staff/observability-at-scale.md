@@ -30,6 +30,34 @@ From the [storage docs](https://prometheus.io/docs/prometheus/latest/storage/):
 - **Recording rules** precompute expensive aggregations (for example, per-service error ratios) so dashboards and SLO alerts query a few series instead of millions.
 - Keep **alerting close to the data**. If every alert depends on the global query layer, an outage of that layer is an outage of all your alerting.
 
+### Remote write internals
+
+Most long-term stores (Mimir, Thanos Receive, Cortex, vendor backends) are fed by remote write, so its failure modes are yours ([remote write tuning](https://prometheus.io/docs/practices/remote_write/)):
+
+- Each remote destination has a queue that **reads from the WAL**, splits samples across **shards** (parallel senders), and sends batches. Prometheus adjusts the shard count continuously from the incoming rate, the backlog and the send latency.
+- When one shard's queue fills, Prometheus stops reading the WAL for **all** shards of that destination. Failed sends are retried, and nothing is lost unless the endpoint stays down for more than about **2 hours**; after that the WAL is compacted and unsent data is gone.
+- Remote write costs memory: the docs say most users see about 25% more, plus a series cache that grows with churn, plus `shards × (capacity + max_samples_per_send)` per queue. Defaults (`capacity` 10,000, `max_samples_per_send` 2,000) keep each shard under about 2 MB.
+- The lag metric that matters: `prometheus_remote_storage_queue_highest_timestamp_seconds - prometheus_remote_storage_queue_highest_sent_timestamp_seconds`. If it keeps growing, the receiver is slow or the shard count is capped at `max_shards` (compare `shards_desired` with `shards_max`).
+- A slow receiver doesn't just delay the long-term view. It can make the sender's memory grow, and anyone alerting from the central store is now alerting on stale data.
+
+### Native histograms and exemplars
+
+- Classic histograms need you to choose buckets in advance, and each bucket is a separate series. **Native histograms** use exponential buckets with a resolution you configure, stored as one complex sample per series, and different instances' histograms can be merged. They were experimental from v2.40 and became stable in v3.8, though scraping them still has to be turned on in the scrape config ([native histograms spec](https://prometheus.io/docs/specs/native_histograms/)). For a fleet that has used `le` buckets for years, the migration is a staff-sized project: dashboards, recording rules and SLO queries all change.
+- **Exemplars** attach a trace ID to a specific observation, so a latency panel can link straight to one slow trace. Prometheus stores them in a fixed-size in-memory ring buffer, behind `--enable-feature=exemplar-storage` ([feature flags](https://prometheus.io/docs/prometheus/latest/feature_flags/)). They're the cheapest bridge between metrics and traces: no join on timestamps, just "show me an example of this bucket".
+
+### Collector and log pipelines
+
+- The OpenTelemetry Collector sits between apps and backends, so it's on the critical path for every signal. Its `memory_limiter` processor has a soft limit where it starts refusing data (pushing back to receivers) and a hard limit where it forces garbage collection; the docs say to put it first in every pipeline ([memory limiter](https://github.com/open-telemetry/opentelemetry-collector/blob/main/processor/memorylimiterprocessor/README.md)). Without it, a backend slowdown turns into collector OOM kills and lost data.
+- Run collectors in two tiers at scale: an agent per node (cheap, local, does batching and adds resource attributes) and a gateway tier (sampling, routing, credentials). Size the gateway for peak plus a backend outage's worth of buffering, or decide explicitly what gets dropped first.
+- Log stores that index only labels, like Loki, have the same cardinality problem as Prometheus: each unique label set is a **stream**, and Loki's docs say labels are for low-cardinality values describing the log's source. High-cardinality fields go in the log line or in structured metadata ([Loki labels](https://grafana.com/docs/loki/latest/get-started/labels/)). Full-text-indexed stores (Elasticsearch, OpenSearch) instead pay at write time for indexing every field, and mapping explosions (thousands of dynamic fields) are their version of the problem.
+
+### Monitoring the monitoring
+
+- Every Prometheus should be scraped by another one, and the pair should alert on each other's `up`, rule evaluation failures (`prometheus_rule_evaluation_failures_total`), notification failures to Alertmanager (`prometheus_notifications_errors_total`) and head series growth.
+- A **dead man's switch** catches the case where nothing works at all: an alert that always fires (`vector(1)`), routed to an external service that pages when the alert *stops* arriving.
+- Alertmanager runs as a gossiping cluster so one instance's loss doesn't drop notifications; Prometheus servers send alerts to every Alertmanager, not to a load balancer in front of them ([Alertmanager HA](https://github.com/prometheus/alertmanager#high-availability)).
+- Test the paging path end to end on a schedule (a synthetic alert that has to reach a phone), because the integration with the paging provider is the part most likely to break silently.
+
 ### Histograms, not averages
 
 - Quantiles from summaries can't be aggregated across instances: you can't average 300 pods' p99s into a service p99. Histogram buckets can be summed and then turned into a quantile ([histograms and summaries](https://prometheus.io/docs/practices/histograms/)). At scale, use histograms for anything you'll aggregate.
@@ -67,6 +95,32 @@ From the [storage docs](https://prometheus.io/docs/prometheus/latest/storage/):
 
 Protective settings: `sample_limit` and `label_limit` in a scrape config make a scrape fail if a target exposes too many samples or labels, which is better than letting it take down the server ([configuration](https://prometheus.io/docs/prometheus/latest/configuration/configuration/)). Alert on `up == 0` for those targets so the failed scrapes get noticed.
 
+More commands:
+
+```bash
+promtool tsdb analyze /prometheus             # offline: highest-cardinality metrics, label pairs, churn per block
+promtool check rules rules/*.yml              # in CI, before rules reach the server
+curl -s localhost:9090/api/v1/status/runtimeinfo | jq   # WAL replay status, storage retention, goroutines
+curl -s localhost:9090/api/v1/targets?state=active | jq '.data.activeTargets[] | select(.health!="up") | {job: .labels.job, err: .lastError}'
+curl -s 'localhost:9090/api/v1/query?query=max_over_time(scrape_duration_seconds[1h])>10'   # scrapes close to timing out
+```
+
+Remote write health in PromQL:
+
+```promql
+# seconds behind, per remote destination
+prometheus_remote_storage_queue_highest_timestamp_seconds
+  - prometheus_remote_storage_queue_highest_sent_timestamp_seconds
+# capped on shards?
+prometheus_remote_storage_shards_desired > prometheus_remote_storage_shards_max
+# data being dropped or failing
+rate(prometheus_remote_storage_samples_failed_total[5m]) > 0
+```
+
+Collector health: `otelcol_processor_refused_spans` (memory limiter pushing back), `otelcol_exporter_send_failed_spans` and `otelcol_exporter_queue_size` against `otelcol_exporter_queue_capacity`. Exact names vary a little by collector version, so check your `/metrics` output.
+
+[Lab 12](../../labs/12-tsdb-cardinality/) breaks a Prometheus with a user ID in a label and fixes it with `sample_limit`.
+
 ## Failure scenarios
 
 1. **Cardinality explosion.** A team adds `path` as a label and the path contains IDs. Series double in an hour, Prometheus runs out of memory, restarts, and spends 20 minutes replaying the WAL while you have no metrics or alerts. Fix: `sample_limit`, metric relabelling to drop the label, a review for new labels, and a separate Prometheus for that team.
@@ -74,7 +128,10 @@ Protective settings: `sample_limit` and `label_limit` in a scrape config make a 
 3. **Long-term store outage takes alerting with it.** All alert rules run in the global query layer. It falls over under a heavy query and nobody gets paged. Fix: evaluate alerts locally in each Prometheus, and treat the global layer as best-effort for dashboards.
 4. **Tail sampler loses errors.** Spans for one trace hit different collector instances, so each sees a partial trace and samples it inconsistently. Fix: route by trace ID with the load-balancing exporter, size `num_traces` for peak traffic × `decision_wait`.
 5. **The SLO looks fine while users suffer.** The SLI is computed from load balancer metrics, but errors are returned as `200` with an error body, or requests time out at the client before reaching the load balancer. Fix: measure closer to the user (client-side or synthetic probes) and define success by the response the user actually got.
-6. **Alert fatigue across 200 services.** Every team pages on CPU and pod restarts. On-call ignores pages. Fix: page only on symptoms (burn rate) with owners and runbooks; route cause-based alerts to tickets; review alerts that fire without action.
+6. **Remote write falls hours behind.** A Mimir ingester rollout slows writes. `shards_desired` is above `shards_max`, the sent-timestamp lag grows to 90 minutes, and Prometheus memory climbs. SLO alerts evaluated in Mimir go quiet because their data is late, not because things are fine. Fix: raise `max_shards` only within memory headroom, fix the receiver, alert on remote-write lag itself, and keep critical alerts in local Prometheus.
+7. **Collector OOM loop during a backend outage.** The tracing backend is down; collectors buffer spans until they're OOM-killed, restart, and lose everything buffered. Apps' exporters block or drop. Fix: `memory_limiter` first in the pipeline, bounded queues with persistent storage if the data matters, and a decision on what to drop first (debug spans before error spans).
+8. **WAL replay takes 40 minutes after an OOM.** The head held 15 million series; on restart Prometheus replays the WAL before it serves anything, and the liveness probe kills it before it finishes, forever. Fix: a startup probe with a budget longer than the worst replay, fewer series per shard, and memory headroom so it doesn't OOM in the first place.
+9. **Alert fatigue across 200 services.** Every team pages on CPU and pod restarts. On-call ignores pages. Fix: page only on symptoms (burn rate) with owners and runbooks; route cause-based alerts to tickets; review alerts that fire without action.
 
 ## Interview questions
 
@@ -168,6 +225,42 @@ Protective settings: `sample_limit` and `label_limit` in a scrape config make a 
 
     </details>
 
+11. Your Prometheus remote-writes to a central store, and someone notices the central dashboards are 30 minutes behind. Walk me through it.
+
+    <details>
+    <summary>Answer</summary>
+
+    Remote write reads from the WAL into per-destination shards. The lag is the difference between `queue_highest_timestamp_seconds` and `queue_highest_sent_timestamp_seconds`. If `shards_desired` exceeds `shards_max`, Prometheus wants more parallelism than it's allowed; if shards are below max but sends are slow (`sent_batch_duration_seconds`), the receiver is the bottleneck. Check failed and retried sample counters for 429s or 5xx from the receiver (rate limits per tenant are common). One full shard blocks WAL reading for all shards of that destination, so one hot series group can stall everything. The deadline is about two hours: after that the WAL is compacted and unsent data is lost. Fix the receiver or raise limits within memory headroom, and add an alert on the lag so this is found by a page, not by someone looking at a dashboard.
+
+    </details>
+
+12. Should you move to native histograms? How would you run the migration across 300 services?
+
+    <details>
+    <summary>Answer</summary>
+
+    The benefits are real: no bucket guessing, much higher resolution for the same or lower series count, and mergeable histograms; they're stable since Prometheus 3.8. The costs are in everything that reads them: dashboards, recording rules, SLO burn-rate queries and any long-term store or vendor that has to support them. I'd run both in parallel: client libraries can expose classic and native histograms together, the scrape config enables native scraping, and recording rules produce the same SLI from both so we can compare for a few weeks. Migrate the platform's shared dashboards and SLO rules first, then teams by priority, then switch off the classic buckets to collect the cardinality savings. Check that the long-term store and Grafana versions support them before starting, not halfway.
+
+    </details>
+
+13. Design the telemetry pipeline for 5,000 nodes so that a backend outage doesn't lose the data you need.
+
+    <details>
+    <summary>Answer</summary>
+
+    Example answer. Agents on each node (OTel Collector or similar) do batching, resource attributes and a small memory-bounded buffer, with `memory_limiter` first. A gateway tier does tail sampling (trace-ID load balancing in front), routing per tenant and per signal, and holds persistent queues on disk sized for a target outage (say 30 minutes at peak). Priorities are explicit: SLI metrics and alert inputs go on a separate, small pipeline straight to local Prometheus, so they never compete with logs and traces; audit logs get durable queuing; debug logs and low-value spans are dropped first under pressure. Every stage exports its own queue depth, refusals and drops, and those are alerted from a monitoring path that doesn't go through the pipeline itself. Then test it: kill the backend in staging for an hour and see what arrives.
+
+    </details>
+
+14. Logs cost more than metrics and traces combined. Where do you start?
+
+    <details>
+    <summary>Answer</summary>
+
+    With data, not a policy: volume and cost per service, per log level, per message pattern. Usually a handful of patterns (per-request INFO logs on hot paths, health-check access logs, stack traces repeated in loops) are most of the volume. Fixes in order of payoff: drop health-check and successful access logs at the agent or sample them; turn per-request INFO into metrics; deduplicate repeated errors; set retention by class (security and audit for a year, application logs for days, debug for hours). In label-indexed stores, check that nobody added high-cardinality labels, since streams cost as much as volume there. Make the cost visible per team every month, and put a budget on new log volume in service reviews so it doesn't creep back.
+
+    </details>
+
 ## Links
 
 - Prometheus: [storage](https://prometheus.io/docs/prometheus/latest/storage/), [naming](https://prometheus.io/docs/practices/naming/), [instrumentation](https://prometheus.io/docs/practices/instrumentation/), [histograms and summaries](https://prometheus.io/docs/practices/histograms/), [TSDB stats API](https://prometheus.io/docs/prometheus/latest/querying/api/), [scrape config limits](https://prometheus.io/docs/prometheus/latest/configuration/configuration/), [jobs and instances](https://prometheus.io/docs/concepts/jobs_instances/)
@@ -175,3 +268,5 @@ Protective settings: `sample_limit` and `label_limit` in a scrape config make a 
 - OpenTelemetry: [sampling](https://opentelemetry.io/docs/concepts/sampling/), [tail sampling processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor), [load-balancing exporter](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/loadbalancingexporter)
 - Long-term storage: [Thanos](https://thanos.io/), [Grafana Mimir](https://grafana.com/docs/mimir/latest/)
 - Google SRE: [monitoring distributed systems](https://sre.google/sre-book/monitoring-distributed-systems/), [alerting on SLOs](https://sre.google/workbook/alerting-on-slos/)
+- Prometheus: [remote write tuning](https://prometheus.io/docs/practices/remote_write/), [native histograms](https://prometheus.io/docs/specs/native_histograms/), [feature flags](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+- [OpenTelemetry Collector memory limiter](https://github.com/open-telemetry/opentelemetry-collector/blob/main/processor/memorylimiterprocessor/README.md), [Loki labels](https://grafana.com/docs/loki/latest/get-started/labels/)
