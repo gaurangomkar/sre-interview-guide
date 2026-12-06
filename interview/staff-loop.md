@@ -34,6 +34,16 @@ Will Larson's [guide to staff-plus interview processes](https://staffeng.com/gui
 
 Formats it suggests: a 20–30 minute structured presentation, code review, architecture that evolves with changing requirements, subject-matter depth (for backend engineers, debugging a broken system), and a mentorship panel. The same author's [guide for candidates](https://staffeng.com/guides/interviewing-staff-plus-roles/) says to ask what each interview evaluates, whether any need preparation, and who the interviewers are, and notes that a loop with no deep-dive into past work and no presentation makes it hard to show staff-level expertise.
 
+### What companies publish about the staff SRE level
+
+Career frameworks are primary sources for what a company means by "staff", which is what the loop is trying to predict.
+
+- **GitLab** publishes its SRE job family, including a Staff SRE level. It asks for deep knowledge of GitLab and four areas of expertise, enough to mentor others in each; proposing and driving architectural changes that affect the whole company to solve scaling and performance problems; running RCAs and planning meetings "to get meaningful work scheduled into the plan"; leading the organisation in identifying trends across problems; and being trusted to de-escalate conflicts inside and outside the team ([GitLab SRE job family](https://handbook.gitlab.com/job-families/engineering/infrastructure/site-reliability-engineer/)).
+- The same page publishes the hiring process for the family: a technical questionnaire, a 30-minute screen, a 60-minute technical interview with the reliability team, two or three 45-minute team interviews, a 60-minute interview with a hiring manager, and possibly 60-minute interviews with the Director of Infrastructure Engineering, the VP of Engineering, or both. That matches the director and VP rounds in the Sumo Logic report above.
+- **Dropbox's** public career framework has an IC5 Staff Reliability Engineer page. Under systems design it lists owning the definition of core reliability targets (SLOs and SLAs) for an area, identifying the right failure domains for the company, and analysing patterns in incidents to find improvements in how Dropbox operates and designs software ([Dropbox IC5 Staff Reliability Engineer](https://dropbox.github.io/dbx-career-framework/ic5_staff_reliability_engineer.html)).
+
+The common thread: patterns across incidents rather than single incidents, SLOs and failure domains owned at company or area level, and getting work prioritised in other teams' plans. Prepare stories that show those, because that's what the deep-dive and behavioural rounds probe.
+
 Staff roles also come in different shapes. Larson's [archetypes](https://staffeng.com/guides/staff-archetypes/) are Tech Lead, Architect, Solver and Right Hand. Many staff SREs are Solvers (going from hotspot to hotspot) or Architects (owning reliability direction for an area). Ask which one the role is, because it changes what the loop rewards.
 
 ## Round by round, at staff level
@@ -50,6 +60,37 @@ These are my recommendations, built on the reports and guides above, not reports
 | Presentation | (rare at senior) | A clear story for a mixed audience: problem, options, recommendation, risks, and answering hard questions without getting defensive |
 
 Depth matters too. Expect interviewers to keep asking "why?" until you reach the internals. The [staff tier](../path/4-staff/README.md) covers the Linux, networking and Kubernetes depth that "what happens when you create a Kubernetes deployment?" can lead to.
+
+## How the technical rounds escalate
+
+This section is my advice, using the guide's own pages and labs, not a report of any company's questions.
+
+**Troubleshooting.** Expect the interviewer to answer each check with "that's normal, what next?" until you run out of list and have to reason. A staff answer keeps three things visible: the hypotheses still open, the cheapest test that splits them, and whether to mitigate now. Practise with the staff labs, which are built so the first obvious check looks fine:
+
+| Lab | The obvious check says | The real signal |
+| --- | --- | --- |
+| [08 CPU throttling](../labs/08-cpu-throttling/) | CPU is at 30% | `nr_throttled` in `cpu.stat` |
+| [09 Memory pressure](../labs/09-memory-pressure/) | No OOM kills | Refaults and `memory.events` `max` |
+| [10 etcd NOSPACE](../labs/10-etcd-nospace/) | Only one key is stored | Revisions never compacted |
+| [11 Retry storm](../labs/11-retry-storm/) | The trigger is gone, the backend is fast | Attempts per request near 4 |
+| [12 TSDB cardinality](../labs/12-tsdb-cardinality/) | The app is fine | One label with thousands of values |
+
+**Design.** The common escalation is a change in requirements halfway through ("now it's three regions", "now one customer is 40% of traffic"). The staff signal is that your design bends rather than restarts: failure domains, cells and admission control were already in it. Practise by asking a friend to change one requirement every ten minutes.
+
+**Depth.** "What happens when you create a Kubernetes Deployment?" is a common opener because it can go anywhere: API server admission, etcd, the controllers, the scheduler, kubelet, CRI, CNI, iptables or eBPF. The [staff tier](../path/4-staff/README.md) pages are organised so you can follow any branch two levels further than the question.
+
+## A six-week preparation plan (example)
+
+An example plan for someone working full time, not a prescription:
+
+| Week | Technical | Leadership and stories |
+| ---- | --------- | ---------------------- |
+| 1 | Linux and networking pages; labs 08 and 09 | List every cross-team project of the last 3 years; pick the best 8 |
+| 2 | Kubernetes and container runtime pages; lab 10 | Write 3 stories in full with numbers and the disagreement |
+| 3 | Distributed systems and capacity maths; lab 11 | Write 3 more; one must be a failure you owned |
+| 4 | Observability, databases, cloud and multi-region pages; lab 12 | Prepare the deep dive: one diagram, five minutes, then questions |
+| 5 | Two mock design rounds with requirement changes; one mock troubleshooting round | A 20-minute presentation, given to someone who interrupts |
+| 6 | Weak spots from the mocks; one coding problem a day | Re-tell every story in 2 minutes and in 10 minutes |
 
 ## Worked examples
 
@@ -129,6 +170,64 @@ These are example answers I've written to show the level of detail and the shape
    "I keep a short list of the org's top reliability risks, ranked by likely impact and how much it costs to fix. Requests get compared against that list. If something isn't on it and isn't an emergency, I say so and suggest who else might help, or what would need to change for it to matter. I also try to avoid work that's visible but low-impact; it's easy to fill a week with reviews and small fixes and make no difference to the top risk. And I check the list with my manager every month, because if we disagree on priorities, that's the conversation to have, not a fight over each request."
 
    </details>
+
+7. "Tell me about an incident you led."
+
+   <details>
+   <summary>Example answer</summary>
+
+   "A config change to our rate limiter rolled to every region at once and started rejecting 30% of API traffic. I was incident commander. In the first five minutes I declared a SEV-1, opened the channel and bridge, and assigned roles: one person on comms, one on the rate limiter, one checking whether anything else had changed. We had a hypothesis in 10 minutes from the change log, but the rollback tool was itself rate-limited by the same service, so I made the call to use the break-glass path to push the previous config directly, which we'd documented but never used in production. Errors cleared at minute 24. I handed the comms lead a short update every 15 minutes for the status page.
+
+   Afterwards I ran the postmortem. The changes that mattered weren't to the rate limiter: config went through the same staged rollout as code after that, the deploy tooling stopped depending on the services it deploys, and we put the break-glass path in the quarterly game day so it's practised. What I'd do differently: I spent the first three minutes debugging myself before assigning roles, and that delayed the comms."
+
+   Why it works: clear roles, a decision under uncertainty, honesty about a mistake, and follow-ups aimed at the class of problem rather than the instance. See [incident leadership](../path/4-staff/incident-leadership.md).
+
+   </details>
+
+8. "How do you get teams to adopt SLOs when they don't see the point?"
+
+   <details>
+   <summary>Example answer</summary>
+
+   "I don't start with SLOs; I start with a problem the team already has. Usually it's either alert fatigue or arguments with product about whether to ship features or fix reliability. For alert fatigue, I offer to replace their noisiest pages with one burn-rate alert per user journey, and show them in a month how many pages went away. For the product argument, the error budget gives them a rule that isn't personal. I do the first one with the team, not for them, and keep the SLO deliberately loose at first, because a target nobody believes gets ignored. Then I ask that team to present it at the reliability review, which persuades other teams better than I can."
+
+   </details>
+
+9. "You've been asked to review a design doc from a senior team. It has a serious problem. What does your review look like?"
+
+   <details>
+   <summary>Example answer</summary>
+
+   "I start by saying what the design gets right, because it usually does and the authors need to know which parts not to change. Then I separate blocking issues from suggestions, explicitly. For the serious problem I write the failure scenario concretely: 'when zone B is lost, the remaining two zones need 150% of current capacity, and the autoscaler's max is 120%.' I propose at least one way to fix it, but leave the choice to them. Then I talk to the lead directly, before or right after posting, so they don't find a blocking comment cold in a document thread. If it's blocking for a launch date, I say so and say who I think should decide."
+
+   </details>
+
+10. "Tell me about a project you stopped."
+
+    <details>
+    <summary>Example answer</summary>
+
+    "We'd spent a quarter building a self-service chaos platform. Adoption was two teams. When I looked at why, teams didn't want a platform; they wanted someone to run a game day with them once. Continuing would have meant another quarter of features nobody asked for. I wrote a one-page note to my director: what we built, what we learned, the adoption numbers, and the proposal to stop development, keep the platform in maintenance for the two users, and spend the time running facilitated game days for the top ten services instead. It was uncomfortable because two engineers had put a lot into it, so I talked to them first and made sure their work was credited in the write-up. The game days found four real failover bugs that quarter."
+
+    </details>
+
+11. "How would you measure your own impact as a staff SRE?"
+
+    <details>
+    <summary>Example answer</summary>
+
+    "By outcomes in the areas I own, not by my output: SLO attainment and error budget burn for the services I'm responsible for, the number and severity of repeat incidents (the same cause twice is my failure), time to recover for the incident classes I worked on, and how much of the work I started is now owned by other people. I'd also ask the managers and engineers I work with every half-year what I should do more and less of, because a lot of staff work is only visible to them."
+
+    </details>
+
+12. "Design question with a twist: halfway through, the interviewer says your biggest customer is now 40% of all traffic. What do you do with your design?" (Example, based on the design-round advice above.)
+
+    <details>
+    <summary>Example answer</summary>
+
+    "First I'd say out loud what changes: one tenant can now overload any shared component, and if their traffic pattern is unusual (bursty, large payloads), averages hide it. Then I'd go through the design: put that tenant in its own cell or shard so its load and failures are isolated; per-tenant admission control and rate limits at the front door so other tenants are protected; capacity planning with that tenant as a separate line, since their growth dominates; and an SLO split by tenant so their experience and everyone else's are both visible. I'd ask whether the contract has specific SLAs, because that changes what we owe them. And I'd point out the commercial risk to the interviewer: losing that customer changes the capacity plan as much as gaining them did."
+
+    </details>
 
 ## Preparing
 
