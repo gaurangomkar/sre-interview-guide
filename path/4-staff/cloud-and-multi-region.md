@@ -102,7 +102,7 @@ The common thread: none of these was a data centre burning down. They were softw
 
 ## Interview questions
 
-1. What does an Availability Zone protect you from, and what doesn't it protect you from?
+1. What does an Availability Zone protect you from, and what doesn't it protect you from? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -111,7 +111,7 @@ The common thread: none of these was a data centre burning down. They were softw
 
    </details>
 
-2. Explain control plane vs data plane, and why it matters for your failover design.
+2. Explain control plane vs data plane, and why it matters for your failover design. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -120,7 +120,7 @@ The common thread: none of these was a data centre burning down. They were softw
 
    </details>
 
-3. What is static stability? Give an example of designing for it.
+3. What is static stability? Give an example of designing for it. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -129,7 +129,7 @@ The common thread: none of these was a data centre burning down. They were softw
 
    </details>
 
-4. Your DNS-based failover is configured with a 60-second TTL. Leadership asks how long a regional failover takes. What do you tell them?
+4. Your DNS-based failover is configured with a 60-second TTL. Leadership asks how long a regional failover takes. What do you tell them? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -138,7 +138,7 @@ The common thread: none of these was a data centre burning down. They were softw
 
    </details>
 
-5. Active/passive or active/active for a payments service? Walk through the trade-offs.
+5. Active/passive or active/active for a payments service? Walk through the trade-offs. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -147,7 +147,7 @@ The common thread: none of these was a data centre burning down. They were softw
 
    </details>
 
-6. Walk me through the AWS October 2025 DynamoDB outage and what you take from it as a platform engineer.
+6. Walk me through the AWS October 2025 DynamoDB outage and what you take from it as a platform engineer. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -156,7 +156,7 @@ The common thread: none of these was a data centre burning down. They were softw
 
    </details>
 
-7. How would you find out which of your "multi-region" services actually depend on a single region?
+7. How would you find out which of your "multi-region" services actually depend on a single region? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -165,7 +165,7 @@ The common thread: none of these was a data centre burning down. They were softw
 
    </details>
 
-8. What's a cell-based architecture and when is it worth it?
+8. What's a cell-based architecture and when is it worth it? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -174,7 +174,7 @@ The common thread: none of these was a data centre burning down. They were softw
 
    </details>
 
-9. Your health checks are deep: they check the database, cache and two downstream APIs. Is that good?
+9. Your health checks are deep: they check the database, cache and two downstream APIs. Is that good? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -183,7 +183,7 @@ The common thread: none of these was a data centre burning down. They were softw
 
    </details>
 
-10. How do you size capacity for a region to survive another region's failure?
+10. How do you size capacity for a region to survive another region's failure? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -192,7 +192,7 @@ The common thread: none of these was a data centre burning down. They were softw
 
     </details>
 
-11. What is the difference between AZ names and AZ IDs, and when has it bitten someone?
+11. What is the difference between AZ names and AZ IDs, and when has it bitten someone? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -201,7 +201,7 @@ The common thread: none of these was a data centre burning down. They were softw
 
     </details>
 
-12. A global configuration change took down all your regions at once. How do you redesign the delivery?
+12. A global configuration change took down all your regions at once. How do you redesign the delivery? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -210,7 +210,7 @@ The common thread: none of these was a data centre burning down. They were softw
 
     </details>
 
-13. How do you test a regional failover without causing the outage you're trying to prevent?
+13. How do you test a regional failover without causing the outage you're trying to prevent? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -219,7 +219,7 @@ The common thread: none of these was a data centre burning down. They were softw
 
     </details>
 
-14. What should a multi-region status page and incident communication setup look like?
+14. What should a multi-region status page and incident communication setup look like? `hard`
 
     <details>
     <summary>Answer</summary>

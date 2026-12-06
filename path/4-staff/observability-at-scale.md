@@ -135,7 +135,7 @@ Collector health: `otelcol_processor_refused_spans` (memory limiter pushing back
 
 ## Interview questions
 
-1. A Prometheus server's memory doubled overnight. Walk me through it.
+1. A Prometheus server's memory doubled overnight. Walk me through it. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -144,7 +144,7 @@ Collector health: `otelcol_processor_refused_spans` (memory limiter pushing back
 
    </details>
 
-2. Size the metrics storage for a platform of 10,000 pods.
+2. Size the metrics storage for a platform of 10,000 pods. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -153,7 +153,7 @@ Collector health: `otelcol_processor_refused_spans` (memory limiter pushing back
 
    </details>
 
-3. Why can't you average p99s across pods, and what do you do instead?
+3. Why can't you average p99s across pods, and what do you do instead? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -162,7 +162,7 @@ Collector health: `otelcol_processor_refused_spans` (memory limiter pushing back
 
    </details>
 
-4. Head sampling or tail sampling for a payments platform?
+4. Head sampling or tail sampling for a payments platform? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -171,7 +171,7 @@ Collector health: `otelcol_processor_refused_spans` (memory limiter pushing back
 
    </details>
 
-5. How do you stop one team's instrumentation from taking down shared monitoring?
+5. How do you stop one team's instrumentation from taking down shared monitoring? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -180,7 +180,7 @@ Collector health: `otelcol_processor_refused_spans` (memory limiter pushing back
 
    </details>
 
-6. Your alerting runs in a central Thanos/Mimir query layer. What's the risk?
+6. Your alerting runs in a central Thanos/Mimir query layer. What's the risk? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -189,7 +189,7 @@ Collector health: `otelcol_processor_refused_spans` (memory limiter pushing back
 
    </details>
 
-7. Design observability for a video translation service (requests take minutes, multiple pipeline stages).
+7. Design observability for a video translation service (requests take minutes, multiple pipeline stages). `hard`
 
    <details>
    <summary>Answer</summary>
@@ -198,7 +198,7 @@ Collector health: `otelcol_processor_refused_spans` (memory limiter pushing back
 
    </details>
 
-8. What is the cost of high churn, and how do you reduce it?
+8. What is the cost of high churn, and how do you reduce it? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -207,7 +207,7 @@ Collector health: `otelcol_processor_refused_spans` (memory limiter pushing back
 
    </details>
 
-9. Your SLO dashboard is green but support tickets are rising. What do you look at?
+9. Your SLO dashboard is green but support tickets are rising. What do you look at? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -216,7 +216,7 @@ Collector health: `otelcol_processor_refused_spans` (memory limiter pushing back
 
    </details>
 
-10. How would you cut observability costs by 30% without losing incident response capability?
+10. How would you cut observability costs by 30% without losing incident response capability? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -225,7 +225,7 @@ Collector health: `otelcol_processor_refused_spans` (memory limiter pushing back
 
     </details>
 
-11. Your Prometheus remote-writes to a central store, and someone notices the central dashboards are 30 minutes behind. Walk me through it.
+11. Your Prometheus remote-writes to a central store, and someone notices the central dashboards are 30 minutes behind. Walk me through it. `hard`
 
     <details>
     <summary>Answer</summary>
@@ -234,7 +234,7 @@ Collector health: `otelcol_processor_refused_spans` (memory limiter pushing back
 
     </details>
 
-12. Should you move to native histograms? How would you run the migration across 300 services?
+12. Should you move to native histograms? How would you run the migration across 300 services? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -243,7 +243,7 @@ Collector health: `otelcol_processor_refused_spans` (memory limiter pushing back
 
     </details>
 
-13. Design the telemetry pipeline for 5,000 nodes so that a backend outage doesn't lose the data you need.
+13. Design the telemetry pipeline for 5,000 nodes so that a backend outage doesn't lose the data you need. `hard`
 
     <details>
     <summary>Answer</summary>
@@ -252,7 +252,7 @@ Collector health: `otelcol_processor_refused_spans` (memory limiter pushing back
 
     </details>
 
-14. Logs cost more than metrics and traces combined. Where do you start?
+14. Logs cost more than metrics and traces combined. Where do you start? `hard`
 
     <details>
     <summary>Answer</summary>

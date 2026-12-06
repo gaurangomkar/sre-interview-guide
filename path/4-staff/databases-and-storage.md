@@ -120,7 +120,7 @@ What's bad: replay lag growing without recovering; a slot with `active = false` 
 
 ## Interview questions
 
-1. Explain the difference between RPO and RTO, and how replication mode and backups affect each.
+1. Explain the difference between RPO and RTO, and how replication mode and backups affect each. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -129,7 +129,7 @@ What's bad: replay lag growing without recovering; a slot with `active = false` 
 
    </details>
 
-2. Your primary's host dies. Walk me through a safe failover.
+2. Your primary's host dies. Walk me through a safe failover. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -138,7 +138,7 @@ What's bad: replay lag growing without recovering; a slot with `active = false` 
 
    </details>
 
-3. What is split brain, and how do you prevent it in a PostgreSQL HA setup?
+3. What is split brain, and how do you prevent it in a PostgreSQL HA setup? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -147,7 +147,7 @@ What's bad: replay lag growing without recovering; a slot with `active = false` 
 
    </details>
 
-4. Replication lag on a read replica keeps growing during the day and recovers at night. What do you look at?
+4. Replication lag on a read replica keeps growing during the day and recovers at night. What do you look at? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -156,7 +156,7 @@ What's bad: replay lag growing without recovering; a slot with `active = false` 
 
    </details>
 
-5. How would you design and verify backups for a 10 TB PostgreSQL database with an RPO of 5 minutes and an RTO of 2 hours?
+5. How would you design and verify backups for a 10 TB PostgreSQL database with an RPO of 5 minutes and an RTO of 2 hours? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -165,7 +165,7 @@ What's bad: replay lag growing without recovering; a slot with `active = false` 
 
    </details>
 
-6. Why can't you just raise `max_connections` to 5,000?
+6. Why can't you just raise `max_connections` to 5,000? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -174,7 +174,7 @@ What's bad: replay lag growing without recovering; a slot with `active = false` 
 
    </details>
 
-7. What does PgBouncer's transaction pooling break, and how do you migrate a service onto it?
+7. What does PgBouncer's transaction pooling break, and how do you migrate a service onto it? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -183,7 +183,7 @@ What's bad: replay lag growing without recovering; a slot with `active = false` 
 
    </details>
 
-8. A developer wants to add a `NOT NULL` column with a default to a 2-billion-row table. How do you do it safely?
+8. A developer wants to add a `NOT NULL` column with a default to a 2-billion-row table. How do you do it safely? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -192,7 +192,7 @@ What's bad: replay lag growing without recovering; a slot with `active = false` 
 
    </details>
 
-9. Explain transaction ID wraparound and how you'd make sure it never takes down your database.
+9. Explain transaction ID wraparound and how you'd make sure it never takes down your database. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -201,7 +201,7 @@ What's bad: replay lag growing without recovering; a slot with `active = false` 
 
    </details>
 
-10. How do you run a major PostgreSQL version upgrade for a critical database with minimal downtime?
+10. How do you run a major PostgreSQL version upgrade for a critical database with minimal downtime? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -210,7 +210,7 @@ What's bad: replay lag growing without recovering; a slot with `active = false` 
 
     </details>
 
-11. Users report they sometimes don't see their own updates. What's happening and what do you change?
+11. Users report they sometimes don't see their own updates. What's happening and what do you change? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -219,7 +219,7 @@ What's bad: replay lag growing without recovering; a slot with `active = false` 
 
     </details>
 
-12. Design the database layer for a service that must survive a zone failure with no data loss and a regional failure with at most 1 minute of data loss.
+12. Design the database layer for a service that must survive a zone failure with no data loss and a regional failure with at most 1 minute of data loss. `hard`
 
     <details>
     <summary>Answer</summary>
@@ -228,7 +228,7 @@ What's bad: replay lag growing without recovering; a slot with `active = false` 
 
     </details>
 
-13. A team wants to run their own PostgreSQL on Kubernetes instead of a managed service. What do you ask?
+13. A team wants to run their own PostgreSQL on Kubernetes instead of a managed service. What do you ask? `hard`
 
     <details>
     <summary>Answer</summary>

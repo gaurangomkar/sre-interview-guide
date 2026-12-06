@@ -20,7 +20,7 @@ Design and run one experiment against your local setup: inject 500 ms of latency
 
 ## Self-check questions
 
-1. What makes a chaos experiment safe to run in production?
+1. What makes a chaos experiment safe to run in production? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -29,7 +29,7 @@ Design and run one experiment against your local setup: inject 500 ms of latency
 
    </details>
 
-2. Game day vs chaos experiment?
+2. Game day vs chaos experiment? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -38,7 +38,7 @@ Design and run one experiment against your local setup: inject 500 ms of latency
 
    </details>
 
-3. What would you test first on a new service, and why?
+3. What would you test first on a new service, and why? `hard`
 
    <details>
    <summary>Answer</summary>

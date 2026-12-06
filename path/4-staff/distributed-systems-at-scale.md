@@ -139,7 +139,7 @@ In a live incident, the first useful action is often to **reduce offered load** 
 
 ## Interview questions
 
-1. Explain why five etcd members is common and seven is rare.
+1. Explain why five etcd members is common and seven is rare. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -148,7 +148,7 @@ In a live incident, the first useful action is often to **reduce offered load** 
 
    </details>
 
-2. You have N=3 replicas with W=2, R=2. A client writes, then immediately reads and sees the old value. How?
+2. You have N=3 replicas with W=2, R=2. A client writes, then immediately reads and sees the old value. How? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -157,7 +157,7 @@ In a live incident, the first useful action is often to **reduce offered load** 
 
    </details>
 
-3. A service fans out to 200 shards and its p99 is bad even though each shard's p99 is fine. What do you do?
+3. A service fans out to 200 shards and its p99 is bad even though each shard's p99 is fine. What do you do? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -166,7 +166,7 @@ In a live incident, the first useful action is often to **reduce offered load** 
 
    </details>
 
-4. Design the retry policy for a three-tier call chain.
+4. Design the retry policy for a three-tier call chain. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -175,7 +175,7 @@ In a live incident, the first useful action is often to **reduce offered load** 
 
    </details>
 
-5. How would you explain goodput to a product team that wants to "just add a bigger queue"?
+5. How would you explain goodput to a product team that wants to "just add a bigger queue"? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -184,7 +184,7 @@ In a live incident, the first useful action is often to **reduce offered load** 
 
    </details>
 
-6. Walk through how client-side adaptive throttling works and when it misbehaves.
+6. Walk through how client-side adaptive throttling works and when it misbehaves. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -193,7 +193,7 @@ In a live incident, the first useful action is often to **reduce offered load** 
 
    </details>
 
-7. What is a metastable failure, and how do you get out of one?
+7. What is a metastable failure, and how do you get out of one? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -202,7 +202,7 @@ In a live incident, the first useful action is often to **reduce offered load** 
 
    </details>
 
-8. Walk me through the GitHub October 2018 incident and what you'd change.
+8. Walk me through the GitHub October 2018 incident and what you'd change. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -211,7 +211,7 @@ In a live incident, the first useful action is often to **reduce offered load** 
 
    </details>
 
-9. When would you choose a cell-based architecture, and what does it cost?
+9. When would you choose a cell-based architecture, and what does it cost? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -220,7 +220,7 @@ In a live incident, the first useful action is often to **reduce offered load** 
 
    </details>
 
-10. A shared consensus cluster (Consul, ZooKeeper, etcd) backs many teams' service discovery and locks. What's your strategy?
+10. A shared consensus cluster (Consul, ZooKeeper, etcd) backs many teams' service discovery and locks. What's your strategy? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -229,7 +229,7 @@ In a live incident, the first useful action is often to **reduce offered load** 
 
     </details>
 
-11. Design a rate limiter for a multi-tenant API at 1 million requests per second across 3 regions.
+11. Design a rate limiter for a multi-tenant API at 1 million requests per second across 3 regions. `hard`
 
     <details>
     <summary>Answer</summary>
@@ -238,7 +238,7 @@ In a live incident, the first useful action is often to **reduce offered load** 
 
     </details>
 
-12. How do you decide whether a hedged request policy is safe to turn on?
+12. How do you decide whether a hedged request policy is safe to turn on? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -247,7 +247,7 @@ In a live incident, the first useful action is often to **reduce offered load** 
 
     </details>
 
-13. A team uses a Redis lock with a 10-second TTL so only one worker processes each job. They still see double processing. Why, and what do you recommend?
+13. A team uses a Redis lock with a 10-second TTL so only one worker processes each job. They still see double processing. Why, and what do you recommend? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -256,7 +256,7 @@ In a live incident, the first useful action is often to **reduce offered load** 
 
     </details>
 
-14. One tenant's traffic makes one shard of your key-value store hot while the rest sit idle. What are your options, short and long term?
+14. One tenant's traffic makes one shard of your key-value store hot while the rest sit idle. What are your options, short and long term? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -265,7 +265,7 @@ In a live incident, the first useful action is often to **reduce offered load** 
 
     </details>
 
-15. An order service writes to its database and then publishes an "order created" event. Downstream, some orders never get shipped. What's wrong and how do you fix it?
+15. An order service writes to its database and then publishes an "order created" event. Downstream, some orders never get shipped. What's wrong and how do you fix it? `hard`
 
     <details>
     <summary>Answer</summary>

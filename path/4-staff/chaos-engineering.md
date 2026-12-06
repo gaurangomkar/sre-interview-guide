@@ -113,7 +113,7 @@ Learned:    (filled in after) what happened, what surprised us, actions with own
 
 ## Interview questions
 
-1. You're asked to start a chaos engineering programme at a company that has never done it. What are your first 90 days?
+1. You're asked to start a chaos engineering programme at a company that has never done it. What are your first 90 days? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -122,7 +122,7 @@ Learned:    (filled in after) what happened, what surprised us, actions with own
 
    </details>
 
-2. How do you limit blast radius when experimenting in production?
+2. How do you limit blast radius when experimenting in production? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -131,7 +131,7 @@ Learned:    (filled in after) what happened, what surprised us, actions with own
 
    </details>
 
-3. Which experiments give the most value per hour spent?
+3. Which experiments give the most value per hour spent? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -140,7 +140,7 @@ Learned:    (filled in after) what happened, what surprised us, actions with own
 
    </details>
 
-4. A team says their service is too critical for chaos experiments. How do you respond?
+4. A team says their service is too critical for chaos experiments. How do you respond? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -149,7 +149,7 @@ Learned:    (filled in after) what happened, what surprised us, actions with own
 
    </details>
 
-5. How do you measure whether a chaos programme is working?
+5. How do you measure whether a chaos programme is working? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -158,7 +158,7 @@ Learned:    (filled in after) what happened, what surprised us, actions with own
 
    </details>
 
-6. Design a game day for a region failover of a payments service.
+6. Design a game day for a region failover of a payments service. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -167,7 +167,7 @@ Learned:    (filled in after) what happened, what surprised us, actions with own
 
    </details>
 
-7. What's the difference between chaos engineering and testing?
+7. What's the difference between chaos engineering and testing? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -176,7 +176,7 @@ Learned:    (filled in after) what happened, what surprised us, actions with own
 
    </details>
 
-8. An experiment caused a customer-facing incident. What now?
+8. An experiment caused a customer-facing incident. What now? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -185,7 +185,7 @@ Learned:    (filled in after) what happened, what surprised us, actions with own
 
    </details>
 
-9. What's the difference between killing a pod and killing its process, as a chaos experiment?
+9. What's the difference between killing a pod and killing its process, as a chaos experiment? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -194,7 +194,7 @@ Learned:    (filled in after) what happened, what surprised us, actions with own
 
     </details>
 
-10. Design an experiment to check that your services survive the Kubernetes API server being unavailable for 30 minutes.
+10. Design an experiment to check that your services survive the Kubernetes API server being unavailable for 30 minutes. `hard`
 
     <details>
     <summary>Answer</summary>
@@ -203,7 +203,7 @@ Learned:    (filled in after) what happened, what surprised us, actions with own
 
     </details>
 
-11. Your chaos programme keeps finding problems, but they don't get fixed. What do you change?
+11. Your chaos programme keeps finding problems, but they don't get fixed. What do you change? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -212,7 +212,7 @@ Learned:    (filled in after) what happened, what surprised us, actions with own
 
     </details>
 
-12. What's static stability, and how would you test for it?
+12. What's static stability, and how would you test for it? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -221,7 +221,7 @@ Learned:    (filled in after) what happened, what surprised us, actions with own
 
     </details>
 
-13. One host in a pool of 50 is slow but passes health checks. How would you design an experiment around that, and what would you expect to find?
+13. One host in a pool of 50 is slow but passes health checks. How would you design an experiment around that, and what would you expect to find? `hard`
 
     <details>
     <summary>Answer</summary>

@@ -282,7 +282,7 @@ bpftrace -e 'tracepoint:syscalls:sys_exit_read /pid == 1234/ { @bytes = hist(arg
 
 ## Interview questions
 
-1. A latency-sensitive service in Kubernetes has p99 spikes of about 80 ms, but CPU use averages 30% of its limit. What's going on and how do you prove it?
+1. A latency-sensitive service in Kubernetes has p99 spikes of about 80 ms, but CPU use averages 30% of its limit. What's going on and how do you prove it? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -291,7 +291,7 @@ bpftrace -e 'tracepoint:syscalls:sys_exit_read /pid == 1234/ { @bytes = hist(arg
 
    </details>
 
-2. Explain the difference between `memory.high` and `memory.max`. When would you set `memory.high`?
+2. Explain the difference between `memory.high` and `memory.max`. When would you set `memory.high`? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -300,7 +300,7 @@ bpftrace -e 'tracepoint:syscalls:sys_exit_read /pid == 1234/ { @bytes = hist(arg
 
    </details>
 
-3. Walk through what happens, step by step, when a container hits its memory limit.
+3. Walk through what happens, step by step, when a container hits its memory limit. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -309,7 +309,7 @@ bpftrace -e 'tracepoint:syscalls:sys_exit_read /pid == 1234/ { @bytes = hist(arg
 
    </details>
 
-4. A host has 64 GB of RAM, `free` shows 500 MB free, and the team wants more memory. What do you check?
+4. A host has 64 GB of RAM, `free` shows 500 MB free, and the team wants more memory. What do you check? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -318,7 +318,7 @@ bpftrace -e 'tracepoint:syscalls:sys_exit_read /pid == 1234/ { @bytes = hist(arg
 
    </details>
 
-5. How does the kernel decide which process the OOM killer kills, and how do you protect a critical one?
+5. How does the kernel decide which process the OOM killer kills, and how do you protect a critical one? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -327,7 +327,7 @@ bpftrace -e 'tracepoint:syscalls:sys_exit_read /pid == 1234/ { @bytes = hist(arg
 
    </details>
 
-6. What's the difference between CFS and EEVDF, and does it matter to an SRE?
+6. What's the difference between CFS and EEVDF, and does it matter to an SRE? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -336,7 +336,7 @@ bpftrace -e 'tracepoint:syscalls:sys_exit_read /pid == 1234/ { @bytes = hist(arg
 
    </details>
 
-7. How would you find what a process is doing if it's slow but using almost no CPU?
+7. How would you find what a process is doing if it's slow but using almost no CPU? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -345,7 +345,7 @@ bpftrace -e 'tracepoint:syscalls:sys_exit_read /pid == 1234/ { @bytes = hist(arg
 
    </details>
 
-8. Why is `strace` dangerous in production and what do you use instead?
+8. Why is `strace` dangerous in production and what do you use instead? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -354,7 +354,7 @@ bpftrace -e 'tracepoint:syscalls:sys_exit_read /pid == 1234/ { @bytes = hist(arg
 
    </details>
 
-9. A database's commit latency jumps to several seconds every few minutes. The disk is an NVMe drive with low average utilisation. Where do you look?
+9. A database's commit latency jumps to several seconds every few minutes. The disk is an NVMe drive with low average utilisation. Where do you look? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -363,7 +363,7 @@ bpftrace -e 'tracepoint:syscalls:sys_exit_read /pid == 1234/ { @bytes = hist(arg
 
    </details>
 
-10. Explain load average on Linux and why it can mislead you.
+10. Explain load average on Linux and why it can mislead you. `hard`
 
     <details>
     <summary>Answer</summary>
@@ -372,7 +372,7 @@ bpftrace -e 'tracepoint:syscalls:sys_exit_read /pid == 1234/ { @bytes = hist(arg
 
     </details>
 
-11. What does a container actually consist of, at the kernel level? What does that mean for isolation?
+11. What does a container actually consist of, at the kernel level? What does that mean for isolation? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -381,7 +381,7 @@ bpftrace -e 'tracepoint:syscalls:sys_exit_read /pid == 1234/ { @bytes = hist(arg
 
     </details>
 
-12. You need to know which process on a busy host is doing the most disk I/O, and what latency it's seeing. Which tools, in what order?
+12. You need to know which process on a busy host is doing the most disk I/O, and what latency it's seeing. Which tools, in what order? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -390,7 +390,7 @@ bpftrace -e 'tracepoint:syscalls:sys_exit_read /pid == 1234/ { @bytes = hist(arg
 
     </details>
 
-13. How would you roll out a kernel or kernel-setting change across 50,000 hosts?
+13. How would you roll out a kernel or kernel-setting change across 50,000 hosts? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -399,7 +399,7 @@ bpftrace -e 'tracepoint:syscalls:sys_exit_read /pid == 1234/ { @bytes = hist(arg
 
     </details>
 
-14. A latency-sensitive service shows periodic p99 spikes. CPU, disk and network look fine. Memory is 60% used. Where do you look?
+14. A latency-sensitive service shows periodic p99 spikes. CPU, disk and network look fine. Memory is 60% used. Where do you look? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -408,7 +408,7 @@ bpftrace -e 'tracepoint:syscalls:sys_exit_read /pid == 1234/ { @bytes = hist(arg
 
     </details>
 
-15. A node has a load average of 400 and the box is unresponsive, but `top` shows CPUs mostly idle. Walk me through it.
+15. A node has a load average of 400 and the box is unresponsive, but `top` shows CPUs mostly idle. Walk me through it. `hard`
 
     <details>
     <summary>Answer</summary>
@@ -417,7 +417,7 @@ bpftrace -e 'tracepoint:syscalls:sys_exit_read /pid == 1234/ { @bytes = hist(arg
 
     </details>
 
-16. A latency-sensitive service on a cloud VM has periodic p99 spikes with no change in its own CPU usage. `top` shows `st` jumping to 20-30% during the spikes. What's happening and what do you do?
+16. A latency-sensitive service on a cloud VM has periodic p99 spikes with no change in its own CPU usage. `top` shows `st` jumping to 20-30% during the spikes. What's happening and what do you do? `hard`
 
     <details>
     <summary>Answer</summary>

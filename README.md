@@ -53,6 +53,8 @@ The order matters. The most common advice I found from people on Reddit, X and L
 - [Troubleshooting scenario bank](interview/troubleshooting-scenarios.md)
 - [Kubernetes scenario bank](interview/kubernetes-scenarios.md): 20 problems from Pending pods to broken webhooks, tagged by difficulty
 - [Rapid-fire Linux questions](interview/rapid-fire-linux.md): about 100 short Q&As tagged by difficulty
+- [Flashcards](interview/flashcards/README.md): every tagged question as an Anki-importable CSV
+- [Outage index](interview/outage-index.md): public outages grouped by what went wrong
 - [Coding solutions](interview/coding-solutions.md): nine practical problems solved in Python, with [tests](coding/README.md) that run in CI
 - [Questions to ask your interviewers](interview/questions-to-ask.md)
 - [NALSD walkthroughs with numbers](interview/nalsd-walkthroughs.md)

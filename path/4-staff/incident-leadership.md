@@ -111,7 +111,7 @@ What to look for when auditing an incident programme:
 
 Answers below are examples of strong answers, written by this guide, not reports from real interviews.
 
-1. Tell me about the biggest incident you've led. (How to structure the answer.)
+1. Tell me about the biggest incident you've led. (How to structure the answer.) `hard`
 
    <details>
    <summary>Answer</summary>
@@ -120,7 +120,7 @@ Answers below are examples of strong answers, written by this guide, not reports
 
    </details>
 
-2. You join a major incident call with 40 people, no clear IC and several people trying fixes. What do you do in the first five minutes?
+2. You join a major incident call with 40 people, no clear IC and several people trying fixes. What do you do in the first five minutes? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -129,7 +129,7 @@ Answers below are examples of strong answers, written by this guide, not reports
 
    </details>
 
-3. How would you design severity levels for a company of 1,000 engineers?
+3. How would you design severity levels for a company of 1,000 engineers? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -138,7 +138,7 @@ Answers below are examples of strong answers, written by this guide, not reports
 
    </details>
 
-4. What makes a good incident commander, and how do you build an IC rotation?
+4. What makes a good incident commander, and how do you build an IC rotation? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -147,7 +147,7 @@ Answers below are examples of strong answers, written by this guide, not reports
 
    </details>
 
-5. An executive keeps joining the incident bridge and asking for an ETA. How do you handle it?
+5. An executive keeps joining the incident bridge and asking for an ETA. How do you handle it? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -156,7 +156,7 @@ Answers below are examples of strong answers, written by this guide, not reports
 
    </details>
 
-6. How do you run a blameless postmortem when a person clearly made a mistake?
+6. How do you run a blameless postmortem when a person clearly made a mistake? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -165,7 +165,7 @@ Answers below are examples of strong answers, written by this guide, not reports
 
    </details>
 
-7. Your org has hundreds of postmortems a year. How do you make the organisation learn from them?
+7. Your org has hundreds of postmortems a year. How do you make the organisation learn from them? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -174,7 +174,7 @@ Answers below are examples of strong answers, written by this guide, not reports
 
    </details>
 
-8. How do you communicate with customers during a long, unclear outage?
+8. How do you communicate with customers during a long, unclear outage? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -183,7 +183,7 @@ Answers below are examples of strong answers, written by this guide, not reports
 
    </details>
 
-9. What would you put in an incident response programme for a company that has none?
+9. What would you put in an incident response programme for a company that has none? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -192,7 +192,7 @@ Answers below are examples of strong answers, written by this guide, not reports
 
    </details>
 
-10. When is it right to fail over, roll back or take an outage deliberately, and who decides?
+10. When is it right to fail over, roll back or take an outage deliberately, and who decides? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -201,7 +201,7 @@ Answers below are examples of strong answers, written by this guide, not reports
 
     </details>
 
-11. How do you keep a multi-day incident from burning people out?
+11. How do you keep a multi-day incident from burning people out? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -210,7 +210,7 @@ Answers below are examples of strong answers, written by this guide, not reports
 
     </details>
 
-12. What metrics would you report to leadership about incidents and reliability?
+12. What metrics would you report to leadership about incidents and reliability? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -219,7 +219,7 @@ Answers below are examples of strong answers, written by this guide, not reports
 
     </details>
 
-13. Two teams disagree about the root cause of an incident and each blames the other's system. How do you resolve it?
+13. Two teams disagree about the root cause of an incident and each blames the other's system. How do you resolve it? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -228,7 +228,7 @@ Answers below are examples of strong answers, written by this guide, not reports
 
     </details>
 
-14. How do you run game days or incident simulations that people take seriously?
+14. How do you run game days or incident simulations that people take seriously? `hard`
 
     <details>
     <summary>Answer</summary>

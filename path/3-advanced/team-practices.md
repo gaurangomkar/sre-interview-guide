@@ -15,7 +15,7 @@ Write a one-page production readiness checklist for your app, and a one-paragrap
 
 ## Self-check questions
 
-1. Embedded vs central SRE. What are the trade-offs?
+1. Embedded vs central SRE. What are the trade-offs? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -24,7 +24,7 @@ Write a one-page production readiness checklist for your app, and a one-paragrap
 
    </details>
 
-2. A product team keeps ignoring reliability work. What levers do you have?
+2. A product team keeps ignoring reliability work. What levers do you have? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -33,7 +33,7 @@ Write a one-page production readiness checklist for your app, and a one-paragrap
 
    </details>
 
-3. What goes in a production readiness review?
+3. What goes in a production readiness review? `hard`
 
    <details>
    <summary>Answer</summary>

@@ -202,7 +202,7 @@ Compose creates a network for the project, so `web` reaches Redis at `cache:6379
 
 ## Self-check questions
 
-1. What is a container, in terms of kernel features?
+1. What is a container, in terms of kernel features? `medium`
 
    <details>
    <summary>Answer</summary>
@@ -211,7 +211,7 @@ Compose creates a network for the project, so `web` reaches Redis at `cache:6379
 
    </details>
 
-2. What happens when a container hits its memory limit? Its CPU limit?
+2. What happens when a container hits its memory limit? Its CPU limit? `medium`
 
    <details>
    <summary>Answer</summary>
@@ -220,7 +220,7 @@ Compose creates a network for the project, so `web` reaches Redis at `cache:6379
 
    </details>
 
-3. Why does `docker stop` sometimes take 10 seconds?
+3. Why does `docker stop` sometimes take 10 seconds? `medium`
 
    <details>
    <summary>Answer</summary>
@@ -229,7 +229,7 @@ Compose creates a network for the project, so `web` reaches Redis at `cache:6379
 
    </details>
 
-4. How do you keep secrets out of image layers?
+4. How do you keep secrets out of image layers? `medium`
 
    <details>
    <summary>Answer</summary>

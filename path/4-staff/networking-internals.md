@@ -179,7 +179,7 @@ In Wireshark, "TCP analysis flags" (retransmissions, duplicate ACKs, zero window
 
 ## Interview questions
 
-1. A service shows 40,000 sockets in TIME_WAIT. Is that a problem? What would you do?
+1. A service shows 40,000 sockets in TIME_WAIT. Is that a problem? What would you do? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -188,7 +188,7 @@ In Wireshark, "TCP analysis flags" (retransmissions, duplicate ACKs, zero window
 
    </details>
 
-2. What's the difference between the SYN queue and the accept queue, and what happens when each fills?
+2. What's the difference between the SYN queue and the accept queue, and what happens when each fills? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -197,7 +197,7 @@ In Wireshark, "TCP analysis flags" (retransmissions, duplicate ACKs, zero window
 
    </details>
 
-3. Explain how CUBIC and BBR differ and when you'd switch a fleet to BBR.
+3. Explain how CUBIC and BBR differ and when you'd switch a fleet to BBR. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -206,7 +206,7 @@ In Wireshark, "TCP analysis flags" (retransmissions, duplicate ACKs, zero window
 
    </details>
 
-4. Users report that a page loads its header but the large table at the bottom never arrives. Small API calls work. What do you suspect?
+4. Users report that a page loads its header but the large table at the bottom never arrives. Small API calls work. What do you suspect? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -215,7 +215,7 @@ In Wireshark, "TCP analysis flags" (retransmissions, duplicate ACKs, zero window
 
    </details>
 
-5. Why do Kubernetes pods sometimes see slow DNS for external names, and what would you change?
+5. Why do Kubernetes pods sometimes see slow DNS for external names, and what would you change? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -224,7 +224,7 @@ In Wireshark, "TCP analysis flags" (retransmissions, duplicate ACKs, zero window
 
    </details>
 
-6. A node starts dropping new connections at random while existing connections are fine. Walk through it.
+6. A node starts dropping new connections at random while existing connections are fine. Walk through it. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -233,7 +233,7 @@ In Wireshark, "TCP analysis flags" (retransmissions, duplicate ACKs, zero window
 
    </details>
 
-7. What does a TCP zero window tell you?
+7. What does a TCP zero window tell you? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -242,7 +242,7 @@ In Wireshark, "TCP analysis flags" (retransmissions, duplicate ACKs, zero window
 
    </details>
 
-8. How would you calculate whether one TCP connection can transfer 1 TB between regions in under an hour?
+8. How would you calculate whether one TCP connection can transfer 1 TB between regions in under an hour? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -251,7 +251,7 @@ In Wireshark, "TCP analysis flags" (retransmissions, duplicate ACKs, zero window
 
    </details>
 
-9. Describe what happens to a packet from the NIC to a socket, and name three places it can be dropped.
+9. Describe what happens to a packet from the NIC to a socket, and name three places it can be dropped. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -260,7 +260,7 @@ In Wireshark, "TCP analysis flags" (retransmissions, duplicate ACKs, zero window
 
    </details>
 
-10. When would you choose an L4 load balancer over L7, and what goes wrong with gRPC behind L4?
+10. When would you choose an L4 load balancer over L7, and what goes wrong with gRPC behind L4? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -269,7 +269,7 @@ In Wireshark, "TCP analysis flags" (retransmissions, duplicate ACKs, zero window
 
     </details>
 
-11. Why does TLS add latency, and what would you do to cut it for a global user base?
+11. Why does TLS add latency, and what would you do to cut it for a global user base? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -278,7 +278,7 @@ In Wireshark, "TCP analysis flags" (retransmissions, duplicate ACKs, zero window
 
     </details>
 
-12. kube-proxy in iptables mode on a cluster with 10,000 Services is slow to apply changes. Why, and what are the options?
+12. kube-proxy in iptables mode on a cluster with 10,000 Services is slow to apply changes. Why, and what are the options? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -287,7 +287,7 @@ In Wireshark, "TCP analysis flags" (retransmissions, duplicate ACKs, zero window
 
     </details>
 
-13. How would you find out where packets are being dropped on a busy host?
+13. How would you find out where packets are being dropped on a busy host? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -296,7 +296,7 @@ In Wireshark, "TCP analysis flags" (retransmissions, duplicate ACKs, zero window
 
     </details>
 
-14. A fleet of 500 pods in private subnets calls a third-party API through a cloud NAT. At peak, some calls fail to connect while the NAT's own CPU and bandwidth are fine. What's going on?
+14. A fleet of 500 pods in private subnets calls a third-party API through a cloud NAT. At peak, some calls fail to connect while the NAT's own CPU and bandwidth are fine. What's going on? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -305,7 +305,7 @@ In Wireshark, "TCP analysis flags" (retransmissions, duplicate ACKs, zero window
 
     </details>
 
-15. When would you use anycast for a service, and what can go wrong?
+15. When would you use anycast for a service, and what can go wrong? `hard`
 
     <details>
     <summary>Answer</summary>

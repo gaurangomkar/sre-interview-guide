@@ -15,6 +15,7 @@ Each tier ends with self-checks and a "you're ready when" bar. The answers are f
 - [ ] Explain inodes, hard links and symlinks, and what happens when a file is deleted while open
 - [ ] Find what's using a port, a file or a directory (`ss`, `lsof`, `fuser`)
 - [ ] Run the [60-second checklist](interview/cheatsheets/linux-60-seconds.md) on a loaded box and say what each command told you
+- [ ] Read `lscpu`, `free`, `lsblk` and `vmstat`, say whether you're in a VM, and explain steal time ([hardware and virtualisation](path/1-beginner/hardware-and-virtualisation.md))
 - [ ] Write a Bash script with `set -euo pipefail`, a `trap` and quoted variables, and explain each
 - [ ] [Lab 02: disk full and inodes](labs/02-disk-full-inodes/)
 
@@ -113,6 +114,7 @@ Each tier ends with self-checks and a "you're ready when" bar. The answers are f
 - [ ] Do the [NALSD walkthroughs](interview/nalsd-walkthroughs.md) 1-3 on paper before reading them
 - [ ] Do walkthroughs 6-8 cold, then compare with the model answers
 - [ ] Review two [public postmortems](path/3-advanced/postmortems-to-study.md) in writing
+- [ ] Retell one outage from each section of the [outage index](interview/outage-index.md) in two minutes
 
 **Strategy and leadership**
 
@@ -169,6 +171,7 @@ Each tier ends with self-checks and a "you're ready when" bar. The answers are f
 
 - [ ] Confirmed which track you're interviewing for, and the rounds, in writing from the recruiter
 - [ ] Read your target [company pages](companies/README.md) and noted how good their evidence is
+- [ ] Imported the [flashcards](interview/flashcards/README.md) into Anki and cleared every `easy` and `medium` card twice
 - [ ] Six STAR stories written from the [bank](interview/star-bank.md), each with a number in the result
 - [ ] All 17 [troubleshooting scenarios](interview/troubleshooting-scenarios.md) talked through out loud
 - [ ] For staff roles: the [staff loop](interview/staff-loop.md) examples practised with your own stories, including a presentation

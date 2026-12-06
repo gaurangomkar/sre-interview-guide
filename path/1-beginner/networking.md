@@ -81,7 +81,7 @@ No connection, no retransmission. DNS mostly uses UDP (falls back to TCP for lar
 
 ## Self-check questions
 
-1. Walk a request from typing a URL in the browser to the process that answers it. Name every lookup and handshake.
+1. Walk a request from typing a URL in the browser to the process that answers it. Name every lookup and handshake. `easy`
 
    <details>
    <summary>Answer</summary>
@@ -90,7 +90,7 @@ No connection, no retransmission. DNS mostly uses UDP (falls back to TCP for lar
 
    </details>
 
-2. Explain TIME_WAIT. Who gets it, why does it exist, and when is it a problem?
+2. Explain TIME_WAIT. Who gets it, why does it exist, and when is it a problem? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -99,7 +99,7 @@ No connection, no retransmission. DNS mostly uses UDP (falls back to TCP for lar
 
    </details>
 
-3. Lots of CLOSE_WAIT sockets on a server. What does it tell you?
+3. Lots of CLOSE_WAIT sockets on a server. What does it tell you? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -108,7 +108,7 @@ No connection, no retransmission. DNS mostly uses UDP (falls back to TCP for lar
 
    </details>
 
-4. Connection refused vs connection timed out. What does each tell you?
+4. Connection refused vs connection timed out. What does each tell you? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -117,7 +117,7 @@ No connection, no retransmission. DNS mostly uses UDP (falls back to TCP for lar
 
    </details>
 
-5. How does traceroute work?
+5. How does traceroute work? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -126,7 +126,7 @@ No connection, no retransmission. DNS mostly uses UDP (falls back to TCP for lar
 
    </details>
 
-6. A hostname resolves with `dig` but the app can't resolve it. Why might that be?
+6. A hostname resolves with `dig` but the app can't resolve it. Why might that be? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -135,7 +135,7 @@ No connection, no retransmission. DNS mostly uses UDP (falls back to TCP for lar
 
    </details>
 
-7. List four reasons a TLS handshake can fail.
+7. List four reasons a TLS handshake can fail. `easy`
 
    <details>
    <summary>Answer</summary>
@@ -144,7 +144,7 @@ No connection, no retransmission. DNS mostly uses UDP (falls back to TCP for lar
 
    </details>
 
-8. Who usually returns a 502? A 504?
+8. Who usually returns a 502? A 504? `easy`
 
    <details>
    <summary>Answer</summary>

@@ -134,7 +134,7 @@ spec:
 
 ## Interview questions
 
-1. Design the deployment system for a company with 300 services in 8 regions.
+1. Design the deployment system for a company with 300 services in 8 regions. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -143,7 +143,7 @@ spec:
 
    </details>
 
-2. What made the Cloudflare 2019, CrowdStrike 2024 and Google Cloud 2025 outages so large, and what's the common fix?
+2. What made the Cloudflare 2019, CrowdStrike 2024 and Google Cloud 2025 outages so large, and what's the common fix? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -152,7 +152,7 @@ spec:
 
    </details>
 
-3. How do you decide whether a canary is healthy?
+3. How do you decide whether a canary is healthy? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -161,7 +161,7 @@ spec:
 
    </details>
 
-4. Your canary analysis has a 20% false-positive rate and engineers routinely override it. What do you do?
+4. Your canary analysis has a 20% false-positive rate and engineers routinely override it. What do you do? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -170,7 +170,7 @@ spec:
 
    </details>
 
-5. How do you make database schema changes safe in a continuous delivery world?
+5. How do you make database schema changes safe in a continuous delivery world? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -179,7 +179,7 @@ spec:
 
    </details>
 
-6. What are the risks of feature flags at scale and how do you manage them?
+6. What are the risks of feature flags at scale and how do you manage them? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -188,7 +188,7 @@ spec:
 
    </details>
 
-7. A team wants to skip the canary stage for an urgent security fix. What do you say?
+7. A team wants to skip the canary stage for an urgent security fix. What do you say? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -197,7 +197,7 @@ spec:
 
    </details>
 
-8. How would you measure whether your deploy safety investment is working?
+8. How would you measure whether your deploy safety investment is working? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -206,7 +206,7 @@ spec:
 
    </details>
 
-9. After a bad rollout is fixed, the restart of thousands of tasks overloads a shared database. How do you prevent that?
+9. After a bad rollout is fixed, the restart of thousands of tasks overloads a shared database. How do you prevent that? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -215,7 +215,7 @@ spec:
 
    </details>
 
-10. How long should a canary run, and how big should it be?
+10. How long should a canary run, and how big should it be? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -224,7 +224,7 @@ spec:
 
     </details>
 
-11. A config change took down every region at once. The config system already had schema validation. What would you build?
+11. A config change took down every region at once. The config system already had schema validation. What would you build? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -233,7 +233,7 @@ spec:
 
     </details>
 
-12. How do you stop feature flags becoming a reliability risk across 300 services?
+12. How do you stop feature flags becoming a reliability risk across 300 services? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -242,7 +242,7 @@ spec:
 
     </details>
 
-13. Should every service deploy continuously, or are release trains and freezes still useful?
+13. Should every service deploy continuously, or are release trains and freezes still useful? `hard`
 
     <details>
     <summary>Answer</summary>

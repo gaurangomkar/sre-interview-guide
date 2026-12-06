@@ -84,7 +84,7 @@ Tools to be fluent with: `top`/`htop`, `vmstat`, `mpstat`, `pidstat`, `iostat`, 
 
 ## Self-check questions
 
-1. What does load average measure on Linux, and why can it be high with idle CPU?
+1. What does load average measure on Linux, and why can it be high with idle CPU? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -93,7 +93,7 @@ Tools to be fluent with: `top`/`htop`, `vmstat`, `mpstat`, `pidstat`, `iostat`, 
 
    </details>
 
-2. Soft link vs hard link. What happens to each when you delete the original?
+2. Soft link vs hard link. What happens to each when you delete the original? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -102,7 +102,7 @@ Tools to be fluent with: `top`/`htop`, `vmstat`, `mpstat`, `pidstat`, `iostat`, 
 
    </details>
 
-3. What's in an inode? What isn't?
+3. What's in an inode? What isn't? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -111,7 +111,7 @@ Tools to be fluent with: `top`/`htop`, `vmstat`, `mpstat`, `pidstat`, `iostat`, 
 
    </details>
 
-4. SIGTERM vs SIGKILL. Why might SIGKILL not work on a process?
+4. SIGTERM vs SIGKILL. Why might SIGKILL not work on a process? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -120,7 +120,7 @@ Tools to be fluent with: `top`/`htop`, `vmstat`, `mpstat`, `pidstat`, `iostat`, 
 
    </details>
 
-5. What is a zombie process and how do you get rid of one?
+5. What is a zombie process and how do you get rid of one? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -129,7 +129,7 @@ Tools to be fluent with: `top`/`htop`, `vmstat`, `mpstat`, `pidstat`, `iostat`, 
 
    </details>
 
-6. Disk is 100% full but `du` adds up to 60%. What are the likely causes?
+6. Disk is 100% full but `du` adds up to 60%. What are the likely causes? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -138,7 +138,7 @@ Tools to be fluent with: `top`/`htop`, `vmstat`, `mpstat`, `pidstat`, `iostat`, 
 
    </details>
 
-7. Why does a job started over SSH die when the connection drops, and why doesn't it under tmux?
+7. Why does a job started over SSH die when the connection drops, and why doesn't it under tmux? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -147,7 +147,7 @@ Tools to be fluent with: `top`/`htop`, `vmstat`, `mpstat`, `pidstat`, `iostat`, 
 
    </details>
 
-8. What does exit code 137 mean?
+8. What does exit code 137 mean? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -156,7 +156,7 @@ Tools to be fluent with: `top`/`htop`, `vmstat`, `mpstat`, `pidstat`, `iostat`, 
 
    </details>
 
-9. How would you find which process is doing the most disk I/O?
+9. How would you find which process is doing the most disk I/O? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -165,7 +165,7 @@ Tools to be fluent with: `top`/`htop`, `vmstat`, `mpstat`, `pidstat`, `iostat`, 
 
    </details>
 
-10. What does `free` mean by "available" and why is low "free" memory usually fine?
+10. What does `free` mean by "available" and why is low "free" memory usually fine? `easy`
 
     <details>
     <summary>Answer</summary>

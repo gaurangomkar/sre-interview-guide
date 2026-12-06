@@ -50,7 +50,7 @@ At senior and staff level, the behavioural rounds carry real weight. Interviewer
 
 ## Self-check questions
 
-1. You're the most senior person in a Sev1 and two engineers are arguing about the cause. What do you do?
+1. You're the most senior person in a Sev1 and two engineers are arguing about the cause. What do you do? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -59,7 +59,7 @@ At senior and staff level, the behavioural rounds carry real weight. Interviewer
 
    </details>
 
-2. A product team keeps missing its SLO and won't prioritise the fixes. How do you handle it?
+2. A product team keeps missing its SLO and won't prioritise the fixes. How do you handle it? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -68,7 +68,7 @@ At senior and staff level, the behavioural rounds carry real weight. Interviewer
 
    </details>
 
-3. Tell me about a time you were wrong. What makes a good answer at senior level?
+3. Tell me about a time you were wrong. What makes a good answer at senior level? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -77,7 +77,7 @@ At senior and staff level, the behavioural rounds carry real weight. Interviewer
 
    </details>
 
-4. How do you know a staff-level project was worth it?
+4. How do you know a staff-level project was worth it? `hard`
 
    <details>
    <summary>Answer</summary>

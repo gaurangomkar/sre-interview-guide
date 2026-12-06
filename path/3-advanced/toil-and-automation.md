@@ -15,7 +15,7 @@ List every manual task you did during the intermediate-tier game day and the fol
 
 ## Self-check questions
 
-1. Is answering a page toil? Is writing a postmortem?
+1. Is answering a page toil? Is writing a postmortem? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -24,7 +24,7 @@ List every manual task you did during the intermediate-tier game day and the fol
 
    </details>
 
-2. How would you measure toil on a team?
+2. How would you measure toil on a team? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -33,7 +33,7 @@ List every manual task you did during the intermediate-tier game day and the fol
 
    </details>
 
-3. Give an example where automation made an outage worse.
+3. Give an example where automation made an outage worse. `hard`
 
    <details>
    <summary>Answer</summary>
