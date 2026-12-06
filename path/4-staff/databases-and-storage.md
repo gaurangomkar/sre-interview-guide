@@ -2,6 +2,8 @@
 
 Most outages that lose data, rather than just time, involve a database: a failover that promoted the wrong replica, a backup that had never been restored, a migration that locked the biggest table at peak, a connection storm after a deploy. Staff SRE interviews use databases to test whether you understand what's actually guaranteed (durability, replication, isolation) and what an operation really does under load. This page uses PostgreSQL for most examples because its docs are precise; the ideas carry over to MySQL and to managed databases.
 
+Part of the [data track](../../tracks/data.md). New to SQL, indexes or isolation levels? Start with [data stores](../2-intermediate/data-stores.md).
+
 ## How it works underneath
 
 ### Durability: what "committed" means

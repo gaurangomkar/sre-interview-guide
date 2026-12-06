@@ -23,6 +23,7 @@ In priority order: the first three come up in almost every staff SRE loop.
 | [IaC at scale](iac-at-scale.md) | state and locking, splitting and blast radius, module versioning, `moved`/`import`/`removed`, testing, policy as code, GitOps, drift, pipeline credentials |
 | [Chaos engineering at scale](chaos-engineering.md) | steady-state hypotheses, how fault injection works, choosing experiments, zone and region evacuation, gray failure, blast radius and stop conditions, running a programme |
 | [Databases and storage](databases-and-storage.md) | WAL and durability, replication and lag, failover and split brain, backups and PITR, vacuum and wraparound, pooling, online schema changes |
+| [Queues and streaming](queues-and-streaming.md) | queues vs logs, delivery guarantees, Kafka partitions, ISR, acks and consumer groups, rebalancing, Redis Streams, RabbitMQ, SQS, lag alerting, poison messages, the outbox |
 | [Security and supply chain](security-and-supply-chain.md) | identity and least privilege, secrets, workload identity and mTLS, network segmentation, audit logs, SBOM, SLSA provenance and signing, CI/CD attacks, vulnerability triage |
 | [Cloud internals and multi-region](cloud-and-multi-region.md) | regions and zones, control vs data plane, static stability, global services, DNS and anycast failover, multi-region patterns, cells, AWS and Google Cloud outage write-ups |
 | [Incident leadership at org scale](incident-leadership.md) | incident command and roles, severity, cadence and communication, postmortem programmes, reliability reviews, incident metrics |
@@ -31,7 +32,7 @@ Interview practice for this tier: [the staff SRE loop](../../interview/staff-loo
 
 ## Labs
 
-The repo's [break-and-fix labs](../../labs/README.md) 08-12 are built for this tier: CPU throttling, memory pressure, etcd out of space, a retry storm and a TSDB cardinality explosion. They run in docker compose and each has a test script. The exercises below need a Linux VM instead.
+The repo's [break-and-fix labs](../../labs/README.md) 08-13 are built for this tier: CPU throttling, memory pressure, etcd out of space, a retry storm, a TSDB cardinality explosion and Kafka consumer lag. They run in docker compose and each has a test script. The exercises below need a Linux VM instead.
 
 You need a Linux VM (not a container) where you have root. A small cloud VM or a local VM works.
 

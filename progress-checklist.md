@@ -52,6 +52,12 @@ Each tier ends with self-checks and a "you're ready when" bar. The answers are f
 - [ ] Add a disk with LVM, mount it safely from fstab and grow it online
 - [ ] Reach a host through a jump host with SSH keys only, and open a local tunnel to a private service
 
+**Data stores**
+
+- [ ] Write joins and aggregates, read an `EXPLAIN ANALYZE` plan and fix it with the right index ([data stores](path/2-intermediate/data-stores.md))
+- [ ] Reproduce a lost update in two sessions and fix it three ways
+- [ ] Explain replication lag, cache-aside and a cache stampede
+
 **Containers, Kubernetes, IaC, CI/CD**
 
 - [ ] Explain what a container is in terms of namespaces and cgroups
@@ -129,12 +135,13 @@ Each tier ends with self-checks and a "you're ready when" bar. The answers are f
 
 - [ ] Explain RPO and RTO for a PostgreSQL setup, and how to prevent split brain on failover ([databases and storage](path/4-staff/databases-and-storage.md))
 - [ ] Explain transaction ID wraparound and how you'd alert on it before writes stop
+- [ ] Explain Kafka partitions, ISR, `acks=all` with `min.insync.replicas`, and what to alert on for consumer lag ([queues and streaming](path/4-staff/queues-and-streaming.md))
 - [ ] Explain SLSA provenance and keyless signing, and how you'd pin CI actions ([security and supply chain](path/4-staff/security-and-supply-chain.md))
 - [ ] Explain control plane vs data plane and audit a failover runbook for control-plane calls ([cloud and multi-region](path/4-staff/cloud-and-multi-region.md))
 - [ ] Tell the story of the AWS October 2025 DynamoDB outage and what it teaches about automation races
 - [ ] Run the first five minutes of a messy major incident as IC, out loud ([incident leadership](path/4-staff/incident-leadership.md))
 - [ ] Design severity levels and a postmortem programme for a 1,000-engineer org
-- [ ] Run labs 08-12 and explain each root cause ([labs](labs/README.md))
+- [ ] Run labs 08-13 and explain each root cause ([labs](labs/README.md))
 
 - [ ] **Staff depth self-checks passed and "ready when" bar met** ([questions](path/4-staff/README.md))
 
