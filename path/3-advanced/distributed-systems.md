@@ -1,5 +1,7 @@
 # Distributed systems for SREs
 
+Part of the [distributed systems track](../../tracks/distributed-systems.md). **Prerequisites:** [networking](../1-beginner/networking.md), [programming](../1-beginner/programming.md) and [data stores](../2-intermediate/data-stores.md). **Time:** 10-12 hours with the exercises and labs.
+
 > **Staff depth:** for what happens underneath and staff-level interview questions, see [distributed systems at scale](../4-staff/distributed-systems-at-scale.md).
 
 ## What to understand
@@ -50,6 +52,20 @@
 - Strong vs eventual consistency. Read-your-writes. CAP and PACELC at a conversational level.
 - Leader election and consensus (Raft, Paxos) conceptually: why you need a majority, why you run 3 or 5 nodes, not 2 or 4.
 
+### Numbers to reason with
+
+A few pieces of arithmetic turn vague answers into convincing ones.
+
+**Retry amplification.** If each of three layers (edge, API, service) tries a failing call 3 times, the bottom layer sees up to 3 × 3 × 3 = 27 attempts for one user request. A dependency that's struggling at 1,000 requests a second can be hit with 27,000. That's why you retry at one layer, cap retries with a budget, and add jitter.
+
+**Little's law.** For any stable system, the average number of items inside it equals the arrival rate times the average time each spends inside: L = λ × W. A service handling 200 requests a second with a 250 ms average latency has 200 × 0.25 = 50 requests in flight. If latency rises to 2 seconds at the same traffic, that's 400 in flight; with a pool of 100 worker threads, requests start queueing and latency climbs further. Slow is how overload starts.
+
+**Queue growth.** If 200 messages a second arrive and consumers process 150, the backlog grows by 50 a second: 180,000 an hour. Once consumers recover to, say, 250 a second, the backlog drains at only 50 a second, so an hour of falling behind takes another hour to catch up. Size consumers for peak plus catch-up, not average.
+
+**Quorums.** A majority of n nodes is floor(n/2) + 1. Three nodes need two and survive one failure; four nodes need three and still survive only one; five need three and survive two. Even numbers add cost without adding fault tolerance, and a 2-2 split leaves no majority on either side.
+
+**Timeout budgets.** If the user-facing deadline is 1 second and a request makes two sequential calls, each call's timeout (including retries) has to fit inside what's left. Two calls with a 2-second timeout and one retry each can take up to 8 seconds, long after the user gave up.
+
 ### Failure domains
 
 Process, host, rack, zone, region, provider. Know what fails together. Spread replicas across failure domains and keep headroom to lose one (N+1 or N+2).
@@ -62,9 +78,65 @@ Process, host, rack, zone, region, provider. Know what fails together. Spread re
 4. Add a simple circuit breaker around a dependency call.
 5. Kill the cache in front of your database and see what happens under load.
 
+## Exercises
+
+1. A request passes through a load balancer, an API gateway and a service, each configured to retry failed upstream calls twice (three attempts in total). The database behind the service starts failing every query. How many database queries can one user request cause, and what do you change?
+
+   <details>
+   <summary>Solution</summary>
+
+   3 × 3 × 3 = 27. Change it so only one layer retries (usually the one closest to the failing call, or the client with a deadline), give retries a budget (for example at most 10% extra traffic), use exponential backoff with jitter, and add a circuit breaker so the service stops calling the database while it's failing.
+
+   </details>
+
+2. A service runs 20 instances with 50 worker threads each. Traffic is 3,000 requests a second. What average latency can it sustain before requests start queueing for a thread?
+
+   <details>
+   <summary>Solution</summary>
+
+   Capacity is 20 × 50 = 1,000 concurrent requests. By Little's law, in-flight requests = 3,000 × W, so W must stay below 1,000 / 3,000 ≈ 333 ms. If a dependency pushes average latency above that, the service saturates even though CPU may look idle. Alert on thread pool saturation, not only CPU.
+
+   </details>
+
+3. A consumer group falls behind for 30 minutes at 400 messages a second arriving and 300 processed. When the incident ends, you scale consumers to process 600 a second. How long until the backlog is gone?
+
+   <details>
+   <summary>Solution</summary>
+
+   Backlog: 100 a second × 1,800 seconds = 180,000 messages. Draining at 600 − 400 = 200 a second takes 900 seconds, 15 minutes. Without the scale-up (processing back at, say, 450), it would drain at 50 a second and take an hour.
+
+   </details>
+
+4. Your team wants to run etcd across two data centres with two nodes in each, "so either site can fail". What happens when the link between the sites fails?
+
+   <details>
+   <summary>Solution</summary>
+
+   Four nodes need a quorum of three. When the link fails, each site has two, so neither side has a majority and the cluster stops accepting writes: both sites are down for writes, the opposite of the goal. Use an odd number of nodes across three failure domains (for example 2 + 2 + 1 with a tie-breaker in a third location), or accept that one designated site keeps quorum.
+
+   </details>
+
+5. A user-facing endpoint has a 1.5-second deadline. It calls service A, then service B. A's p99 is 200 ms; B's is 400 ms. Set timeouts and a retry policy.
+
+   <details>
+   <summary>Example answer</summary>
+
+   Propagate the deadline: pass the remaining time with each call and have each callee stop work when it runs out. A timeout somewhat above A's p99, say 300 ms, with at most one retry only if enough time remains, and B with 600 ms and the same rule. Worst case without retries is 900 ms, which leaves room for one retry of either call. Never set a timeout longer than the time left in the caller's deadline. Hedged requests (sending a second copy after the p95) are another option for read-only calls.
+
+   </details>
+
+6. Design the idempotency storage for a payment API that runs in two regions.
+
+   <details>
+   <summary>Example answer</summary>
+
+   Store each idempotency key with the request fingerprint, status (in progress, done) and the stored response, with a unique constraint on the key, and keep it at least as long as clients may retry (24 hours or more). Within a region, insert the key before doing the charge, so a concurrent duplicate fails the insert and waits or returns 409. Across regions, either route all requests for a customer to one home region, or use a globally consistent store for the keys; an asynchronously replicated table can let the same key be processed in both regions during a failover. The [idempotency solution](../../coding/solutions/idempotency.py) shows the single-region logic with tests.
+
+   </details>
+
 ## Self-check questions
 
-1. What happens when a dependency gets slow (not down)? Walk through every layer.
+1. What happens when a dependency gets slow (not down)? Walk through every layer. `medium`
 
    <details>
    <summary>Answer</summary>
@@ -73,7 +145,7 @@ Process, host, rack, zone, region, provider. Know what fails together. Spread re
 
    </details>
 
-2. Why add jitter to retries?
+2. Why add jitter to retries? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -82,7 +154,7 @@ Process, host, rack, zone, region, provider. Know what fails together. Spread re
 
    </details>
 
-3. Design a payment endpoint so a client retry can't double-charge.
+3. Design a payment endpoint so a client retry can't double-charge. `medium`
 
    <details>
    <summary>Answer</summary>
@@ -91,7 +163,7 @@ Process, host, rack, zone, region, provider. Know what fails together. Spread re
 
    </details>
 
-4. Why run 3 etcd nodes and not 2? Why not 4?
+4. Why run 3 etcd nodes and not 2? Why not 4? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -100,7 +172,7 @@ Process, host, rack, zone, region, provider. Know what fails together. Spread re
 
    </details>
 
-5. What's a thundering herd and how do you prevent it?
+5. What's a thundering herd and how do you prevent it? `medium`
 
    <details>
    <summary>Answer</summary>
@@ -108,6 +180,15 @@ Process, host, rack, zone, region, provider. Know what fails together. Spread re
    Lots of clients do the same thing at the same moment: retries after an outage, every cache entry expiring at once, all cron jobs at the top of the hour, everyone reconnecting after a failover. Prevent it with jittered backoff, staggered TTLs, request coalescing (one request refills a cache key while the others wait), rate limits and load shedding at the server, and gradual ramp-up after recovery.
 
    </details>
+
+## Checkpoint: you can now
+
+- Design timeouts, retries, deadlines and idempotency for a call chain, and quantify retry amplification.
+- Use Little's law and queue arithmetic to reason about saturation and backlogs.
+- Explain delivery semantics, backpressure, load shedding and circuit breakers.
+- Explain replication, consistency and why quorums use odd numbers.
+
+**Next:** [lab 11](../../labs/11-retry-storm/) and [lab 13](../../labs/13-kafka-consumer-lag/), then [distributed systems at scale](../4-staff/distributed-systems-at-scale.md).
 
 ## Links
 
