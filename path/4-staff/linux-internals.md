@@ -64,7 +64,7 @@ A namespace gives a process its own view of one kernel resource ([namespaces(7)]
 - Every process sees its own virtual address space. Pages are mapped to physical memory on first touch (a **minor fault**), or read from disk (a **major fault**, which is slow).
 - **VSZ** is mapped address space and means very little. **RSS** is resident memory, but it counts shared pages in full for every process. **PSS** splits shared pages fairly (`smem`, or `/proc/<pid>/smaps_rollup`).
 - **Overcommit:** Linux lets processes allocate more than exists and fails later, at page-fault time, via the OOM killer. `vm.overcommit_memory` is 0 (heuristic, the default), 1 (always allow) or 2 (strict accounting) ([vm sysctl docs](https://docs.kernel.org/admin-guide/sysctl/vm.html)).
-- **Transparent huge pages** cut TLB misses but can cause latency spikes when the kernel compacts memory to make huge pages. Many databases recommend `madvise` or `never` ([THP docs](https://docs.kernel.org/admin-guide/mm/transhuge.html)).
+- **Huge pages** (2 MB on x86-64 instead of 4 KB) cut TLB misses. They come in two kinds with very different behaviour; see [huge pages](#huge-pages-thp-and-hugetlbfs) below.
 - `vm.swappiness` (0-200) is the relative cost of swapping anonymous memory versus dropping page cache, not a "swap threshold".
 
 ### Page cache and writeback
@@ -73,6 +73,34 @@ A namespace gives a process its own view of one kernel resource ([namespaces(7)]
 - Buffered writes only dirty pages in the cache. Background flusher threads write them out once dirty data passes `vm.dirty_background_ratio` (default 10% of reclaimable memory) or ages past `dirty_expire_centisecs` (default 30 s, checked every 5 s). Once dirty data hits `vm.dirty_ratio` (default 20%), the **process doing the writing** is made to write back itself and stalls ([page-writeback.c](https://github.com/torvalds/linux/blob/master/mm/page-writeback.c)).
 - On a box with 256 GB of RAM, 20% is about 50 GB of dirty data. When it flushes, everything that writes, or calls `fsync()`, can stall for seconds. Lowering those settings with `dirty_background_bytes` and `dirty_bytes` trades throughput for smoother latency.
 - `fsync()` forces the file's dirty pages and metadata to stable storage. Databases call it on commit, so their commit latency is really disk-flush latency.
+
+### Memory reclaim: kswapd and direct reclaim
+
+Free memory isn't wasted memory to Linux; it fills it with page cache. So the interesting question is how fast it can get memory back when something asks for it.
+
+- Each memory zone has three **watermarks**: min, low and high. When free pages fall below **low**, the kernel wakes **kswapd** (one per NUMA node), which reclaims in the background until free pages pass **high**. Nobody waits for it.
+- If allocations outrun kswapd and free memory reaches **min**, the allocating task has to reclaim pages itself before it gets its memory. That's **direct reclaim**, and the time shows up as latency in whatever the task was doing: a request, a `malloc`, a page fault.
+- `vm.min_free_kbytes` sets the min watermark. `vm.watermark_scale_factor` sets the gap between the watermarks in units of 0.01% of memory (default 10, so 0.1%; maximum 3000). The kernel docs say a high rate of `allocstall` or `kswapd_low_wmark_hit_quickly` means kswapd's buffer is too small for your allocation bursts, and this knob is the fix ([vm sysctl docs](https://docs.kernel.org/admin-guide/sysctl/vm.html)).
+- What gets reclaimed: clean page cache is cheap (drop it), dirty page cache has to be written first, anonymous memory needs swap. Without swap, anonymous pages can't be reclaimed at all, so under pressure the kernel throws away page cache, including the executable code of running programs, and then has to read it straight back. That's **thrashing**, and `workingset_refault_file` in `/proc/vmstat` (or a cgroup's `memory.stat`) counts it.
+- cgroups reclaim the same way, one level down: a cgroup that hits `memory.high` or `memory.max` reclaims from its own pages first. A container can thrash while the host has plenty free. [Lab 09](../../labs/09-memory-pressure/) shows this.
+- Counters to know in `/proc/vmstat`: `pgscan_kswapd` and `pgscan_direct` (pages scanned), `pgsteal_kswapd` and `pgsteal_direct` (pages reclaimed), `allocstall_*` (direct reclaim entries), `compact_stall` (tasks that had to compact memory to get a contiguous block), `workingset_refault_*` (pages read back soon after being evicted). Direct-reclaim counters growing on a latency-sensitive host is a finding on its own.
+
+### NUMA
+
+- On multi-socket servers, and on many large single-socket CPUs, memory is split into **NUMA nodes**, each attached to some of the cores. Access to another node's memory is slower than local access; the kernel docs call it a "performance penalty" ([numa_balancing](https://docs.kernel.org/admin-guide/sysctl/kernel.html)). `numactl --hardware` shows the nodes, their memory and the relative distance table.
+- By default the kernel allocates memory on the node of the CPU that first touches it. A process that allocates on node 0 and is later scheduled on node 1 reads its memory remotely.
+- **Automatic NUMA balancing** (`kernel.numa_balancing`) samples page accesses with hinting faults and migrates pages towards the node that uses them. It helps long-running processes, and costs some CPU for the faults and migrations. `numa_hint_faults` and `numa_pages_migrated` in `/proc/vmstat` show how busy it is.
+- `vm.zone_reclaim_mode` is off by default: when a node runs out, allocations spill to other nodes instead of reclaiming locally. Turning it on can make a node evict its page cache while other nodes have free memory, which looks like a mysterious cache-hit drop ([vm sysctl docs](https://docs.kernel.org/admin-guide/sysctl/vm.html)).
+- `numastat -p <pid>` shows how a process's memory is spread across nodes. For latency-critical services that fit on one node, `numactl --cpunodebind=0 --membind=0` (or Kubernetes' Topology Manager with the `single-numa-node` policy) keeps CPU and memory together.
+- The classic failure: a database with a buffer pool bigger than one node, pinned with `--membind` to one node, hits the OOM killer or swaps while the other node has gigabytes free. `--interleave=all` spreads big shared allocations evenly.
+
+### Huge pages: THP and hugetlbfs
+
+- **hugetlbfs** pages are reserved up front (`vm.nr_hugepages`, or at boot for 1 GB pages), never swapped, and only used by programs that ask for them (databases, DPDK, JVMs with the right flag). `HugePages_Total` and `HugePages_Free` in `/proc/meminfo` show them. Reserved huge pages are taken away from everything else even when unused, so a wrong number on a host is a memory leak you configured.
+- **Transparent huge pages (THP)** are automatic. `/sys/kernel/mm/transparent_hugepage/enabled` is `always`, `madvise` (only for regions that ask with `madvise(MADV_HUGEPAGE)`) or `never`. The `defrag` file decides how hard the kernel tries to *make* a huge page on a fault: synchronously compacting memory (`always`), waking background compaction (`defer`), or only for `madvise` regions ([THP docs](https://docs.kernel.org/admin-guide/mm/transhuge.html)).
+- **khugepaged** scans memory in the background and collapses runs of small pages into huge ones. `AnonHugePages` in `/proc/meminfo` (and per mapping in `/proc/<pid>/smaps`) shows how much THP memory is in use.
+- The costs: synchronous compaction stalls a page fault for milliseconds; memory bloat, because a process that touches one byte in a 2 MB region gets 2 MB; and copy-on-write after `fork()` copying 2 MB at a time. Redis's docs describe exactly that last one: with THP on, a fork for persistence causes copy-on-write of almost the whole process memory, big latency and big memory use, and they say to disable THP ([Redis latency docs](https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/latency/)).
+- A reasonable default for mixed fleets is `enabled=madvise` with `defrag=defer+madvise`: programs that know they benefit (JVMs with `-XX:+UseTransparentHugePages`, some databases) opt in, and nobody else pays for compaction. Check what your database vendor recommends; some say `never`.
 
 ### The OOM killer
 
@@ -93,10 +121,38 @@ read()/write() → VFS → filesystem (ext4, xfs) → page cache
 - `iostat -xz 1`: `r_await`/`w_await` is average latency including queueing, and `aqu-sz` is average queue depth. `%util` only means "the device was busy some of the time". On SSDs and NVMe, which serve many requests in parallel, 100% `%util` doesn't mean saturated. Check latency and queue depth instead.
 - Direct I/O (`O_DIRECT`) skips the page cache. Databases use it so they can manage their own caching.
 
+### io_uring
+
+- `io_uring` replaces "one syscall per I/O" with two ring buffers shared between the process and the kernel: the process puts requests on the **submission queue** (SQ), calls `io_uring_enter(2)` once for a batch (or not at all, with a kernel polling thread), and reads results from the **completion queue** (CQ) ([io_uring(7)](https://man7.org/linux/man-pages/man7/io_uring.7.html)). It works for files and sockets, and gives truly async buffered I/O, which the old Linux AIO never did.
+- It's fast because it batches and avoids syscalls. It's also a large, young attack surface. Google reported that 60% of the kernel exploits submitted to its kCTF bug bounty in one year used io_uring, and said it disabled io_uring on ChromeOS and on production Google servers ([Google security blog, June 2023](https://security.googleblog.com/2023/06/learnings-from-kctf-vrps-42-linux.html)).
+- `kernel.io_uring_disabled` controls it: 0 allows everyone (the default), 1 allows only processes in `kernel.io_uring_group`, 2 disables it for everyone ([kernel sysctl docs](https://docs.kernel.org/admin-guide/sysctl/kernel.html)).
+- Debugging is different: an io_uring program makes very few syscalls, so `strace` shows almost nothing. Use the `io_uring:*` tracepoints with `perf trace` or bpftrace, and look for `iou-wrk-*` and `iou-sqp-*` kernel threads in `ps`.
+- Staff-level take: io_uring is a per-workload decision (a storage engine or proxy that needs the throughput), with a seccomp or sysctl policy saying who may use it, not something to allow or ban by default without thinking.
+
 ### The system-call path
 
 - A system call switches from user mode to kernel mode via the `syscall` instruction on x86-64, runs the handler, and returns. It costs from tens of nanoseconds up, plus whatever the handler does. Some calls, like `clock_gettime`, are served by the **vDSO** in user space and never enter the kernel.
 - `strace` uses `ptrace`. It stops the process on every syscall, which can slow a busy process down by many times, so never leave it attached to a production hot path. `perf trace` and eBPF tools see the same calls with much lower overhead.
+
+### Interrupts and softirqs
+
+- A device signals the CPU with a **hardware interrupt**. The handler does as little as possible and schedules the rest as a **softirq** (`NET_RX`, `NET_TX`, `TIMER`, `BLOCK`, `RCU`, `SCHED` and a few more), which runs soon after on the same CPU. `/proc/interrupts` counts hardware interrupts per CPU and device; `/proc/softirqs` counts softirqs per CPU.
+- Network receive uses **NAPI**: after the first interrupt, the driver is polled in softirq context. One polling cycle handles at most `net.core.netdev_budget` packets (default 300) or `netdev_budget_usecs` (default two jiffies, so 8 ms at `HZ=250`) ([net sysctl docs](https://docs.kernel.org/admin-guide/sysctl/net.html), [net/core/hotdata.c](https://github.com/torvalds/linux/blob/master/net/core/hotdata.c)).
+- When softirq work keeps coming, the kernel hands it to the per-CPU **`ksoftirqd/N`** thread, which is scheduled like a normal task. A `ksoftirqd` at high CPU means that core is spending its time on packet (or timer, or block) processing.
+- `/proc/net/softnet_stat` has one line per CPU, in hex. The first column is packets processed, the second is packets **dropped** because the per-CPU backlog (`netdev_max_backlog`, default 1000) was full, and the third is **time_squeeze**: how often the budget ran out with work still waiting ([net/core/net-procfs.c](https://github.com/torvalds/linux/blob/master/net/core/net-procfs.c)). Growing drops or squeezes on one CPU while others idle means the interrupt load isn't spread.
+- `mpstat -P ALL 1` shows `%irq` and `%soft` per CPU. One core at 100% `%soft` with the rest idle is the signature of a NIC with too few queues, or all queues' interrupts pinned to one core. Fixes: more NIC queues (`ethtool -L`), RSS and IRQ affinity (`irqbalance` or manual `smp_affinity`), and RPS for devices with one queue. The [networking page](networking-internals.md#the-kernel-packet-path) covers the receive path.
+
+### D state and hung tasks
+
+- `D` (uninterruptible sleep) means a task is waiting inside the kernel for something it can't abandon halfway: usually disk or network-filesystem I/O, sometimes a kernel lock. Normal signals don't wake it, and it counts towards the load average, which is why a load of 200 on an idle machine usually means D-state tasks, not CPU.
+- `SIGKILL` works on tasks in `TASK_KILLABLE` sleeps (many NFS and filesystem paths use it), but not on plain `TASK_UNINTERRUPTIBLE` ones ([LWN: TASK_KILLABLE](https://lwn.net/Articles/288056/)).
+- The kernel's hung-task detector logs "task ... blocked for more than 120 seconds" with a stack trace when a D-state task hasn't run for `kernel.hung_task_timeout_secs` (default 120). `kernel.hung_task_panic` can turn that into a panic, which some fleets use to reboot a stuck node rather than leave it half alive ([kernel sysctl docs](https://docs.kernel.org/admin-guide/sysctl/kernel.html), [lib/Kconfig.debug](https://github.com/torvalds/linux/blob/master/lib/Kconfig.debug)).
+- Triage, in order:
+  1. `ps -eo pid,stat,wchan:32,comm | awk '$2 ~ /D/'` lists D-state tasks and the kernel function they're waiting in.
+  2. `cat /proc/<pid>/stack` (root) shows the full kernel stack. `nfs_`, `rpc_` frames mean the NFS server; `blk_`, `io_schedule`, `jbd2` mean the local disk or journal; `rwsem` or `mutex` frames mean a kernel lock, and you then need to find the holder.
+  3. `echo w > /proc/sysrq-trigger` dumps all blocked tasks to `dmesg` at once.
+  4. Check the device: `iostat -xz 1` for a disk with huge `await` and nothing completing, `dmesg` for I/O errors, resets or timeouts, `nfsstat -c` and `mount` options for NFS.
+- An NFS mount with `hard` (the default) retries forever, so every process touching it goes to D state when the server disappears. That's the right default for data safety; the operational fix is monitoring the server and keeping NFS off the path of things that must stay up, not switching to `soft` and risking silent data loss.
 
 ## Debug workflows
 
@@ -111,6 +167,25 @@ For every resource, check **utilisation, saturation and errors** ([Brendan Gregg
 | Disk | `iostat -xz 1` | `aqu-sz`, `await`, `/proc/pressure/io` | `dmesg` I/O errors, `smartctl` |
 | Network | `sar -n DEV 1`, `ip -s link` | `ss -tin` (send queues), `nstat` drops, `netstat -s` listen overflows | `ip -s link` errors/drops, `nstat` |
 | PIDs, file descriptors | `pids.current`, `/proc/sys/fs/file-nr` | near `pids.max` / `ulimit -n` | `EAGAIN` on fork, `EMFILE` on open |
+
+### Memory, NUMA and interrupts
+
+```bash
+vmstat 1                                   # si/so = swap in/out; free and cache trends
+grep -E 'allocstall|pgscan_(kswapd|direct)|pgsteal|compact_stall|workingset_refault' /proc/vmstat
+sar -B 1                                   # pgscank/s vs pgscand/s: background vs direct reclaim
+cat /proc/pressure/memory                  # "some" = someone waited on memory; "full" = everyone did
+numactl --hardware                         # nodes, memory per node, distances
+numastat -p <pid>                          # where a process's memory lives
+grep -E 'AnonHugePages|HugePages_(Total|Free)' /proc/meminfo
+cat /sys/kernel/mm/transparent_hugepage/{enabled,defrag}
+mpstat -P ALL 1                            # %irq and %soft per CPU
+watch -d -n1 cat /proc/softirqs            # which softirq, which CPU
+cat /proc/net/softnet_stat                 # hex: col 2 = backlog drops, col 3 = budget squeezes
+ps -eo pid,stat,wchan:32,comm | awk '$2 ~ /D/'
+```
+
+What to look for: `pgscan_direct` and `allocstall` growing (latency from direct reclaim), refaults growing with no swap (thrashing), `numa_miss` growing in `numastat`, one CPU with all the `NET_RX`, and D-state tasks with the same `wchan`.
 
 ### strace
 
@@ -184,7 +259,13 @@ bpftrace -e 'tracepoint:syscalls:sys_exit_read /pid == 1234/ { @bytes = hist(arg
 
 **Periodic latency spikes with nothing in the app logs.** `perf` shows time in `compact_zone` or `khugepaged`. THP compaction stalls. Fix: set THP to `madvise` or `never` for that workload.
 
-**A process stuck in `D` state.** See [scenario 4](../../interview/troubleshooting-scenarios.md#4-a-process-is-stuck-in-d-state). `cat /proc/<pid>/stack` (as root) shows where in the kernel it's waiting.
+**Load average 300, CPU idle, nothing responds.** Hundreds of tasks in `D` state, all with `wchan` in `rpc_wait_bit_killable` or `nfs_`. The NFS server behind a shared mount went away and everything that touched the mount, including the monitoring agent's `df`, is stuck. Fix: restore the server or lazily unmount; afterwards, keep monitoring agents from walking network mounts (`df -x nfs4`), and treat shared NFS on the critical path as a design problem. See [D state and hung tasks](#d-state-and-hung-tasks) and [scenario 4](../../interview/troubleshooting-scenarios.md#4-a-process-is-stuck-in-d-state).
+
+**p99 latency spikes every few seconds on a host with 20 GB "free".** `sar -B` shows `pgscand/s` (direct reclaim) spiking with every allocation burst; `allocstall` climbs in `/proc/vmstat`. The app allocates in large bursts faster than kswapd refills free memory. Fix: raise `vm.watermark_scale_factor` so kswapd starts earlier and keeps a bigger buffer, or `min_free_kbytes`; confirm with `allocstall` flattening.
+
+**A database is 30% slower on the new two-socket machines.** `numastat -p` shows most of its memory on node 0 while half its threads run on node 1. Fix: interleave the buffer pool (`numactl --interleave=all`) or run one instance per node, pinned to that node's CPUs and memory.
+
+**Packet drops at 40% overall CPU.** `mpstat` shows CPU 0 at 100% `%soft`, the rest mostly idle; `/proc/net/softnet_stat` shows the third column (time squeeze) growing on CPU 0 only, and `/proc/interrupts` shows every NIC queue's interrupt on CPU 0. Fix: spread IRQ affinity across cores (`irqbalance` or `smp_affinity`), check the NIC has enough queues with `ethtool -l`, and enable RPS if it has only one.
 
 ## Interview questions
 
@@ -302,6 +383,24 @@ bpftrace -e 'tracepoint:syscalls:sys_exit_read /pid == 1234/ { @bytes = hist(arg
     <summary>Answer</summary>
 
     Treat it like a code deploy. Write down the expected effect and the metrics that show it (latency, PSI, throttling, error rates), then canary on a few hosts per hardware type and workload, compare against a control group, and widen in stages: one rack, one cluster, one zone, one region, with automatic halt on regression. Make it reversible: sysctls via config management with a fast revert, kernels with the previous version still installed and a reboot path. Watch for interactions you can't predict (a scheduler change hurting one latency-sensitive tenant). Record why the setting exists so nobody "cleans it up" in two years.
+
+    </details>
+
+14. A latency-sensitive service shows periodic p99 spikes. CPU, disk and network look fine. Memory is 60% used. Where do you look?
+
+    <details>
+    <summary>Answer</summary>
+
+    At reclaim and compaction, because "60% used" says nothing about how fast the kernel can hand out memory. I'd check `/proc/vmstat` for `allocstall` and `pgscan_direct` growing (tasks doing direct reclaim), `compact_stall` (tasks compacting for huge pages), and `/proc/pressure/memory` `some`. `sar -B` lines up direct scans with the spikes. `perf record -g` during a spike would show stacks in `try_to_free_pages` or `compact_zone`. If it's direct reclaim, raise `watermark_scale_factor` so kswapd keeps more free; if it's THP compaction, set `defrag` to `defer+madvise` or THP to `madvise`. If it's a container, check the cgroup's own `memory.events` and `memory.stat`, because it may be reclaiming at its limit while the host is fine.
+
+    </details>
+
+15. A node has a load average of 400 and the box is unresponsive, but `top` shows CPUs mostly idle. Walk me through it.
+
+    <details>
+    <summary>Answer</summary>
+
+    Load average counts tasks that are runnable *or* in uninterruptible sleep, so high load with idle CPUs means D-state tasks. `ps -eo pid,stat,wchan:32,comm | awk '$2 ~ /D/'` lists them, and the `wchan` column usually groups them: all in NFS RPC waits, or all waiting on one block device, or on one lock. `cat /proc/<pid>/stack` for one of them, or `echo w > /proc/sysrq-trigger` for all, shows the kernel path. `dmesg` will have "blocked for more than 120 seconds" hung-task warnings with stacks. Then check the dependency: the NFS server, `iostat` for a device with requests in flight and nothing completing, or I/O errors. Mitigate by restoring the dependency, failing the disk, or draining the node; `kill -9` won't help for non-killable sleeps. Follow-ups: keep critical processes off network filesystems, make agents skip network mounts, and decide whether `hung_task_panic` (reboot and move on) is better for this fleet than a node stuck half-alive.
 
     </details>
 
