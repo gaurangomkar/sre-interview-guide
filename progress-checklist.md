@@ -89,12 +89,14 @@ Each tier ends with self-checks and a "you're ready when" bar. The answers are f
 **Observability, SLOs, incidents**
 
 - [ ] Name the four golden signals, RED and USE, and when you'd use each
-- [ ] Write PromQL for error rate and p99 latency from a histogram
+- [ ] Run the [Prometheus hands-on](path/2-intermediate/prometheus-hands-on.md) stack and write PromQL for error rate and p99 latency from a histogram
+- [ ] Explain why a stopped target makes a `rate()`-based alert resolve, and add the alert that catches it
 - [ ] Explain cardinality and how one label can take down a metrics system
 - [ ] Define an availability SLI and a latency SLI for a user journey, and a 30-day SLO
-- [ ] Compute an error budget in minutes and requests, and a burn rate ([cheat sheet](interview/cheatsheets/error-budget-math.md))
+- [ ] Compute an error budget in minutes and requests, and a burn rate ([cheat sheet](interview/cheatsheets/error-budget-math.md)), and do the [SLO exercises](path/2-intermediate/slos.md#exercises)
 - [ ] Write a multi-window, multi-burn-rate alert and explain the numbers 14.4 and 6
 - [ ] Run a game day as incident commander, and write a blameless postmortem with owned actions
+- [ ] Do the [incident exercises](path/2-intermediate/incidents-and-oncall.md#exercises), including a status update from the template
 - [ ] [Lab 07: noisy alert and SLO burn](labs/07-slo-burn-alerting/)
 
 - [ ] **Intermediate self-checks passed and "ready when" bar met** ([questions](path/2-intermediate/README.md))
@@ -104,6 +106,7 @@ Each tier ends with self-checks and a "you're ready when" bar. The answers are f
 **Distributed systems and NALSD**
 
 - [ ] Explain why retries need backoff and jitter, and show a retry storm
+- [ ] Work the [numbers to reason with](path/3-advanced/distributed-systems.md#numbers-to-reason-with): retry amplification, Little's law, queue growth and timeout budgets
 - [ ] Add an idempotency key to a "create" endpoint
 - [ ] Explain quorum reads and writes, and what consistency you get from them
 - [ ] Explain how a cascading failure starts and three ways to stop one

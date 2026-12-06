@@ -34,6 +34,7 @@ Each topic here has a staff-level deep dive in the [staff depth tier](../4-staff
 | [IaC](iac.md) | Terraform from zero with real plan output; state, locking, drift, modules, plan in CI |
 | [Configuration management](config-management.md) | Ansible from inventory to roles, handlers, Vault and rolling runs; Puppet, Chef and Salt compared |
 | [CI/CD](cicd.md) | pipelines, rolling/blue-green/canary, rollback; the same pipeline in GitHub Actions, GitLab CI and Jenkins |
+| [Prometheus hands-on](prometheus-hands-on.md) | run Prometheus against an instrumented app; real PromQL, recording rules and an alert from pending to firing |
 | [Observability](observability.md) | golden signals, RED/USE, Prometheus and PromQL, cardinality, logs, traces, OpenTelemetry |
 | [SLOs](slos.md) | SLIs, SLOs, error budgets, burn-rate alerting |
 | [Incidents and on-call](incidents-and-oncall.md) | roles, severity, mitigation, comms, postmortems, sustainable on-call |

@@ -1,5 +1,7 @@
 # Observability
 
+Part of the [observability track](../../tracks/observability.md). **Prerequisites:** [Prometheus hands-on](prometheus-hands-on.md). **Time:** 8-10 hours with the labs.
+
 > **Staff depth:** for what happens underneath and staff-level interview questions, see [observability at scale](../4-staff/observability-at-scale.md).
 
 ## What to understand
@@ -69,7 +71,7 @@ histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket[
 
 ## Self-check questions
 
-1. Why not alert on CPU?
+1. Why not alert on CPU? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -78,7 +80,7 @@ histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket[
 
    </details>
 
-2. Why use histograms for latency instead of averages?
+2. Why use histograms for latency instead of averages? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -87,7 +89,7 @@ histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket[
 
    </details>
 
-3. How would you trace one payment through five services?
+3. How would you trace one payment through five services? `medium`
 
    <details>
    <summary>Answer</summary>
@@ -96,7 +98,7 @@ histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket[
 
    </details>
 
-4. What is cardinality and how does it hurt you?
+4. What is cardinality and how does it hurt you? `medium`
 
    <details>
    <summary>Answer</summary>
@@ -105,7 +107,7 @@ histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket[
 
    </details>
 
-5. Head vs tail sampling?
+5. Head vs tail sampling? `medium`
 
    <details>
    <summary>Answer</summary>
@@ -113,6 +115,15 @@ histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket[
    Head sampling decides at the start of a trace (keep 1% at random). It's cheap and simple, but it throws away most errors and slow requests because it decides before knowing how the request went. Tail sampling buffers whole traces and decides at the end, so you can keep every error and slow trace plus a sample of normal ones. It costs more: a collector has to hold spans until each trace finishes.
 
    </details>
+
+## Checkpoint: you can now
+
+- Pick the right signal (metric, log or trace) for a question.
+- Use the golden signals, RED and USE, and write the core PromQL queries.
+- Explain cardinality, structured logs, trace context propagation and sampling.
+- Describe what OpenTelemetry standardises and where the Collector fits.
+
+**Next:** [SLOs](slos.md), then [lab 12](../../labs/12-tsdb-cardinality/) and [observability at scale](../4-staff/observability-at-scale.md).
 
 ## Links
 

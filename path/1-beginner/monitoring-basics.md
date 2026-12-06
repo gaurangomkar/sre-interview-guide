@@ -1,5 +1,7 @@
 # Monitoring basics
 
+Part of the [observability track](../../tracks/observability.md). **Prerequisites:** [Linux](linux.md) and [networking](networking.md). **Time:** 4-6 hours with the labs.
+
 Before Prometheus queries and SLOs, you need the basic idea: something should tell you a service is broken before a user does, and it should tell you in a way that helps you find out why. This page covers one host and one service. The [observability](../2-intermediate/observability.md) page in the intermediate tier builds on it.
 
 ## What to understand
@@ -53,7 +55,7 @@ Latency, traffic, errors and saturation. If you can only measure four things abo
 
 ## Self-check questions
 
-1. What's the difference between a symptom and a cause? Which one should page someone?
+1. What's the difference between a symptom and a cause? Which one should page someone? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -62,7 +64,7 @@ Latency, traffic, errors and saturation. If you can only measure four things abo
 
    </details>
 
-2. Your uptime check says the site is fine, but users say it's broken. How can that happen?
+2. Your uptime check says the site is fine, but users say it's broken. How can that happen? `medium`
 
    <details>
    <summary>Answer</summary>
@@ -71,7 +73,7 @@ Latency, traffic, errors and saturation. If you can only measure four things abo
 
    </details>
 
-3. A host has load average 12 on 4 cores. Is that bad?
+3. A host has load average 12 on 4 cores. Is that bad? `medium`
 
    <details>
    <summary>Answer</summary>
@@ -80,7 +82,7 @@ Latency, traffic, errors and saturation. If you can only measure four things abo
 
    </details>
 
-4. Why shouldn't you page on "CPU above 80%"?
+4. Why shouldn't you page on "CPU above 80%"? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -88,6 +90,14 @@ Latency, traffic, errors and saturation. If you can only measure four things abo
    Plenty of healthy systems run hot on purpose, batch jobs spike CPU for a while, and high CPU doesn't always mean users are affected. You'd get woken up for nothing, and people learn to ignore alerts that cry wolf. Page on user-facing symptoms like error rate or latency. Keep CPU on a dashboard, and maybe as a ticket if it stays high long enough to threaten capacity.
 
    </details>
+
+## Checkpoint: you can now
+
+- Tell symptoms from causes, and black-box from white-box monitoring.
+- Name the host signals and the four golden signals, and read them on a dashboard.
+- Say which conditions deserve a page and which a ticket.
+
+**Next:** [Prometheus hands-on](../2-intermediate/prometheus-hands-on.md).
 
 ## Links
 
