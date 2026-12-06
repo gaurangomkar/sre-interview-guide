@@ -1,0 +1,19 @@
+name: lab-mempressure
+services:
+  api:
+    image: python:3.12-alpine
+    command: ["python", "-u", "/app/server.py"]
+    volumes:
+      - ./app:/app:ro
+      - data:/data
+    # 200 MB index + 150 MB data file = more than the limit. No swap.
+    mem_limit: 300m
+    memswap_limit: 300m
+    ports: ["127.0.0.1:8089:8080"]
+  loadgen:
+    image: curlimages/curl:8.11.1
+    entrypoint: ["sh", "-c"]
+    command: ["while true; do curl -s -o /dev/null http://api:8080/; sleep 0.02; done"]
+    depends_on: [api]
+volumes:
+  data:

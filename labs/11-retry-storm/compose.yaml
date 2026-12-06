@@ -1,0 +1,16 @@
+name: lab-retry
+services:
+  backend:
+    image: python:3.12-alpine
+    command: ["python", "-u", "/app/backend.py"]
+    volumes:
+      - ./app:/app:ro
+      - ./control:/control:ro
+  client:
+    image: python:3.12-alpine
+    command: ["python", "-u", "/app/client.py"]
+    volumes:
+      - ./app:/app:ro
+      - ./control:/control:ro
+    ports: ["127.0.0.1:9000:9000"]
+    depends_on: [backend]
