@@ -1,5 +1,7 @@
 # Networking
 
+Part of the [networking track](../../tracks/networking.md). **Prerequisites:** [networking from zero](networking-from-zero.md), unless you already know IP addresses, subnets, ports and the TCP handshake. **Time:** 10-15 hours with the labs.
+
 Almost every systems-heavy SRE loop tests the request path. Apple has had a dedicated networking round on TCP, TLS, HTTP and DNS ([Blind, 2024](https://www.teamblind.com/post/apple-sre-interview-experience-offer-uwt0l2vp)). LinkedIn has asked TCP/IP, ARP and DNS resolution ([Glassdoor](https://www.glassdoor.ca/Interview/LinkedIn-Site-Reliability-Engineer-Interview-Questions-EI_IE34865.0,8_KO9,34.htm)). Cloudflare still asks "what happens when you type google.com" ([Jointaro, Dec 2025](https://www.jointaro.com/interviews/companies/cloudflare/experiences/sre-engineer-san-francisco-california-december-10-2025-accepted-offer-positive-9bc458d3/)). And people moving into infra keep saying networking is the gap Kubernetes tutorials don't fill ([r/sre](https://www.reddit.com/r/sre/comments/1cp0fne/how_to_learn_about_networking_and_infrastructure/)).
 
 > **Staff depth:** for what happens underneath and staff-level interview questions, see [networking internals](../4-staff/networking-internals.md).
@@ -150,6 +152,15 @@ No connection, no retransmission. DNS mostly uses UDP (falls back to TCP for lar
    A proxy or load balancer returns both. 502 Bad Gateway: it reached out to the upstream and got an invalid response, or the connection was refused or reset (the app crashed, wrong port, upstream closed a keep-alive connection the proxy reused). 504 Gateway Timeout: the upstream didn't answer within the proxy's timeout, so the app or something behind it is slow.
 
    </details>
+
+## Checkpoint: you can now
+
+- Tell from a symptom which layer to investigate.
+- Explain TIME_WAIT and CLOSE_WAIT and what piles of each mean.
+- Walk through DNS resolution, a TLS handshake and an HTTP request, and name the tool to inspect each.
+- Explain what an L4 and an L7 load balancer do differently.
+
+**Next:** [networking services and tools](../2-intermediate/networking-services-and-tools.md) for DHCP, NAT, VPNs, email authentication and the diagnostic toolkit.
 
 ## Links
 
