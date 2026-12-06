@@ -14,7 +14,7 @@ Python or Go. Bash is fine for one-liners, poor for a full problem. Practise in 
 
 ## Practical problem set
 
-Do one a day. Write tests. Then add the follow-up.
+Do one a day. Write tests. Then add the follow-up. Worked solutions in Python with tests for the first nine are in [coding solutions](../coding-solutions.md); try each one yourself first.
 
 | Problem | Follow-ups interviewers add |
 |---|---|
