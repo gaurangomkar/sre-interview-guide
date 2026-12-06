@@ -31,6 +31,7 @@ Work through these in order. For Linux from zero, follow the [Linux track](../..
 | [Networking from zero](networking-from-zero.md) | packets, layers, IP addresses and CIDR, routing, ARP, ports, a TCP handshake in tcpdump |
 | [Networking](networking.md) | IP, routing, TCP, DNS, TLS, HTTP, the tools to see them |
 | [Git](git.md) | commits, branches, rebase vs merge, PR workflow |
+| [Python from zero](python-from-zero.md) | first program to a tested CLI log tool: types, dicts, files, exceptions, argparse, HTTP with timeouts |
 | [Programming](programming.md) | Python first (Go optional): files, HTTP, logs, tests |
 | [Cloud basics](cloud-basics.md) | pick one cloud; VPC, IAM, compute, storage, managed DB, load balancers |
 | [Monitoring basics](monitoring-basics.md) | symptoms vs causes, host signals, logs, what deserves a page |

@@ -28,4 +28,6 @@ python3 -m unittest discover -s tests -v
 | [solutions/log_query.py](solutions/log_query.py) | Match a stream of log lines against registered queries with an inverted index |
 | [solutions/router.py](solutions/router.py) | URL router with params, wildcards, precedence and middleware |
 | [solutions/buggy_parser.py](solutions/buggy_parser.py) | Find-the-bugs: a broken log parser and its fix |
-| [tests/test_solutions.py](tests/test_solutions.py) | 30 tests covering all of the above |
+| [solutions/dsa.py](solutions/dsa.py) | Data structure and algorithm patterns: hash map, sliding window, two pointers, heaps, stack, binary search, topological sort, BFS, intervals, LRU cache ([walk-through](../path/2-intermediate/algorithms.md)) |
+| [tests/test_solutions.py](tests/test_solutions.py) | 30 tests covering the interview problems |
+| [tests/test_dsa.py](tests/test_dsa.py) | 11 tests for the algorithm patterns |

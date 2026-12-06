@@ -1,5 +1,7 @@
 # Programming
 
+Part of the [programming and coding track](../../tracks/programming.md). **Prerequisites:** [Python from zero](python-from-zero.md), or equivalent experience in any language. **Time:** 10-15 hours with the labs.
+
 Pick Python first. Go is a good second language for infrastructure work, but Python gets you through more interviews and more day-to-day automation. Both are safe choices in SRE coding rounds ([TechScreen 2026](https://techscreen.app/articles/site-reliability-engineer-interview-guide-2026)).
 
 SRE coding rounds come in two flavours (see [interview/rounds/coding.md](../../interview/rounds/coding.md)): practical scripting (parse logs, merge files, rate limiters) and LeetCode-style DSA. This stage is about the first. You need to write small programs that are correct, readable and safe to run in production.
@@ -32,7 +34,7 @@ When you've tried labs 1 and 3, compare with the worked versions in [coding solu
 
 ## Self-check questions
 
-1. How do you process a file bigger than RAM?
+1. How do you process a file bigger than RAM? `medium`
 
    <details>
    <summary>Answer</summary>
@@ -41,7 +43,7 @@ When you've tried labs 1 and 3, compare with the worked versions in [coding solu
 
    </details>
 
-2. Why does every network call need a timeout?
+2. Why does every network call need a timeout? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -50,7 +52,7 @@ When you've tried labs 1 and 3, compare with the worked versions in [coding solu
 
    </details>
 
-3. What makes a script idempotent? Give an example of one that isn't.
+3. What makes a script idempotent? Give an example of one that isn't. `easy`
 
    <details>
    <summary>Answer</summary>
@@ -59,7 +61,7 @@ When you've tried labs 1 and 3, compare with the worked versions in [coding solu
 
    </details>
 
-4. Dict vs list lookup cost?
+4. Dict vs list lookup cost? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -68,7 +70,7 @@ When you've tried labs 1 and 3, compare with the worked versions in [coding solu
 
    </details>
 
-5. When would you not use Bash for something?
+5. When would you not use Bash for something? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -76,6 +78,15 @@ When you've tried labs 1 and 3, compare with the worked versions in [coding solu
    When it needs real data structures, error handling or tests; when it handles JSON or APIs (more than a little `jq`); when it's longer than a page or two; when it needs to be maintained by other people; when it needs concurrency or retries with backoff. Bash is great as glue for a few commands, and a poor programming language.
 
    </details>
+
+## Checkpoint: you can now
+
+- Process files larger than memory and aggregate them correctly.
+- Write CLIs with argparse, exit codes, stderr and safe subprocess calls.
+- Make network calls with timeouts and bounded retries, and make scripts idempotent.
+- Test your code, including edge cases, and reason about its cost.
+
+**Next:** [data structures and algorithms](../2-intermediate/algorithms.md), then the [coding round](../../interview/rounds/coding.md).
 
 ## Links
 
