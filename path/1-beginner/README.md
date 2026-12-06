@@ -19,13 +19,16 @@ When you can pass this tier, the [staff depth tier](../4-staff/README.md) goes m
 
 ## Reading list
 
-Work through these in order.
+Work through these in order. For Linux from zero, follow the [Linux track](../../tracks/linux.md), which also orders the later Linux pages and labs.
 
 | Page | What's in it |
 |---|---|
+| [The shell and the filesystem](linux-command-line.md) | from zero: what a shell is, the directory tree, files, pipes, getting help |
+| [Users, permissions and packages](linux-users-permissions-packages.md) | users and groups, permissions, umask, special bits, sudo, apt and dnf |
+| [Text processing](text-processing.md) | grep, regex, sed, awk, xargs, jq on a real log |
+| [Shell scripting](shell.md) | first script to safe production scripts, with a worked backup script |
 | [Linux](linux.md) | processes, signals, memory, filesystems, systemd, performance basics |
 | [Networking](networking.md) | IP, routing, TCP, DNS, TLS, HTTP, the tools to see them |
-| [Shell scripting](shell.md) | Bash you can trust, text processing, cron |
 | [Git](git.md) | commits, branches, rebase vs merge, PR workflow |
 | [Programming](programming.md) | Python first (Go optional): files, HTTP, logs, tests |
 | [Cloud basics](cloud-basics.md) | pick one cloud; VPC, IAM, compute, storage, managed DB, load balancers |

@@ -13,8 +13,8 @@ I'm a Lead SRE. I put this together because the existing material splits into tw
 ## How to use it
 
 1. Pick a plan: the [12-month zero-to-hero plan](plans/12-month-zero-to-hero.md) (part-time, about 8-12 hours a week) or the [8-12 week interview intensive](plans/8-12-week-interview-intensive.md).
-2. Work through the tiers in order. The fourth, staff depth, is optional unless you're aiming for staff roles. Each tier README lists learning goals, a reading list, labs, self-checks and a "you're ready when" bar. Don't move on until you can pass the self-checks out loud, without notes.
-3. Do the [labs](labs/README.md). Seven break-and-fix labs run on Docker and kind on your own machine. Reading about a full disk is not the same as filling one and finding out why `du` and `df` disagree.
+2. Work through the tiers in order, or follow a [learning track](tracks/README.md) to learn one subject (Linux, say) from zero to staff depth in a single ordered path. The fourth, staff depth, is optional unless you're aiming for staff roles. Each tier README lists learning goals, a reading list, labs, self-checks and a "you're ready when" bar. Don't move on until you can pass the self-checks out loud, without notes.
+3. Do the [labs](labs/README.md). Break-and-fix labs run on Docker and kind on your own machine. Reading about a full disk is not the same as filling one and finding out why `du` and `df` disagree.
 4. Tick things off in the [progress checklist](progress-checklist.md). Every self-check question has a folded answer under it; try it out loud first.
 5. When you have a target company, read its page in [companies/](companies/README.md), then confirm the actual loop with your recruiter. Loops change by team, level and location.
 
@@ -51,6 +51,7 @@ The order matters. The most common advice I found from people on Reddit, X and L
 
 - [Round types](interview/README.md): coding, Linux and live troubleshooting, networking, design/NALSD, behavioural
 - [Troubleshooting scenario bank](interview/troubleshooting-scenarios.md)
+- [Rapid-fire Linux questions](interview/rapid-fire-linux.md): about 100 short Q&As tagged by difficulty
 - [NALSD walkthroughs with numbers](interview/nalsd-walkthroughs.md)
 - [STAR story bank](interview/star-bank.md)
 - [Cheat sheets](interview/cheatsheets/)

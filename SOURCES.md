@@ -144,6 +144,15 @@ The [staff depth](path/4-staff/README.md) pages make specific technical claims: 
 
 **Worked examples are computed, not quoted.** Sizing examples (Prometheus disk for 10,000 pods, quorum failure probabilities, zone headroom, Little's law examples) are arithmetic from the formulas above, with assumptions stated on the page.
 
+## Sources for the learning tracks
+
+The beginner and intermediate track pages added in Dec 2026 were checked against these on 6 Dec 2026. Commands and scripts on those pages were run on a Linux box while writing; the backup, retry and disk-check scripts on the shell scripting page pass ShellCheck.
+
+| Area | Primary sources | Used for |
+|---|---|---|
+| Linux basics and admin | man7.org pages: [chmod(1)](https://man7.org/linux/man-pages/man1/chmod.1.html), [umask(2)](https://man7.org/linux/man-pages/man2/umask.2.html), [passwd(5)](https://man7.org/linux/man-pages/man5/passwd.5.html), [login.defs(5)](https://man7.org/linux/man-pages/man5/login.defs.5.html), [crontab(5)](https://man7.org/linux/man-pages/man5/crontab.5.html), [fstab(5)](https://man7.org/linux/man-pages/man5/fstab.5.html), [systemd.service(5)](https://man7.org/linux/man-pages/man5/systemd.service.5.html), [systemd.unit(5)](https://man7.org/linux/man-pages/man5/systemd.unit.5.html), [systemd.timer(5)](https://man7.org/linux/man-pages/man5/systemd.timer.5.html), [systemd-system.conf(5)](https://man7.org/linux/man-pages/man5/systemd-system.conf.5.html), [journald.conf(5)](https://man7.org/linux/man-pages/man5/journald.conf.5.html), [logrotate(8)](https://man7.org/linux/man-pages/man8/logrotate.8.html), [lvextend(8)](https://man7.org/linux/man-pages/man8/lvextend.8.html), [mdadm(8)](https://man7.org/linux/man-pages/man8/mdadm.8.html), [ssh(1)](https://man7.org/linux/man-pages/man1/ssh.1.html), [sshd_config(5)](https://man7.org/linux/man-pages/man5/sshd_config.5.html), [regex(7)](https://man7.org/linux/man-pages/man7/regex.7.html), [top(1)](https://man7.org/linux/man-pages/man1/top.1.html); [FHS 3.0](https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html); [sudo and visudo docs](https://www.sudo.ws/docs/man/visudo.man/); [GNU sed manual](https://www.gnu.org/software/sed/manual/sed.html) | umask 022, sticky bit, UID_MIN 1000, cron day-of-month/day-of-week rule, fstab fields and `nofail`, `Restart=` values, start limit 5 in 10 s, `Persistent=`, journald `Storage=auto`, `copytruncate` loss window, `lvextend -r`, RAID levels, ssh `-L`/`-J`, `StrictModes`, `PermitRootLogin` default, sed `-i` |
+| Virtualisation and hardware | [KVM API](https://docs.kernel.org/virt/kvm/api.html), [kernel RAS docs](https://docs.kernel.org/admin-guide/RAS/main.html), [AWS Nitro System](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html) | `/dev/kvm`, EDAC counters, Nitro hypervisor |
+
 ## Still unverified
 
 - The "count 400s from a flat file" Google question.

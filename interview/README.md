@@ -23,7 +23,7 @@ A typical senior SRE loop is a recruiter or hiring-manager screen, a technical s
 | Round | Page | Practise with |
 |---|---|---|
 | Coding | [rounds/coding.md](rounds/coding.md) | practical problems daily; DSA if your track needs it |
-| Linux and live troubleshooting | [rounds/linux-troubleshooting.md](rounds/linux-troubleshooting.md) | [scenario bank](troubleshooting-scenarios.md), [60-second checklist](cheatsheets/linux-60-seconds.md) |
+| Linux and live troubleshooting | [rounds/linux-troubleshooting.md](rounds/linux-troubleshooting.md) | [scenario bank](troubleshooting-scenarios.md), [60-second checklist](cheatsheets/linux-60-seconds.md), [rapid-fire questions](rapid-fire-linux.md) |
 | Networking | [rounds/networking.md](rounds/networking.md) | request-path walkthroughs |
 | Design / NALSD | [rounds/design.md](rounds/design.md) | [walkthroughs with numbers](nalsd-walkthroughs.md) |
 | Behavioural | [rounds/behavioural.md](rounds/behavioural.md) | [STAR bank](star-bank.md) |
