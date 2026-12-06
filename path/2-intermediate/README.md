@@ -28,8 +28,10 @@ Each topic here has a staff-level deep dive in the [staff depth tier](../4-staff
 | [Kubernetes](kubernetes.md) | the objects you'll actually use, and how to debug them |
 | [Kubernetes operations](kubernetes-ops.md) | first cluster, kubectl by object, RBAC, quotas, NetworkPolicy, Pod Security, Helm, Kustomize, operators, drains and upgrades |
 | [Cloud services](cloud-services.md) | AWS, Google Cloud and Azure equivalence table; identity, networking, managed databases, quotas and cost compared |
-| [IaC](iac.md) | Terraform state, modules, plan in CI; Ansible for config |
-| [CI/CD](cicd.md) | pipelines, rolling/blue-green/canary, rollback |
+| [Security basics](security-basics.md) | OWASP Top 10, hashing and encryption, TLS and certificates, hardening, nftables, SELinux and AppArmor, secrets, CVEs |
+| [IaC](iac.md) | Terraform from zero with real plan output; state, locking, drift, modules, plan in CI |
+| [Configuration management](config-management.md) | Ansible from inventory to roles, handlers, Vault and rolling runs; Puppet, Chef and Salt compared |
+| [CI/CD](cicd.md) | pipelines, rolling/blue-green/canary, rollback; the same pipeline in GitHub Actions, GitLab CI and Jenkins |
 | [Observability](observability.md) | golden signals, RED/USE, Prometheus and PromQL, cardinality, logs, traces, OpenTelemetry |
 | [SLOs](slos.md) | SLIs, SLOs, error budgets, burn-rate alerting |
 | [Incidents and on-call](incidents-and-oncall.md) | roles, severity, mitigation, comms, postmortems, sustainable on-call |
@@ -61,6 +63,7 @@ From the [break-and-fix labs](../../labs/README.md):
 | [04 CrashLoopBackOff](../../labs/04-crashloopbackoff/) | `logs --previous`, two bugs where one hides the other |
 | [06 Bad deploy and rollback](../../labs/06-bad-deploy-rollback/) | a release that passes its probe and fails every request |
 | [07 Noisy alert and SLO burn](../../labs/07-slo-burn-alerting/) | replacing a noisy alert with a burn-rate alert |
+| [14 Ansible idempotency](../../labs/14-ansible-idempotency/) | a playbook that restarts nginx every run; modules and handlers |
 
 ## Self-checks
 

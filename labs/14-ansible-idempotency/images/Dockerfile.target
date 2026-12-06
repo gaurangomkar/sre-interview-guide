@@ -1,0 +1,6 @@
+FROM debian:bookworm-slim
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends openssh-server python3 nginx-light curl \
+ && mkdir -p /run/sshd \
+ && printf 'PermitRootLogin prohibit-password\nPasswordAuthentication no\nAuthorizedKeysFile /keys/id_ed25519.pub\nStrictModes no\n' > /etc/ssh/sshd_config.d/lab.conf
+CMD ["/usr/sbin/sshd", "-D", "-e"]

@@ -187,7 +187,7 @@ Things that matter on servers:
    <details>
    <summary>Solution</summary>
 
-   The parent directories: she needs `x` on `/data` and `/data/reports` (`namei -l /data/reports/q3.csv` shows the permissions of every component). Then ACLs (`getfacl`), mandatory access control like SELinux or AppArmor (`ls -Z` shows SELinux labels), and whether the filesystem is mounted with restrictive options.
+   The parent directories: she needs `x` on `/data` and `/data/reports` (`namei -l /data/reports/q3.csv` shows the permissions of every component). Then ACLs (`getfacl`), mandatory access control like SELinux or AppArmor (`ls -Z` shows SELinux labels; see [security basics](../2-intermediate/security-basics.md#selinux-and-apparmor)), and whether the filesystem is mounted with restrictive options.
 
    </details>
 

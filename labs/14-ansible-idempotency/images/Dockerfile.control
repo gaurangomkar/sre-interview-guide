@@ -1,0 +1,7 @@
+FROM python:3.13-slim
+RUN apt-get update && apt-get install -y --no-install-recommends openssh-client \
+ && rm -rf /var/lib/apt/lists/* \
+ && pip install --no-cache-dir ansible-core==2.22.1
+ENV ANSIBLE_HOST_KEY_CHECKING=False ANSIBLE_NOCOLOR=1 PYTHONWARNINGS=ignore
+WORKDIR /ansible
+CMD ["sleep", "infinity"]

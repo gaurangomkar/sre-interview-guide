@@ -1,0 +1,20 @@
+name: lab-ansible
+services:
+  control:
+    build: {context: images, dockerfile: Dockerfile.control}
+    image: lab-ansible-control
+    volumes:
+      - ./ansible:/ansible
+      - ./keys:/keys
+  web1:
+    build: {context: images, dockerfile: Dockerfile.target}
+    image: lab-ansible-target
+    hostname: web1
+    volumes: ["./keys:/keys:ro"]
+    ports: ["127.0.0.1:8091:80"]
+  web2:
+    image: lab-ansible-target
+    hostname: web2
+    volumes: ["./keys:/keys:ro"]
+    ports: ["127.0.0.1:8092:80"]
+    depends_on: [web1]
