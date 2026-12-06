@@ -1,0 +1,177 @@
+# Observability at scale
+
+The [intermediate observability page](../2-intermediate/observability.md) covers metrics, logs, traces and SLO alerts. At staff level the problems change: the monitoring system becomes one of your biggest services, one label added by one team can double its memory, tracing everything costs more than the service it traces, and you have to decide what to keep for a year and what to drop in a day. Interviewers want to see that you understand how the storage works and can reason about cost and failure modes.
+
+## How it works underneath
+
+### What a time series costs
+
+- A **series** is one metric name plus one unique set of label values. `http_requests_total{service="cart", code="500", pod="cart-7d9f"}` is one series; a new pod name is a new series. "Every unique combination of key-value label pairs represents a new time series" ([Prometheus naming](https://prometheus.io/docs/practices/naming/)).
+- **Cardinality** is the number of series. It multiplies: 50 endpoints × 5 status codes × 4 methods × 300 pods = 300,000 series for one metric.
+- Prometheus guidance: keep most metrics' cardinality under 10, and if a metric has or could grow to more than 100, look for another approach. Never put user IDs, email addresses or other unbounded values in labels ([instrumentation](https://prometheus.io/docs/practices/instrumentation/), [naming](https://prometheus.io/docs/practices/naming/)).
+- **Churn** is as bad as cardinality. Every deploy creates new `pod` label values, so a fleet that redeploys often keeps creating series that live a few hours. The head block has to index all of them.
+
+### Inside the Prometheus TSDB
+
+From the [storage docs](https://prometheus.io/docs/prometheus/latest/storage/):
+
+- Incoming samples go to the **head block**, which is kept in memory. It's protected against crashes by a **write-ahead log** (WAL) in 128 MB segments, replayed on restart. Prometheus keeps at least three WAL files. A big head means a slow restart while the WAL replays.
+- Data is cut into **two-hour blocks** on disk (chunks, an index, metadata, tombstones). Background **compaction** merges them into larger blocks.
+- On average Prometheus uses **1–2 bytes per sample** on disk. The sizing formula is `needed_disk_space = retention_time_seconds × ingested_samples_per_second × bytes_per_sample`.
+- To ingest less, scrape fewer series or scrape less often. Reducing series is usually the better lever, because samples in the same series compress well.
+- Compression comes from Facebook's **Gorilla** design: timestamps stored as delta-of-deltas (regular scrapes give near-zero deltas) and values XORed with the previous value. Gorilla reported 1.37 bytes per data point, a 12× reduction ([Gorilla paper, VLDB 2015](https://www.vldb.org/pvldb/vol8/p1816-teller.pdf)).
+
+**Worked sizing:** 10,000 pods × 200 series each = 2 million active series. At a 15-second scrape interval that's about 133,000 samples per second. Thirty days at 1.5–2 bytes per sample is 2,592,000 s × 133,000 × 1.5–2 ≈ 520–690 GB of disk for one replica, and twice that if you run HA pairs. Memory scales with active series and churn; measure it on your own servers by comparing process memory with `prometheus_tsdb_head_series` rather than trusting a rule of thumb.
+
+### Scaling past one server
+
+- One Prometheus per cluster or failure domain, scraping locally, is the normal starting point. It keeps alerting independent of the network and of a central system.
+- For a global view and long retention you add a layer: federation for a few aggregated series, or a long-term store such as [Thanos](https://thanos.io/) or [Grafana Mimir](https://grafana.com/docs/mimir/latest/) that takes blocks or remote-write and stores them in object storage.
+- **Recording rules** precompute expensive aggregations (for example, per-service error ratios) so dashboards and SLO alerts query a few series instead of millions.
+- Keep **alerting close to the data**. If every alert depends on the global query layer, an outage of that layer is an outage of all your alerting.
+
+### Histograms, not averages
+
+- Quantiles from summaries can't be aggregated across instances: you can't average 300 pods' p99s into a service p99. Histogram buckets can be summed and then turned into a quantile ([histograms and summaries](https://prometheus.io/docs/practices/histograms/)). At scale, use histograms for anything you'll aggregate.
+- Each bucket is a series, so a histogram with 12 buckets and 5 labels is 12× the cardinality of a counter with the same labels. Choose buckets around your SLO threshold.
+
+### Traces and sampling
+
+- **Head sampling** decides at the start of a trace, usually with a consistent probability on the trace ID. It's cheap and stateless, but it can't guarantee you keep the traces with errors ([OpenTelemetry sampling](https://opentelemetry.io/docs/concepts/sampling/)).
+- **Tail sampling** decides after seeing all or most of the spans, so you can keep every error and every slow trace and a small share of the rest. The cost: the sampler is a stateful system that has to buffer whole traces, and at scale that can be dozens or hundreds of nodes.
+- In the OpenTelemetry Collector, the tail sampling processor needs **all spans for a trace to reach the same collector instance**. It waits `decision_wait` (30 s by default) and keeps `num_traces` (50,000 by default) in memory ([tail sampling processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor)). In practice you put a trace-ID-aware [load-balancing exporter](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/loadbalancingexporter) in front of the samplers, and losing a sampler node loses the traces it was holding.
+- If you sample, record the sampling rate, so you can scale counts back up. Don't compute SLIs from sampled traces; use metrics for that.
+
+### Logs
+
+- Logs are usually the biggest observability bill. The levers are the same as for metrics: don't log per-request at INFO on hot paths, drop or sample debug logs at the edge, keep structured fields bounded, and set retention by use (security audit logs for a year, request logs for days).
+- Logs and traces should share a trace ID so you can jump from a slow trace to its logs without a full-text search across everything.
+
+### Alerting at scale
+
+- Page on **SLO burn rate**, not on causes. The SRE workbook's multi-window setup pages when 2% of the 30-day error budget burns in 1 hour (burn rate 14.4) or 5% in 6 hours (burn rate 6), and files a ticket for 10% in 3 days ([alerting on SLOs](https://sre.google/workbook/alerting-on-slos/)).
+- With hundreds of services, the hard part is ownership: every alert needs an owner, a runbook link and a review when it fires without action.
+
+## Debug commands and what to look for
+
+| Question | Command or query | What's bad |
+| -------- | ---------------- | ---------- |
+| Which metrics have the most series? | `curl -s localhost:9090/api/v1/status/tsdb \| jq '.data.seriesCountByMetricName'` | One metric with hundreds of thousands of series |
+| Which labels have the most values? | Same endpoint, `.data.labelValueCountByLabelName` | A label like `user_id`, `path` or `request_id` with huge counts |
+| How many active series? | `prometheus_tsdb_head_series` | Steady climb with no matching growth in targets |
+| Who's adding series? | `topk(10, sum by (job) (scrape_series_added))` | A job adding series on every scrape: churn or an unbounded label |
+| Which targets expose the most? | `topk(10, scrape_samples_scraped)` | One target with far more samples than its peers |
+| Is ingestion keeping up? | `rate(prometheus_tsdb_head_samples_appended_total[5m])` | Sudden jumps after a deploy |
+| Are queries hurting the server? | `prometheus_engine_query_duration_seconds` and the query log | Slow dashboards with regex matchers over millions of series |
+| Is tail sampling dropping data? | Collector's own metrics for dropped spans and the sampler's trace count | Traces evicted before a decision because `num_traces` is too small |
+
+Protective settings: `sample_limit` and `label_limit` in a scrape config make a scrape fail if a target exposes too many samples or labels, which is better than letting it take down the server ([configuration](https://prometheus.io/docs/prometheus/latest/configuration/configuration/)). Alert on `up == 0` for those targets so the failed scrapes get noticed.
+
+## Failure scenarios
+
+1. **Cardinality explosion.** A team adds `path` as a label and the path contains IDs. Series double in an hour, Prometheus runs out of memory, restarts, and spends 20 minutes replaying the WAL while you have no metrics or alerts. Fix: `sample_limit`, metric relabelling to drop the label, a review for new labels, and a separate Prometheus for that team.
+2. **Monitoring shares fate with production.** Prometheus runs in the cluster it monitors. The cluster's network breaks and you lose the metrics you need to debug it. Fix: a small out-of-band monitoring stack (different cluster or region) watching the critical signals and the monitoring itself. AWS's December 2021 summary notes that the network congestion also hit their real-time monitoring data, slowing diagnosis ([AWS](https://aws.amazon.com/message/12721/)).
+3. **Long-term store outage takes alerting with it.** All alert rules run in the global query layer. It falls over under a heavy query and nobody gets paged. Fix: evaluate alerts locally in each Prometheus, and treat the global layer as best-effort for dashboards.
+4. **Tail sampler loses errors.** Spans for one trace hit different collector instances, so each sees a partial trace and samples it inconsistently. Fix: route by trace ID with the load-balancing exporter, size `num_traces` for peak traffic × `decision_wait`.
+5. **The SLO looks fine while users suffer.** The SLI is computed from load balancer metrics, but errors are returned as `200` with an error body, or requests time out at the client before reaching the load balancer. Fix: measure closer to the user (client-side or synthetic probes) and define success by the response the user actually got.
+6. **Alert fatigue across 200 services.** Every team pages on CPU and pod restarts. On-call ignores pages. Fix: page only on symptoms (burn rate) with owners and runbooks; route cause-based alerts to tickets; review alerts that fire without action.
+
+## Interview questions
+
+1. A Prometheus server's memory doubled overnight. Walk me through it.
+
+   <details>
+   <summary>Answer</summary>
+
+   Memory follows active series and churn in the head block. I'd check `prometheus_tsdb_head_series` over time to confirm series growth, then `/api/v1/status/tsdb` to find which metric and which label grew, then `topk` on `scrape_series_added` and `scrape_samples_scraped` by job to find the target. Usually it's a new label with unbounded values or a deploy pattern that creates new pod names constantly. Short term: drop the label with metric relabelling or set `sample_limit` on that job. Long term: label review in code review, per-team limits, and shards per team so one mistake doesn't take out everyone's alerts.
+
+   </details>
+
+2. Size the metrics storage for a platform of 10,000 pods.
+
+   <details>
+   <summary>Answer</summary>
+
+   Start with series per pod. Measure, but say 200. That's 2 million active series; at a 15 s scrape, about 133k samples per second. Prometheus stores 1–2 bytes per sample, so 30 days is roughly 520–690 GB per replica, doubled for an HA pair. Then add the things people forget: churn from deploys (more series than the steady-state count), recording rules output, and query memory. I'd shard by cluster or team, keep 15–30 days locally for alerting and debugging, and ship downsampled or aggregated data to object storage for long retention.
+
+   </details>
+
+3. Why can't you average p99s across pods, and what do you do instead?
+
+   <details>
+   <summary>Answer</summary>
+
+   A quantile isn't additive. The average of 300 pods' p99s can be far from the p99 of all requests, especially when traffic is uneven or one pod is slow. Histograms keep counts per bucket, and counts can be summed across pods, so you compute `histogram_quantile(0.99, sum by (le) (rate(x_bucket[5m])))`. The trade-off is that each bucket is a series, so pick buckets around your SLO thresholds rather than many generic ones.
+
+   </details>
+
+4. Head sampling or tail sampling for a payments platform?
+
+   <details>
+   <summary>Answer</summary>
+
+   Payments need every error and every slow trace, which head sampling can't guarantee. Tail sampling can, but it's a stateful system: all spans of a trace must reach the same sampler, which buffers them for a decision window (30 s by default in the OTel processor). So I'd use a trace-ID load-balancing tier, size samplers for peak traces × decision window, and keep a small head-sampled baseline as a fallback when the sampler is overloaded. SLIs come from metrics, not traces, so sampling never affects the SLO numbers.
+
+   </details>
+
+5. How do you stop one team's instrumentation from taking down shared monitoring?
+
+   <details>
+   <summary>Answer</summary>
+
+   Make limits the default. `sample_limit` and `label_limit` per scrape job so a bad target fails its own scrape rather than overloading the server; per-tenant series limits in the long-term store; separate Prometheus shards per team or domain; an alert when a job's series count jumps; and a short guide (no IDs in labels, histograms over summaries, bounded label values) that's checked in code review. And the team gets a dashboard of their own series count and cost, because people fix what they can see.
+
+   </details>
+
+6. Your alerting runs in a central Thanos/Mimir query layer. What's the risk?
+
+   <details>
+   <summary>Answer</summary>
+
+   Shared fate. The central layer depends on the network, object storage and its own query capacity; one heavy dashboard query or a storage outage can stop all alerts at once, often during the same incident you need them for. I'd evaluate critical alerts in each local Prometheus (close to the data, no cross-network dependency) and use the central layer for global views and long-range queries. I'd also have a dead man's switch: an always-firing alert sent to an external service, which pages if it stops arriving.
+
+   </details>
+
+7. Design observability for a video translation service (requests take minutes, multiple pipeline stages).
+
+   <details>
+   <summary>Answer</summary>
+
+   Note: this mirrors the presentation topic in a reported DeepL staff loop (see [the staff loop page](../../interview/staff-loop.md)); the answer is an example, not their expected one. Start with user journeys: submit a video, track progress, get the result. SLIs: submission success and latency; end-to-end completion within a target relative to video length (for example, 95% of jobs finished within 2× video duration); output quality signals if available. Per stage (ingest, transcription, translation, synthesis, muxing): queue depth, queue time, processing time per minute of video, failure rate by error class. One trace per job with spans per stage, linked across async queues by job ID; tail-sample to keep failures and slow jobs. Alert on burn rate of the completion SLO, and ticket on per-stage queue growth. Cost: per-job compute is high, so track GPU time per job as a metric too.
+
+   </details>
+
+8. What is the cost of high churn, and how do you reduce it?
+
+   <details>
+   <summary>Answer</summary>
+
+   Every new label value creates a new series in the head block, which needs index entries and memory even if it only lives for an hour, and the index for the two-hour block includes all of them. Frequent deploys with pod-name labels, or autoscaling jobs, produce many short series. Reduce it by aggregating away the `pod` label in recording rules for long-lived dashboards, avoiding labels that change per deploy (image tags, build IDs) on high-volume metrics, and keeping per-pod detail only in short-retention, local storage.
+
+   </details>
+
+9. Your SLO dashboard is green but support tickets are rising. What do you look at?
+
+   <details>
+   <summary>Answer</summary>
+
+   Whether the SLI measures what users feel. Common gaps: errors returned with a 200 status; failures before the request reaches where you measure (DNS, TLS, client timeouts, mobile network); a journey that isn't covered (checkout works, but the confirmation email doesn't arrive); averaging across regions hides one region that's down; or the SLO threshold is too loose. I'd compare against client-side telemetry or synthetic probes, split the SLI by region and client type, and add the missing journey.
+
+   </details>
+
+10. How would you cut observability costs by 30% without losing incident response capability?
+
+    <details>
+    <summary>Answer</summary>
+
+    Measure first: cost per team and per signal type (metrics series, log GB, trace spans). Then go after the biggest items: unused metrics (series nobody has queried in 90 days), high-cardinality labels, debug logs at INFO, duplicate log shipping, and full-fidelity traces. Shorten retention for raw data and keep downsampled aggregates longer. Tail-sample traces to keep errors and slow requests. Protect the SLI metrics, alert inputs and audit logs explicitly so they never get cut. Show teams their own costs so the savings stick.
+
+    </details>
+
+## Links
+
+- Prometheus: [storage](https://prometheus.io/docs/prometheus/latest/storage/), [naming](https://prometheus.io/docs/practices/naming/), [instrumentation](https://prometheus.io/docs/practices/instrumentation/), [histograms and summaries](https://prometheus.io/docs/practices/histograms/), [TSDB stats API](https://prometheus.io/docs/prometheus/latest/querying/api/), [scrape config limits](https://prometheus.io/docs/prometheus/latest/configuration/configuration/), [jobs and instances](https://prometheus.io/docs/concepts/jobs_instances/)
+- [Gorilla: a fast, scalable, in-memory time series database](https://www.vldb.org/pvldb/vol8/p1816-teller.pdf) (VLDB 2015)
+- OpenTelemetry: [sampling](https://opentelemetry.io/docs/concepts/sampling/), [tail sampling processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor), [load-balancing exporter](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/loadbalancingexporter)
+- Long-term storage: [Thanos](https://thanos.io/), [Grafana Mimir](https://grafana.com/docs/mimir/latest/)
+- Google SRE: [monitoring distributed systems](https://sre.google/sre-book/monitoring-distributed-systems/), [alerting on SLOs](https://sre.google/workbook/alerting-on-slos/)
