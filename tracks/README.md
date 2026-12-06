@@ -6,3 +6,5 @@ The [tiers](../path/README.md) group pages by level. Tracks cut across them by t
 |---|---|---|
 | [Linux](linux.md) | what a shell is | kernel internals, staff interview depth |
 | [Data](data.md) | what a table is | replicated databases, Kafka and queues at staff depth |
+| [Kubernetes](kubernetes.md) | your first container | control-plane and runtime internals |
+| [Cloud](cloud.md) | your first VPC | multi-region design across AWS, Google Cloud and Azure |

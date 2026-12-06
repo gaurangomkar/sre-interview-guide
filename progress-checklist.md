@@ -63,6 +63,10 @@ Each tier ends with self-checks and a "you're ready when" bar. The answers are f
 - [ ] Explain what a container is in terms of namespaces and cgroups
 - [ ] Write a small, multi-stage Dockerfile that runs as non-root
 - [ ] Deploy to Kubernetes with requests, limits, probes, a Service and an Ingress or Gateway
+- [ ] Write least-privilege RBAC for a CI deployer and prove it with `kubectl auth can-i` ([Kubernetes operations](path/2-intermediate/kubernetes-ops.md))
+- [ ] Package one app with Helm and with Kustomize, and roll back each
+- [ ] Talk through ten of the [Kubernetes scenarios](interview/kubernetes-scenarios.md) in under 10 minutes each
+- [ ] Translate a small architecture between AWS, Google Cloud and Azure, including how workloads get credentials ([cloud services](path/2-intermediate/cloud-services.md))
 - [ ] Explain why a pod is `Pending`, and read EndpointSlices for a Service
 - [ ] Debug a broken Service selector, a bad probe and an OOMKill from `kubectl` output alone
 - [ ] Create, destroy and recreate infrastructure with Terraform; explain state and drift

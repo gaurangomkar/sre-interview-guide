@@ -1,5 +1,7 @@
 # Kubernetes
 
+Part of the [Kubernetes track](../../tracks/kubernetes.md). This page covers the concepts; [Kubernetes operations](kubernetes-ops.md) is the hands-on half, and the [scenario bank](../../interview/kubernetes-scenarios.md) is for practice.
+
 Learn it after Linux and containers, not before. A common line on r/kubernetes: "before you even think about learning K8s you better be intimately familiar with linux… then move to containers then K8s" ([thread](https://www.reddit.com/r/kubernetes/comments/1eyjlog/kubernetes_advice/)).
 
 > **Staff depth:** for what happens underneath and staff-level interview questions, see [Kubernetes internals](../4-staff/kubernetes-internals.md).
