@@ -116,6 +116,17 @@ Each tier ends with self-checks and a "you're ready when" bar. The answers are f
 - [ ] Explain how you'd split Terraform state for 50 teams ([IaC at scale](path/4-staff/iac-at-scale.md))
 - [ ] Plan a chaos programme's first 90 days ([chaos engineering](path/4-staff/chaos-engineering.md))
 
+**Data, security, cloud and incidents**
+
+- [ ] Explain RPO and RTO for a PostgreSQL setup, and how to prevent split brain on failover ([databases and storage](path/4-staff/databases-and-storage.md))
+- [ ] Explain transaction ID wraparound and how you'd alert on it before writes stop
+- [ ] Explain SLSA provenance and keyless signing, and how you'd pin CI actions ([security and supply chain](path/4-staff/security-and-supply-chain.md))
+- [ ] Explain control plane vs data plane and audit a failover runbook for control-plane calls ([cloud and multi-region](path/4-staff/cloud-and-multi-region.md))
+- [ ] Tell the story of the AWS October 2025 DynamoDB outage and what it teaches about automation races
+- [ ] Run the first five minutes of a messy major incident as IC, out loud ([incident leadership](path/4-staff/incident-leadership.md))
+- [ ] Design severity levels and a postmortem programme for a 1,000-engineer org
+- [ ] Run labs 08-12 and explain each root cause ([labs](labs/README.md))
+
 - [ ] **Staff depth self-checks passed and "ready when" bar met** ([questions](path/4-staff/README.md))
 
 ## Interview track

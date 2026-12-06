@@ -25,7 +25,7 @@ flowchart TD
     B["<b>Beginner</b><br>Linux, networking, scripting,<br>Git, cloud basics, monitoring basics"]
     I["<b>Intermediate</b><br>containers, Kubernetes, IaC, CI/CD,<br>observability, SLOs, incident response"]
     A["<b>Advanced / staff</b><br>distributed systems, NALSD, reliability strategy,<br>capacity, chaos, toil, leadership"]
-    S["<b>Staff depth</b><br>Linux, networking and Kubernetes internals,<br>distributed systems, observability, capacity math"]
+    S["<b>Staff depth</b><br>Linux, networking and Kubernetes internals,<br>distributed systems, observability, capacity math,<br>databases, security, multi-region, incident leadership"]
     IT["<b>Interview track</b><br>rounds, question banks, mocks,<br>company pages, staff loop"]
     B -->|ready bar| I
     I -->|ready bar| A
@@ -42,7 +42,7 @@ flowchart TD
 | [1. Beginner](path/1-beginner/README.md) | Linux, networking, shell, Git, Python, one cloud, monitoring basics | diagnose a slow or unreachable host with a method, not guesses |
 | [2. Intermediate](path/2-intermediate/README.md) | containers, Kubernetes, Terraform, CI/CD, observability, SLOs, incidents | deploy, break and fix an app in a cluster, page on burn rate, run an incident and write the postmortem |
 | [3. Advanced / staff](path/3-advanced/README.md) | distributed systems, NALSD, strategy, capacity, chaos, toil, leadership, AI in ops | size a system with real numbers, review it the way a staff SRE would, and lead other teams on reliability |
-| [4. Staff depth](path/4-staff/README.md) | Linux, networking and Kubernetes internals, distributed systems at scale, observability, capacity math, runtimes, delivery, IaC, chaos | answer "how does that work underneath?" until the interviewer runs out of follow-ups |
+| [4. Staff depth](path/4-staff/README.md) | Linux, networking and Kubernetes internals, distributed systems at scale, observability, capacity math, runtimes, delivery, IaC, chaos, databases, security and supply chain, cloud multi-region, incident leadership | answer "how does that work underneath?" until the interviewer runs out of follow-ups |
 | [Interview track](interview/README.md) | the five round types, banks, mocks, [commonly reported questions](interview/common-questions.md) | walk into a named company's loop knowing what it weights |
 
 The order matters. The most common advice I found from people on Reddit, X and LinkedIn was the same: don't start with Kubernetes. Linux and networking first. The beginner tier is there for that reason. See [path/README.md](path/README.md) for every page in each tier.
