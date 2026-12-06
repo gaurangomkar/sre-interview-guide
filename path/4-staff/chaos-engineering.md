@@ -30,6 +30,32 @@ The advanced principles add: run experiments in production (because only real tr
 - Don't run experiments during incidents, big launches or freezes; check with the on-call first.
 - Respect protection mechanisms: Kubernetes PodDisruptionBudgets limit voluntary evictions ([PDBs](https://kubernetes.io/docs/tasks/run-application/configure-pdb/)), and a chaos tool that ignores them can take a service below its quorum.
 
+### How faults are actually injected
+
+Knowing the mechanism tells you what a tool can break by accident and what it can't simulate.
+
+- **Network faults** in Kubernetes tools are applied inside the target pod's network namespace by a privileged per-node daemon (Chaos Mesh's `chaos-daemon`), using `tc` with the kernel's netem qdisc for delay, loss and corruption, and iptables or ipsets for partitions ([Chaos Mesh network chaos](https://chaos-mesh.org/docs/simulate-network-chaos-on-kubernetes/)). Netem needs the `sch_netem` kernel module. The fault applies to everything leaving that interface, so a "delay to the database" experiment needs a target filter, or it slows health checks and DNS too.
+- **Pod and process faults** are API calls (delete a pod) or signals (`SIGKILL` to the container's process). Deleting a pod goes through graceful termination; killing the process doesn't. They test different things.
+- **Resource stress** runs a stressor (CPU spinners, memory allocators) inside the target's cgroup, so it competes for the same limits; it tests throttling and eviction, not the app's own bugs.
+- **I/O faults** either sit in the file path (a FUSE layer that delays or fails calls) or work at the block device; the former can't simulate a slow disk underneath the page cache, the latter can.
+- **Zone faults** in the cloud are a bundle of symptoms. AWS FIS's "AZ Availability: Power Interruption" scenario combines loss of zonal compute (EC2, EKS, ECS), no rescaling in that zone, subnet connectivity loss, RDS and ElastiCache failover and unresponsive EBS volumes; by default it injects for 30 minutes, then injects recovery symptoms for another 30 ([FIS AZ scenario](https://docs.aws.amazon.com/fis/latest/userguide/az-availability-scenario.html)).
+- **Region evacuation** is usually simulated, not injected. Netflix's Chaos Kong exercises shift customer traffic out of a region and watch the aggregate business metric (stream starts per second), rather than turning a region off; the InfoQ article by Netflix's chaos team describes this trade-off between realism and risk ([InfoQ: chaos engineering](https://www.infoq.com/articles/chaos-engineering/)). Their later Project Nimble work cut region evacuation from about 50 minutes to 8 by keeping pre-provisioned "dark" capacity ([Netflix: Project Nimble](https://netflixtechblog.com/project-nimble-region-evacuation-reimagined-d0d0568254d4)).
+
+### Static stability: what you're usually testing for
+
+AWS describes a **statically stable** system as one that keeps working when a dependency is impaired: it may not see updates the dependency would have delivered, but everything it was doing before keeps working ([static stability using AZs](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)). In practice:
+
+- Capacity is pre-provisioned so losing a zone doesn't require launching instances (the control plane you'd need to launch them may be the thing that's broken).
+- Data planes cache config and credentials and keep using the last good version when the control plane is down.
+- Good experiments test exactly these: block the control plane (Kubernetes API, the cloud's provisioning API, the config service, the identity provider) and check that serving traffic continues.
+
+### Gray failure: the experiments most programmes skip
+
+Microsoft's paper on gray failure argues that the hard failures in cloud systems aren't clean crashes but partial ones, and that their key feature is **differential observability**: the system's failure detectors don't notice a problem that applications are suffering from ([Gray failure, HotOS 2017](https://www.microsoft.com/en-us/research/publication/gray-failure-achilles-heel-cloud-scale-systems/)). A node whose health check passes while its disk is slow, a switch dropping 2% of packets, one replica answering in 2 seconds.
+
+- Kill-based experiments never test this, because a dead thing is easy to detect. Latency, partial packet loss, one slow replica and one bad host in a pool are the experiments that find gray-failure gaps.
+- The usual finding is that health checks measure "the process responds" rather than "the dependency path works", and that load balancers keep sending traffic to a slow-but-alive backend. Outlier detection (eject hosts whose error or latency is much worse than their peers) is the common fix.
+
 ### Tools
 
 | Level | Examples | Good for |
@@ -61,6 +87,19 @@ The advanced principles add: run experiments in production (because only real tr
 
 Always check before and after: the steady-state SLI, the experiment's stop condition, and that the fault was actually removed (`tc qdisc show dev eth0`).
 
+An experiment brief, kept short enough that people actually write it (example):
+
+```text
+Hypothesis: with 300 ms added latency to the recommendations service for 10% of checkout pods,
+            checkout success rate stays above 99.5% and p99 stays under 800 ms.
+Scope:      namespace checkout, label canary-chaos=true (10% of pods), production, 15 minutes.
+Stop:       checkout success < 99.3% for 2 minutes, or any page. Auto-abort in the tool; manual
+            abort = `kubectl delete networkchaos reco-latency -n checkout`.
+Before:     on-call informed, no deploys in flight, dashboards open, abort tested in staging.
+Expected:   the client times out at 200 ms and serves the cached fallback.
+Learned:    (filled in after) what happened, what surprised us, actions with owners.
+```
+
 ## Failure scenarios
 
 1. **The experiment becomes the incident.** A latency experiment scoped to "one service" hits a shared sidecar, and every service on those nodes slows down. No stop condition was set. Fix: scope by label and verify scope before injecting, stop conditions on the SLI, and a single kill switch.
@@ -68,6 +107,9 @@ Always check before and after: the steady-state SLI, the experiment's stop condi
 3. **Fallback path is broken.** The design says the recommendation service is optional. Experiments kill it and the page times out because the client waits 30 seconds before using the fallback. Fix: fail fast, timeouts based on the latency budget, test with latency, not just errors.
 4. **Retry storm found the hard way.** Killing one database replica causes every client to reconnect at once and overload the others. Fix: jittered reconnects, connection limits, and the experiment repeated until it's boring.
 5. **Findings ignored.** A game day finds that runbooks are wrong and the DR region lacks capacity. Six months later the same findings appear. Fix: findings tracked with owners and reviewed by leadership like postmortem actions.
+
+6. **The control plane experiment that wasn't.** A team tests "Kubernetes API down" by scaling the API server deployment in staging, but their staging uses a managed control plane, so nothing changed and the experiment passed. In a real control-plane outage, their operator crash-looped because it exited when it couldn't reach the API, and took webhooks down with it. Fix: verify the fault actually happened (watch the API become unreachable from a pod) before trusting a pass.
+7. **Zone test passes, real zone loss doesn't.** The game day drained one zone's nodes, which tested pod rescheduling. The real event was a partial zone failure: nodes up, network to one zone's database replica slow. Health checks passed, so nothing failed over. Fix: test gray failures (latency, partial loss) as well as clean losses, and make health checks reflect dependencies' latency.
 
 ## Interview questions
 
@@ -142,6 +184,51 @@ Always check before and after: the steady-state SLI, the experiment's stop condi
    Treat it as an incident: stop the experiment, mitigate, communicate, then write a blameless postmortem. Two sets of findings: the system weakness the experiment found (which was real and would have happened eventually), and the experiment's safety failures (scope, stop conditions, timing). Fix both. Don't cancel the programme; tighten its safety rails and share what was learned. Hiding it would destroy trust in the programme faster than the incident did.
 
    </details>
+
+9. What's the difference between killing a pod and killing its process, as a chaos experiment?
+
+    <details>
+    <summary>Answer</summary>
+
+    Deleting a pod goes through the API: the pod is removed from endpoints, `preStop` runs, the app gets `SIGTERM` and a grace period. It tests graceful shutdown, rescheduling and the endpoint-removal race. Killing the process with `SIGKILL` (or a node losing power) gives no warning: in-flight requests are cut, connections reset, nothing is flushed, and the container restarts in place under the same pod. It tests crash recovery, client retries and idempotency, and whether anything relied on a clean shutdown (buffers flushed on exit, leases released). Real failures include both, so a programme should run both, and the hypothesis should say which one it's testing.
+
+    </details>
+
+10. Design an experiment to check that your services survive the Kubernetes API server being unavailable for 30 minutes.
+
+    <details>
+    <summary>Answer</summary>
+
+    Hypothesis: running workloads keep serving with SLIs in range for 30 minutes without API server access; no new deploys or scaling happen, which is accepted. Scope: a staging cluster with production-like add-ons first, because blocking the API is cluster-wide. Inject by blocking traffic to the API endpoint from nodes and pods (a network policy or security group change), not by scaling something that may not be the real control plane, and verify from a pod that the API is unreachable. Watch: SLIs, pod restarts, and specifically components that talk to the API: operators, ingress controllers, service mesh control planes, admission webhooks, anything reading secrets or ConfigMaps at runtime. Common findings: controllers that exit and crash-loop, sidecars that need the API to start, readiness that depends on it. Then repeat in a production cell with a short duration and a tested abort.
+
+    </details>
+
+11. Your chaos programme keeps finding problems, but they don't get fixed. What do you change?
+
+    <details>
+    <summary>Answer</summary>
+
+    Treat findings exactly like postmortem action items: an owner, a priority based on likely impact, a due date, and a review at the same forum that reviews incident actions, with leadership looking at the overdue list. Re-run the experiment as the acceptance test for the fix, so "done" means the hypothesis now holds. Make the cost visible: a finding is a future incident whose date you don't know, so estimate impact in the same terms as incidents (minutes of SLO budget). Run fewer, better-chosen experiments if the backlog is growing faster than it's being fixed, and prioritise experiments that verify fixes from real incidents, since those have the most organisational support.
+
+    </details>
+
+12. What's static stability, and how would you test for it?
+
+    <details>
+    <summary>Answer</summary>
+
+    A statically stable system keeps doing what it was doing when a dependency is impaired, especially a control plane: it may not pick up new configuration, but it keeps serving. Designs that achieve it pre-provision capacity across zones instead of relying on launching instances during a failure, and cache config and credentials in the data plane. To test it, impair the control planes one at a time while measuring serving SLIs: the cloud provisioning API (deny the instance-launch permission in a test account), the Kubernetes API, the config and feature-flag service, the secrets manager, the identity provider. Anything that stops serving, or that would need to launch capacity to survive a zone loss, is a finding.
+
+    </details>
+
+13. One host in a pool of 50 is slow but passes health checks. How would you design an experiment around that, and what would you expect to find?
+
+    <details>
+    <summary>Answer</summary>
+
+    That's a gray failure: the failure detector (health check) and the clients disagree. Experiment: add 500 ms latency with netem on one production host (or 2% packet loss), scoped by host, for 15 minutes, with a stop condition on the service's p99 and error SLI. Hypothesis: the load balancer or client-side balancing detects the outlier and shifts traffic away within a minute, and p99 for the service stays within SLO. Typical findings: round-robin balancing keeps sending 2% of traffic to the slow host, so p99 is ruined while averages look fine; retries land on the same host; the health check hits a static endpoint that doesn't touch the slow path. Fixes: least-outstanding-requests balancing, outlier ejection in the proxy or mesh, health checks that exercise the real dependency path, and alerting on per-host latency outliers.
+
+    </details>
 
 ## Links
 

@@ -18,6 +18,37 @@ The [intermediate containers page](../2-intermediate/containers.md) covers image
 - A **pod sandbox** is created first (CRI `RunPodSandbox`): it holds the network namespace that all containers in the pod share, set up by the CNI plugin. Then each container is created inside it.
 - Images follow the [OCI image spec](https://github.com/opencontainers/image-spec): a manifest pointing at a config and a list of layer tarballs, all addressed by digest. A tag is a mutable pointer; a digest isn't.
 
+### What runc does, step by step
+
+Roughly, for `runc create` then `runc start` on an OCI bundle ([runtime spec](https://github.com/opencontainers/runtime-spec/blob/main/runtime.md)):
+
+1. Reads `config.json`: the process to run, mounts, namespaces, cgroup path, capabilities, seccomp profile, rlimits.
+2. Starts `runc init` in new namespaces (`clone` with the namespace flags; joins existing ones, such as the pod sandbox's network namespace, with `setns`).
+3. Puts that process in the cgroup and writes the limits (`cpu.max`, `memory.max`, `pids.max`).
+4. Inside, sets up mounts (`/proc`, `/dev`, `/sys`, bind mounts for volumes), then `pivot_root`s into the root filesystem so the host's tree isn't reachable.
+5. Drops capabilities, sets the UID and GID, sets `no_new_privs`, and loads the seccomp filter, last, because after that most of the syscalls needed for setup are blocked.
+6. Waits on a FIFO until `start`, then `execve`s the user's process, which replaces `runc init`. runc exits; the shim stays as the parent.
+
+Why it matters for an SRE: the setup steps run with root privileges on the host, so bugs in them are container escapes. Two real ones:
+
+- **CVE-2019-5736:** a malicious container could overwrite the host's `runc` binary through `/proc/self/exe` and get root on the host the next time runc ran ([oss-security disclosure](https://seclists.org/oss-sec/2019/q1/119)).
+- **CVE-2024-21626 ("Leaky Vessels"):** a leaked file descriptor in runc 1.1.11 and earlier could give a new container process a working directory on the host filesystem; a malicious image could use it through `runc run` ([runc advisory](https://github.com/opencontainers/runc/security/advisories/GHSA-xr7r-f8xq-vfvv)).
+
+Both were fixed by upgrading runc, which on a fleet means knowing which runc version every node runs and being able to roll a node image fast.
+
+### PID 1, signals and exit codes
+
+- The first process in a PID namespace is its init. The kernel only delivers signals to it from inside the namespace if it has installed a handler for them ([pid_namespaces(7)](https://man7.org/linux/man-pages/man7/pid_namespaces.7.html)). An app that never handles `SIGTERM`, running as PID 1, ignores the kubelet's `SIGTERM` and is `SIGKILL`ed at the end of the grace period.
+- PID 1 also inherits orphaned children and must reap them, or they become zombies. A small init (`tini`, `dumb-init`, Docker's `--init`) forwards signals and reaps.
+- Shell-form `CMD foo` runs `/bin/sh -c foo`, so the shell is PID 1 and may not forward signals. Use exec form (`CMD ["foo"]`) or `exec` in the entrypoint script.
+- Exit codes above 128 are 128 plus the signal number: **137** is `SIGKILL` (OOM kill or the end of a grace period; check `reason: OOMKilled` in the pod status), **143** is `SIGTERM` handled by exiting. **139** is `SIGSEGV`.
+
+### Logs and memory, as the node sees them
+
+- A container's stdout and stderr go to the shim, which writes them to a file under `/var/log/pods/`. The kubelet rotates it at `containerLogMaxSize` (default 10 Mi) and keeps `containerLogMaxFiles` (default 5) ([kubelet config](https://kubernetes.io/docs/reference/config-api/kubelet-config.v1beta1/)). A pod that logs 50 MB a minute loses most of its logs between agent reads unless the agent keeps up; log shippers tail these files, so a slow shipper means gaps, not backpressure.
+- Container memory usage (`memory.current`) includes page cache. The kubelet's **working set** is usage minus `inactive_file`, on the assumption that inactive file pages can be reclaimed ([node-pressure eviction](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)). Dashboards that show `container_memory_usage_bytes` scare people about cache; `container_memory_working_set_bytes` is what eviction uses. Neither is exactly what the OOM killer sees at the cgroup limit, which is why a container can be OOM-killed while its working set graph shows headroom between scrapes.
+- Runtimes size themselves from the limits they can see. Modern JVMs read the cgroup memory limit and set the default max heap to a percentage of it (`-XX:MaxRAMPercentage`); Go before 1.25 set `GOMAXPROCS` to the node's CPU count whatever the CPU limit; 1.25 made it cgroup-aware ([Go 1.25 notes](https://go.dev/doc/go1.25)). Check each runtime version rather than assume.
+
 ### Root filesystem: overlayfs
 
 - Each layer is unpacked once into a snapshot. At container start, the snapshotter mounts an **overlay**: read-only `lowerdir`s (the image layers), a writable `upperdir` for this container, and a `workdir` on the same filesystem as the upper ([overlayfs](https://docs.kernel.org/filesystems/overlayfs.html)).
@@ -41,6 +72,18 @@ The [intermediate containers page](../2-intermediate/containers.md) covers image
 - Image garbage collection runs when disk usage passes `imageGCHighThresholdPercent` (default 85) and cleans down to `imageGCLowThresholdPercent` (default 80).
 - At fleet scale, a new deploy can mean thousands of nodes pulling the same multi-GB image at once. The registry, the NAT gateway or the registry's rate limits become the bottleneck. Mitigations: smaller images, a pull-through cache or registry mirror in each region, pre-pulling with a DaemonSet before a big rollout, and lazy-loading snapshotters for very large images.
 
+### Where image pull time goes
+
+A pull has three stages, and they saturate different things:
+
+1. **Resolve and fetch the manifest:** one or two small requests to the registry. Fails on auth, rate limits (HTTP 429) or DNS.
+2. **Download layers:** network bound. Layers download in parallel within one image, but the kubelet pulls one image at a time unless `serializeImagePulls` is off.
+3. **Unpack layers:** decompress (gzip by default; zstd is faster to decompress) and write each file into a snapshot. CPU and disk bound, and on small nodes often the slowest stage for images with many small files.
+
+Lazy-loading snapshotters change the shape: [stargz](https://github.com/containerd/stargz-snapshotter) and [SOCI](https://github.com/awslabs/soci-snapshotter) start the container before the image is fully downloaded and fetch files on first access. Start-up gets much faster for big images that touch few files, at the cost of a runtime dependency on the registry: a registry outage can now break a container that's already running when it reads a file it hasn't fetched yet.
+
+The **pause container** (the "sandbox" image) holds the pod's namespaces open while app containers come and go. It must be pullable on every node too; a private-registry outage that blocks the pause image blocks every new pod on a fresh node.
+
 ## Debug commands and what to look for
 
 | Question | Command | What to look for |
@@ -55,6 +98,21 @@ The [intermediate containers page](../2-intermediate/containers.md) covers image
 | What does the overlay look like? | `findmnt -t overlay`, `cat /proc/<pid>/mountinfo` | The lowerdir/upperdir paths for that container |
 | Debug a distroless pod | `kubectl debug -it <pod> --image=busybox --target=<container>` | Shares the target's process namespace so you can inspect it without a shell in the image |
 
+More commands on the node:
+
+```bash
+ctr -n k8s.io containers ls                     # containerd's view, under the namespace the CRI plugin uses
+ctr -n k8s.io tasks ls                          # running tasks and their PIDs
+runc --root /run/containerd/runc/k8s.io list    # runc's state for the same containers
+crictl stats                                    # CPU and memory per container, from the runtime
+crictl inspect <id> | jq '.info.runtimeSpec.linux.seccomp.defaultAction, .info.pid'
+cat /sys/fs/cgroup/kubepods.slice/.../memory.events   # oom_kill count for that container's cgroup
+ls -la /var/log/pods/<ns>_<pod>_<uid>/<container>/    # rotated log files and their sizes
+runc --version; containerd --version            # what to compare against advisories
+```
+
+Paths under `/sys/fs/cgroup` depend on the cgroup driver (systemd puts pods under `kubepods.slice`) and the QoS class. `crictl inspect` shows the exact cgroup path.
+
 ## Failure scenarios
 
 1. **containerd restart during an upgrade.** Running containers keep going because the shims are their parents, but the kubelet can't start or stop anything until containerd is back. If the upgrade also changes the shim version, existing containers keep the old shim until they're recreated. Plan node upgrades as drains, not in-place restarts.
@@ -63,6 +121,10 @@ The [intermediate containers page](../2-intermediate/containers.md) covers image
 4. **Copy-up latency.** A database image ships a large data file and the container modifies it at start. The first write copies the whole file, startup takes minutes, and probes kill it. Fix: put data on a volume, not in the image.
 5. **Container escape risk from a privileged pod.** A monitoring agent runs `privileged: true` with the host's root filesystem mounted. A compromise of that agent is a compromise of the node. Fix: give it only the capabilities and mounts it needs, use Pod Security Admission to block privileged pods elsewhere.
 6. **Zombie processes and PID exhaustion.** An app spawns children and never reaps them, because it runs as PID 1 without an init. Zombies pile up until the pod's PID limit is hit. Fix: a small init (`tini`, or `shareProcessNamespace`), and set `pids` limits so one pod can't exhaust the node.
+
+7. **Pods take the full grace period to stop.** Every rolling deploy takes 30 seconds per pod, and the app logs no shutdown message. The image uses shell-form `CMD`, so `sh` is PID 1 and doesn't forward `SIGTERM`. Fix: exec-form entrypoint or `tini`, and a shutdown handler in the app.
+8. **A runc CVE lands on a Friday.** Security asks which nodes are affected. Nobody knows, because runc comes bundled in the node image and inventories only track Kubernetes versions. Fix: export runtime versions as node labels or metrics, keep node images rebuildable in hours, and rehearse a fleet-wide node roll.
+9. **OOMKilled with a flat memory graph.** The JVM's heap is sized from the node's RAM because an old JVM version doesn't read cgroup v2 limits. Heap plus metaspace plus thread stacks pass the limit in seconds, between two 30-second scrapes. Fix: upgrade the runtime or set the heap explicitly, and check `memory.events` `oom_kill` rather than trusting the graph.
 
 ## Interview questions
 
@@ -146,6 +208,51 @@ The [intermediate containers page](../2-intermediate/containers.md) covers image
    runc uses the host kernel directly with namespaces, cgroups and seccomp; it's fast and compatible, and isolation depends on the kernel. gVisor puts a user-space kernel between the app and the host, intercepting syscalls; stronger isolation, but some syscalls are slower or unsupported, which hurts I/O-heavy apps. Kata runs each pod in a lightweight VM with its own kernel; isolation close to a VM, at the cost of startup time and memory per pod. I'd use runc for trusted first-party workloads, and gVisor or Kata via RuntimeClass for untrusted code, customer workloads or CI jobs that run arbitrary builds.
 
    </details>
+
+10. What does runc do between reading `config.json` and your process's first instruction, and why does the order matter?
+
+    <details>
+    <summary>Answer</summary>
+
+    It creates the namespaces (or joins the sandbox's), puts the init process in its cgroup and applies limits, sets up mounts and `pivot_root`s into the root filesystem, then drops privileges: capabilities, UID/GID, `no_new_privs`, and the seccomp filter last. Then it waits for `start` and `execve`s the user process, and runc itself exits, leaving the shim as parent. The order matters because each step needs privileges the next step removes: mounting needs `CAP_SYS_ADMIN`, so capabilities are dropped after mounts; seccomp blocks syscalls setup needs, so it's loaded last. And because this code runs as root on the host while handling attacker-controlled input (the image), bugs here are escapes, as CVE-2019-5736 and CVE-2024-21626 showed.
+
+    </details>
+
+11. A pod exits with code 137 but `kubectl describe` doesn't say OOMKilled. What else can it be?
+
+    <details>
+    <summary>Answer</summary>
+
+    137 is 128 + 9, so the process got `SIGKILL`. Options: the kubelet killed it at the end of the termination grace period (the app ignored `SIGTERM`, often because it's PID 1 without a handler or behind a shell); a liveness probe failed and the container was restarted (events show "Liveness probe failed"); a process OOM kill inside the container where a child process, not the main one, was killed and the main process then exited (check `memory.events` and `dmesg`); or something on the node, like a node-level OOM, an eviction or a human, sent the kill. I'd check the pod's events and `lastState`, `dmesg` on the node for OOM records and `memory.events` for the cgroup, and the kubelet log around the time.
+
+    </details>
+
+12. How do you get a fleet of 5,000 nodes onto a patched runc within 48 hours?
+
+    <details>
+    <summary>Answer</summary>
+
+    It's a node-image problem, not a package problem. Before the CVE: every node reports its runtime versions (a node label or exporter metric), node images are built by a pipeline that can produce a patched image in hours, and node pools can be rolled by surge-and-drain with PDBs respected. During: build and test the image on a canary pool with representative workloads, check the advisory for whether mitigations exist (for example, whether user namespaces or SELinux block the exploit) to set the urgency per cluster, then roll in waves ordered by exposure: multi-tenant and internet-facing clusters first. Track progress as a fleet metric (nodes on the fixed version) and report it to security. Anything that can't roll in time gets compensating controls: blocking untrusted images, admission rules against `exec` into sensitive pods.
+
+    </details>
+
+13. Your dashboards show container memory at 90% of the limit for a cache-heavy service, but it's never been OOM-killed. Should you raise the limit?
+
+    <details>
+    <summary>Answer</summary>
+
+    Not yet. Check which metric: `container_memory_usage_bytes` includes page cache, which the kernel reclaims under pressure, so 90% can be mostly cache. `container_memory_working_set_bytes` subtracts inactive file pages and is what the kubelet uses for eviction. Then look at whether the cgroup is actually under pressure: `memory.events` `high`/`max` counts, refaults in `memory.stat`, and `memory.pressure`. If those are flat, the memory is doing its job as cache and raising the limit buys nothing. If refaults and pressure are high, the service is thrashing at the limit (see [lab 09](../../labs/09-memory-pressure/)) and needs more memory or a smaller working set.
+
+    </details>
+
+14. ML teams ship 20 GB images and complain that GPU nodes sit idle for 15 minutes after scale-up. What do you change?
+
+    <details>
+    <summary>Answer</summary>
+
+    First measure where the 15 minutes go: node boot, manifest fetch, layer download, unpack. Kubelet and containerd logs with timestamps give the split. Usually it's download and unpack. Options, roughly in order of effort: put the model weights in a volume or object store fetched at start (or a node-local cache) instead of the image, which shrinks the image to the runtime and libraries; a registry mirror in the same region and zone to cut download time and NAT costs; zstd-compressed layers to speed unpack; pre-baked node images or a pre-pull DaemonSet for the common base layers so only the thin top layers are fetched; and lazy-loading snapshotters (SOCI, stargz) when the container touches a small part of the image at start, accepting the runtime dependency on the registry. For GPU nodes, idle minutes are expensive, so I'd put a number on it (GPU-hours lost per week) to rank this against other work.
+
+    </details>
 
 ## Links
 
