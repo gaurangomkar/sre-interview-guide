@@ -43,7 +43,7 @@ For relative latencies (memory vs SSD vs network vs disk seek vs cross-continent
 
 ## Self-check questions
 
-1. Size storage and bandwidth for 3 TB/day of logs, 30-day retention, three replicas.
+1. Size storage and bandwidth for 3 TB/day of logs, 30-day retention, three replicas. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -52,7 +52,7 @@ For relative latencies (memory vs SSD vs network vs disk seek vs cross-continent
 
    </details>
 
-2. Design file distribution to 10,000 nodes. What's the bottleneck with one source? What changes with a tree or peer-to-peer?
+2. Design file distribution to 10,000 nodes. What's the bottleneck with one source? What changes with a tree or peer-to-peer? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -61,7 +61,7 @@ For relative latencies (memory vs SSD vs network vs disk seek vs cross-continent
 
    </details>
 
-3. Design webhook delivery with retries and dedupe. What does the receiver need to do?
+3. Design webhook delivery with retries and dedupe. What does the receiver need to do? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -70,7 +70,7 @@ For relative latencies (memory vs SSD vs network vs disk seek vs cross-continent
 
    </details>
 
-4. Your design has to survive one region going down. What does that cost?
+4. Your design has to survive one region going down. What does that cost? `hard`
 
    <details>
    <summary>Answer</summary>

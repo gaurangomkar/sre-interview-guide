@@ -30,6 +30,10 @@ jobs:
       - name: Run coding solution tests
         working-directory: coding
         run: python -m unittest discover -s tests -v
+      - name: Check difficulty tags and flashcard export are current
+        run: |
+          python tools/tag_questions.py --check
+          python tools/export_flashcards.py --check
 
   links:
     runs-on: ubuntu-latest

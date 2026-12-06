@@ -270,7 +270,7 @@ A LinkedIn post by Sai Chowdary Kukkapalli put it well: type the scripts, run th
 
 ## Self-check questions
 
-1. What does `set -euo pipefail` do, and what can still go wrong with it on?
+1. What does `set -euo pipefail` do, and what can still go wrong with it on? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -279,7 +279,7 @@ A LinkedIn post by Sai Chowdary Kukkapalli put it well: type the scripts, run th
 
    </details>
 
-2. Why does a script work in your terminal but fail in cron?
+2. Why does a script work in your terminal but fail in cron? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -288,7 +288,7 @@ A LinkedIn post by Sai Chowdary Kukkapalli put it well: type the scripts, run th
 
    </details>
 
-3. Difference between `$*` and `"$@"`?
+3. Difference between `$*` and `"$@"`? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -297,7 +297,7 @@ A LinkedIn post by Sai Chowdary Kukkapalli put it well: type the scripts, run th
 
    </details>
 
-4. How do you make sure a temp file is removed even if the script crashes?
+4. How do you make sure a temp file is removed even if the script crashes? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -306,7 +306,7 @@ A LinkedIn post by Sai Chowdary Kukkapalli put it well: type the scripts, run th
 
    </details>
 
-5. Write a one-liner to count 500s per minute from an access log.
+5. Write a one-liner to count 500s per minute from an access log. `easy`
 
    <details>
    <summary>Answer</summary>

@@ -146,7 +146,7 @@ The PromQL in the last line gives CPU-seconds per request, the unit cost for ste
 
 ## Interview questions
 
-1. A service handles 3,000 RPS at 40 ms average latency. Each request holds one database connection for its whole duration. How many connections do you need?
+1. A service handles 3,000 RPS at 40 ms average latency. Each request holds one database connection for its whole duration. How many connections do you need? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -155,7 +155,7 @@ The PromQL in the last line gives CPU-seconds per request, the unit cost for ste
 
    </details>
 
-2. Why do you target 50–70% utilisation instead of 90%?
+2. Why do you target 50–70% utilisation instead of 90%? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -164,7 +164,7 @@ The PromQL in the last line gives CPU-seconds per request, the unit cost for ste
 
    </details>
 
-3. You run in three zones. How do you size for a zone failure?
+3. You run in three zones. How do you size for a zone failure? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -173,7 +173,7 @@ The PromQL in the last line gives CPU-seconds per request, the unit cost for ste
 
    </details>
 
-4. How do you find the real capacity of a service before a 5× launch?
+4. How do you find the real capacity of a service before a 5× launch? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -182,7 +182,7 @@ The PromQL in the last line gives CPU-seconds per request, the unit cost for ste
 
    </details>
 
-5. The finance team says the Kubernetes bill is too high. Where do you look?
+5. The finance team says the Kubernetes bill is too high. Where do you look? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -191,7 +191,7 @@ The PromQL in the last line gives CPU-seconds per request, the unit cost for ste
 
    </details>
 
-6. Explain why adding more instances made throughput go down.
+6. Explain why adding more instances made throughput go down. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -200,7 +200,7 @@ The PromQL in the last line gives CPU-seconds per request, the unit cost for ste
 
    </details>
 
-7. How do you forecast capacity for the next 12 months?
+7. How do you forecast capacity for the next 12 months? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -209,7 +209,7 @@ The PromQL in the last line gives CPU-seconds per request, the unit cost for ste
 
    </details>
 
-8. A queue-based worker system has 50,000 messages backed up. Workers process 200 per second. Product asks when it'll be caught up.
+8. A queue-based worker system has 50,000 messages backed up. Workers process 200 per second. Product asks when it'll be caught up. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -218,7 +218,7 @@ The PromQL in the last line gives CPU-seconds per request, the unit cost for ste
 
    </details>
 
-9. When does autoscaling make an incident worse?
+9. When does autoscaling make an incident worse? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -227,7 +227,7 @@ The PromQL in the last line gives CPU-seconds per request, the unit cost for ste
 
    </details>
 
-10. Size a service for 70,000 RPS at peak. Talk me through it.
+10. Size a service for 70,000 RPS at peak. Talk me through it. `hard`
 
     <details>
     <summary>Answer</summary>
@@ -236,7 +236,7 @@ The PromQL in the last line gives CPU-seconds per request, the unit cost for ste
 
     </details>
 
-11. Why does one pool of 64 workers handle load better than 4 pools of 16?
+11. Why does one pool of 64 workers handle load better than 4 pools of 16? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -245,7 +245,7 @@ The PromQL in the last line gives CPU-seconds per request, the unit cost for ste
 
     </details>
 
-12. Size the storage and network for a Kafka cluster taking 200 MB/s of writes with 7-day retention.
+12. Size the storage and network for a Kafka cluster taking 200 MB/s of writes with 7-day retention. `hard`
 
     <details>
     <summary>Answer</summary>
@@ -254,7 +254,7 @@ The PromQL in the last line gives CPU-seconds per request, the unit cost for ste
 
     </details>
 
-13. Your cost per request went up 25% this quarter. Traffic is flat. How do you find out why?
+13. Your cost per request went up 25% this quarter. Traffic is flat. How do you find out why? `hard`
 
     <details>
     <summary>Answer</summary>

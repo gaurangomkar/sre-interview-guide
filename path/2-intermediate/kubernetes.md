@@ -66,7 +66,7 @@ A LinkedIn post by Aditya Jaiswal on node conditions (NotReady, MemoryPressure a
 
 ## Self-check questions
 
-1. Why did this pod get OOMKilled with exit 137?
+1. Why did this pod get OOMKilled with exit 137? `medium`
 
    <details>
    <summary>Answer</summary>
@@ -75,7 +75,7 @@ A LinkedIn post by Aditya Jaiswal on node conditions (NotReady, MemoryPressure a
 
    </details>
 
-2. The Service has endpoints but `curl` to it hangs. Which layers do you check, in order?
+2. The Service has endpoints but `curl` to it hangs. Which layers do you check, in order? `medium`
 
    <details>
    <summary>Answer</summary>
@@ -84,7 +84,7 @@ A LinkedIn post by Aditya Jaiswal on node conditions (NotReady, MemoryPressure a
 
    </details>
 
-3. NotReady vs MemoryPressure: what's the first thing you check for each?
+3. NotReady vs MemoryPressure: what's the first thing you check for each? `medium`
 
    <details>
    <summary>Answer</summary>
@@ -93,7 +93,7 @@ A LinkedIn post by Aditya Jaiswal on node conditions (NotReady, MemoryPressure a
 
    </details>
 
-4. Readiness vs liveness probe. What goes wrong if you mix them up?
+4. Readiness vs liveness probe. What goes wrong if you mix them up? `medium`
 
    <details>
    <summary>Answer</summary>
@@ -102,7 +102,7 @@ A LinkedIn post by Aditya Jaiswal on node conditions (NotReady, MemoryPressure a
 
    </details>
 
-5. Why might an HPA never scale up?
+5. Why might an HPA never scale up? `medium`
 
    <details>
    <summary>Answer</summary>
@@ -111,7 +111,7 @@ A LinkedIn post by Aditya Jaiswal on node conditions (NotReady, MemoryPressure a
 
    </details>
 
-6. What happens to running pods if the control plane goes down?
+6. What happens to running pods if the control plane goes down? `medium`
 
    <details>
    <summary>Answer</summary>

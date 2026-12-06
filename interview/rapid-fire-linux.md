@@ -8,6 +8,8 @@ Each question has a difficulty tag:
 - `medium`: tier 2, expected for any SRE role.
 - `hard`: senior and staff, or a common follow-up that separates candidates.
 
+Prefer flashcards? Every question here and in the tier pages is in the [Anki export](flashcards/README.md).
+
 How to use it: cover the answer, say yours out loud, then check. Mark the ones you missed and come back to them in two days.
 
 ## Basics and the filesystem

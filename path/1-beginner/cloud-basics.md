@@ -25,7 +25,7 @@ Pick one: AWS, GCP or Azure. The concepts transfer. In the beginner tier, aim to
 
 ## Self-check questions
 
-1. A VM in a private subnet can't reach the internet. What do you check?
+1. A VM in a private subnet can't reach the internet. What do you check? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -34,7 +34,7 @@ Pick one: AWS, GCP or Azure. The concepts transfer. In the beginner tier, aim to
 
    </details>
 
-2. Security group vs NACL?
+2. Security group vs NACL? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -43,7 +43,7 @@ Pick one: AWS, GCP or Azure. The concepts transfer. In the beginner tier, aim to
 
    </details>
 
-3. Why use roles instead of access keys on a VM?
+3. Why use roles instead of access keys on a VM? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -52,7 +52,7 @@ Pick one: AWS, GCP or Azure. The concepts transfer. In the beginner tier, aim to
 
    </details>
 
-4. How would you make this app survive the loss of one availability zone?
+4. How would you make this app survive the loss of one availability zone? `easy`
 
    <details>
    <summary>Answer</summary>

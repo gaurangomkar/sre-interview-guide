@@ -29,6 +29,7 @@ Design:
 | [Distributed systems](distributed-systems.md) | timeouts, retries, idempotency, queues, consistency, overload |
 | [NALSD](nalsd.md) | Google's non-abstract design method, back-of-envelope numbers |
 | [Postmortems to study](postmortems-to-study.md) | public incident write-ups as case studies |
+| [Outage index](../../interview/outage-index.md) | the same outages and more, grouped by what went wrong |
 
 Strategy and leadership:
 

@@ -14,7 +14,7 @@ Write an error-budget policy for your service (one page). Then write the email y
 
 ## Self-check questions
 
-1. A product team wants to launch while the budget is exhausted. What do you do?
+1. A product team wants to launch while the budget is exhausted. What do you do? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -23,7 +23,7 @@ Write an error-budget policy for your service (one page). Then write the email y
 
    </details>
 
-2. Why might an internal platform need a higher SLO than the product using it?
+2. Why might an internal platform need a higher SLO than the product using it? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -32,7 +32,7 @@ Write an error-budget policy for your service (one page). Then write the email y
 
    </details>
 
-3. What does graceful degradation look like for a checkout page when the recommendations service is down?
+3. What does graceful degradation look like for a checkout page when the recommendations service is down? `hard`
 
    <details>
    <summary>Answer</summary>

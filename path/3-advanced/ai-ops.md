@@ -29,7 +29,7 @@ Write a one-page "safe autonomy" note for a bot that rolls back deploys automati
 
 ## Self-check questions
 
-1. What guardrails would you put on an auto-remediation agent?
+1. What guardrails would you put on an auto-remediation agent? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -38,7 +38,7 @@ Write a one-page "safe autonomy" note for a bot that rolls back deploys automati
 
    </details>
 
-2. How would you monitor an LLM-backed feature?
+2. How would you monitor an LLM-backed feature? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -47,7 +47,7 @@ Write a one-page "safe autonomy" note for a bot that rolls back deploys automati
 
    </details>
 
-3. When would you not automate a remediation?
+3. When would you not automate a remediation? `hard`
 
    <details>
    <summary>Answer</summary>

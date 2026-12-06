@@ -92,7 +92,7 @@ What's bad: a service account that can `create pods` or `get secrets` cluster-wi
 
 ## Interview questions
 
-1. How should secrets get from a secrets manager into a running pod?
+1. How should secrets get from a secrets manager into a running pod? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -101,7 +101,7 @@ What's bad: a service account that can `create pods` or `get secrets` cluster-wi
 
    </details>
 
-2. Your service mesh's root certificate expires in 60 days. Plan the rotation.
+2. Your service mesh's root certificate expires in 60 days. Plan the rotation. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -110,7 +110,7 @@ What's bad: a service account that can `create pods` or `get secrets` cluster-wi
 
    </details>
 
-3. A critical CVE in a widely used library is announced. You're the incident commander for the response. Walk me through the first 24 hours.
+3. A critical CVE in a widely used library is announced. You're the incident commander for the response. Walk me through the first 24 hours. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -119,7 +119,7 @@ What's bad: a service account that can `create pods` or `get secrets` cluster-wi
 
    </details>
 
-4. What does SLSA Build L3 give you that L1 doesn't?
+4. What does SLSA Build L3 give you that L1 doesn't? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -128,7 +128,7 @@ What's bad: a service account that can `create pods` or `get secrets` cluster-wi
 
    </details>
 
-5. How would you roll out "only signed images may run in production" across 40 clusters?
+5. How would you roll out "only signed images may run in production" across 40 clusters? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -137,7 +137,7 @@ What's bad: a service account that can `create pods` or `get secrets` cluster-wi
 
    </details>
 
-6. A team stores long-lived AWS keys in CI secrets. What do you replace them with and how?
+6. A team stores long-lived AWS keys in CI secrets. What do you replace them with and how? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -146,7 +146,7 @@ What's bad: a service account that can `create pods` or `get secrets` cluster-wi
 
    </details>
 
-7. How do you make least privilege real without causing outages?
+7. How do you make least privilege real without causing outages? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -155,7 +155,7 @@ What's bad: a service account that can `create pods` or `get secrets` cluster-wi
 
    </details>
 
-8. What's the reliability risk of short certificate lifetimes, and how do you manage it?
+8. What's the reliability risk of short certificate lifetimes, and how do you manage it? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -164,7 +164,7 @@ What's bad: a service account that can `create pods` or `get secrets` cluster-wi
 
    </details>
 
-9. Your SBOMs say 300 images contain a vulnerable library, but most teams say they aren't affected. How do you prioritise?
+9. Your SBOMs say 300 images contain a vulnerable library, but most teams say they aren't affected. How do you prioritise? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -173,7 +173,7 @@ What's bad: a service account that can `create pods` or `get secrets` cluster-wi
 
    </details>
 
-10. A developer's laptop was compromised and their SSO session stolen. What do you do as the on-call SRE?
+10. A developer's laptop was compromised and their SSO session stolen. What do you do as the on-call SRE? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -182,7 +182,7 @@ What's bad: a service account that can `create pods` or `get secrets` cluster-wi
 
     </details>
 
-11. Why is "can create pods in a namespace" equivalent to "can read secrets in that namespace", and what do you do about it?
+11. Why is "can create pods in a namespace" equivalent to "can read secrets in that namespace", and what do you do about it? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -191,7 +191,7 @@ What's bad: a service account that can `create pods` or `get secrets` cluster-wi
 
     </details>
 
-12. How do you stop a compromised third-party GitHub Action from stealing your secrets?
+12. How do you stop a compromised third-party GitHub Action from stealing your secrets? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -200,7 +200,7 @@ What's bad: a service account that can `create pods` or `get secrets` cluster-wi
 
     </details>
 
-13. Security wants default-deny network policies in every production namespace this quarter. How do you do it without an outage?
+13. Security wants default-deny network policies in every production namespace this quarter. How do you do it without an outage? `hard`
 
     <details>
     <summary>Answer</summary>

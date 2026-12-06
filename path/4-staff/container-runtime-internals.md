@@ -128,7 +128,7 @@ Paths under `/sys/fs/cgroup` depend on the cgroup driver (systemd puts pods unde
 
 ## Interview questions
 
-1. What happens on the node between the kubelet deciding to run a pod and the app's first instruction?
+1. What happens on the node between the kubelet deciding to run a pod and the app's first instruction? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -137,7 +137,7 @@ Paths under `/sys/fs/cgroup` depend on the cgroup driver (systemd puts pods unde
 
    </details>
 
-2. Why can you restart containerd without killing containers, and what can't you do while it's down?
+2. Why can you restart containerd without killing containers, and what can't you do while it's down? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -146,7 +146,7 @@ Paths under `/sys/fs/cgroup` depend on the cgroup driver (systemd puts pods unde
 
    </details>
 
-3. A container's startup is slow only on the first run on each node. Why?
+3. A container's startup is slow only on the first run on each node. Why? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -155,7 +155,7 @@ Paths under `/sys/fs/cgroup` depend on the cgroup driver (systemd puts pods unde
 
    </details>
 
-4. How do you reduce the blast radius of a container escape in a multi-tenant cluster?
+4. How do you reduce the blast radius of a container escape in a multi-tenant cluster? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -164,7 +164,7 @@ Paths under `/sys/fs/cgroup` depend on the cgroup driver (systemd puts pods unde
 
    </details>
 
-5. Explain copy-up and when it matters.
+5. Explain copy-up and when it matters. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -173,7 +173,7 @@ Paths under `/sys/fs/cgroup` depend on the cgroup driver (systemd puts pods unde
 
    </details>
 
-6. A node shows `DiskPressure` and pods are being evicted. Walk through it.
+6. A node shows `DiskPressure` and pods are being evicted. Walk through it. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -182,7 +182,7 @@ Paths under `/sys/fs/cgroup` depend on the cgroup driver (systemd puts pods unde
 
    </details>
 
-7. Your security team wants every pod to use a seccomp profile. How do you roll that out safely?
+7. Your security team wants every pod to use a seccomp profile. How do you roll that out safely? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -191,7 +191,7 @@ Paths under `/sys/fs/cgroup` depend on the cgroup driver (systemd puts pods unde
 
    </details>
 
-8. How would you make a 2,000-node rollout of a new 4 GB image safe?
+8. How would you make a 2,000-node rollout of a new 4 GB image safe? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -200,7 +200,7 @@ Paths under `/sys/fs/cgroup` depend on the cgroup driver (systemd puts pods unde
 
    </details>
 
-9. What's the difference between runc, gVisor and Kata, and when would you use each?
+9. What's the difference between runc, gVisor and Kata, and when would you use each? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -209,7 +209,7 @@ Paths under `/sys/fs/cgroup` depend on the cgroup driver (systemd puts pods unde
 
    </details>
 
-10. What does runc do between reading `config.json` and your process's first instruction, and why does the order matter?
+10. What does runc do between reading `config.json` and your process's first instruction, and why does the order matter? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -218,7 +218,7 @@ Paths under `/sys/fs/cgroup` depend on the cgroup driver (systemd puts pods unde
 
     </details>
 
-11. A pod exits with code 137 but `kubectl describe` doesn't say OOMKilled. What else can it be?
+11. A pod exits with code 137 but `kubectl describe` doesn't say OOMKilled. What else can it be? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -227,7 +227,7 @@ Paths under `/sys/fs/cgroup` depend on the cgroup driver (systemd puts pods unde
 
     </details>
 
-12. How do you get a fleet of 5,000 nodes onto a patched runc within 48 hours?
+12. How do you get a fleet of 5,000 nodes onto a patched runc within 48 hours? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -236,7 +236,7 @@ Paths under `/sys/fs/cgroup` depend on the cgroup driver (systemd puts pods unde
 
     </details>
 
-13. Your dashboards show container memory at 90% of the limit for a cache-heavy service, but it's never been OOM-killed. Should you raise the limit?
+13. Your dashboards show container memory at 90% of the limit for a cache-heavy service, but it's never been OOM-killed. Should you raise the limit? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -245,7 +245,7 @@ Paths under `/sys/fs/cgroup` depend on the cgroup driver (systemd puts pods unde
 
     </details>
 
-14. ML teams ship 20 GB images and complain that GPU nodes sit idle for 15 minutes after scale-up. What do you change?
+14. ML teams ship 20 GB images and complain that GPU nodes sit idle for 15 minutes after scale-up. What do you change? `hard`
 
     <details>
     <summary>Answer</summary>

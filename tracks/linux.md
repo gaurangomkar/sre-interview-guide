@@ -11,7 +11,7 @@ One path through every Linux page and lab in this guide, in order. It starts wit
 | 2 | [Users, permissions, sudo and packages](../path/1-beginner/linux-users-permissions-packages.md) | 1 | 6-8 h |
 | 3 | [Text processing: grep, regex, sed, awk](../path/1-beginner/text-processing.md) | 1 | 8-10 h |
 | 4 | [Shell scripting](../path/1-beginner/shell.md) | 1 | 10-12 h |
-| 5 | [Linux fundamentals: processes, signals, memory, filesystems](../path/1-beginner/linux.md) | 1 | 10-15 h |
+| 5 | [Linux fundamentals: processes, signals, memory, filesystems](../path/1-beginner/linux.md) and [hardware and virtualisation](../path/1-beginner/hardware-and-virtualisation.md) | 1 | 13-19 h |
 | 6 | [Lab 02: disk full and inode exhaustion](../labs/02-disk-full-inodes/README.md) | 1 | 1-2 h |
 | 7 | [Linux administration: systemd, logs, cron, boot, disks, SSH](../path/2-intermediate/linux-admin.md) | 2 | 15-20 h |
 | 8 | [Containers](../path/2-intermediate/containers.md) and [lab 03: memory leak and OOMKill](../labs/03-memory-leak-oomkill/README.md) | 2 | 6-8 h |
@@ -50,8 +50,8 @@ One path through every Linux page and lab in this guide, in order. It starts wit
 ### 5. Linux fundamentals
 
 - **Prerequisites:** steps 1-4.
-- **You'll learn:** processes, fork and exec, process states, zombies and orphans; signals; virtual memory, the page cache, swap and the OOM killer; inodes, links and deleted-but-open files; file descriptors; `/proc`; load average; the USE method.
-- **Checkpoint:** you can answer the self-check questions on that page out loud, and the `easy` and `medium` questions in the "Processes and signals" and "Memory" sections of the [rapid-fire bank](../interview/rapid-fire-linux.md).
+- **You'll learn:** processes, fork and exec, process states, zombies and orphans; signals; virtual memory, the page cache, swap and the OOM killer; inodes, links and deleted-but-open files; file descriptors; `/proc`; load average; the USE method. Then the [hardware and virtualisation page](../path/1-beginner/hardware-and-virtualisation.md): CPU, memory, disk and network, reading `lscpu`, `free`, `lsblk` and `vmstat`, hypervisors and VMs versus containers, steal time.
+- **Checkpoint:** you can answer the self-check questions on that page out loud, and the `easy` and `medium` questions in the "Processes and signals" and "Memory" sections of the [rapid-fire bank](../interview/rapid-fire-linux.md). From the hardware page, you can explain steal time and tell a VM from a container from a shell.
 
 ### 6. Lab 02: disk full and inode exhaustion
 

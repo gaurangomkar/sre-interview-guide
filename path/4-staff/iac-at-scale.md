@@ -121,7 +121,7 @@ Prefer `moved`, `import` and `removed` blocks over `state mv` and `state rm`: bl
 
 ## Interview questions
 
-1. How would you structure Terraform for 50 teams with 3 cloud accounts per team and 4 regions?
+1. How would you structure Terraform for 50 teams with 3 cloud accounts per team and 4 regions? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -130,7 +130,7 @@ Prefer `moved`, `import` and `removed` blocks over `state mv` and `state rm`: bl
 
    </details>
 
-2. A plan shows a database will be replaced. What do you do?
+2. A plan shows a database will be replaced. What do you do? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -139,7 +139,7 @@ Prefer `moved`, `import` and `removed` blocks over `state mv` and `state rm`: bl
 
    </details>
 
-3. How do you detect and handle drift at scale?
+3. How do you detect and handle drift at scale? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -148,7 +148,7 @@ Prefer `moved`, `import` and `removed` blocks over `state mv` and `state rm`: bl
 
    </details>
 
-4. What policies would you enforce in CI on every plan?
+4. What policies would you enforce in CI on every plan? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -157,7 +157,7 @@ Prefer `moved`, `import` and `removed` blocks over `state mv` and `state rm`: bl
 
    </details>
 
-5. How do you roll out a breaking change to a module used by 300 workspaces?
+5. How do you roll out a breaking change to a module used by 300 workspaces? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -166,7 +166,7 @@ Prefer `moved`, `import` and `removed` blocks over `state mv` and `state rm`: bl
 
    </details>
 
-6. Plans take 25 minutes in one workspace. What do you do?
+6. Plans take 25 minutes in one workspace. What do you do? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -175,7 +175,7 @@ Prefer `moved`, `import` and `removed` blocks over `state mv` and `state rm`: bl
 
    </details>
 
-7. What lessons does the AWS S3 outage of February 2017 have for IaC and automation?
+7. What lessons does the AWS S3 outage of February 2017 have for IaC and automation? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -184,7 +184,7 @@ Prefer `moved`, `import` and `removed` blocks over `state mv` and `state rm`: bl
 
    </details>
 
-8. How do you handle secrets in Terraform?
+8. How do you handle secrets in Terraform? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -193,7 +193,7 @@ Prefer `moved`, `import` and `removed` blocks over `state mv` and `state rm`: bl
 
    </details>
 
-9. Walk me through what happens when you run `terraform apply` on a plan that replaces a load balancer.
+9. Walk me through what happens when you run `terraform apply` on a plan that replaces a load balancer. `hard`
 
     <details>
     <summary>Answer</summary>
@@ -202,7 +202,7 @@ Prefer `moved`, `import` and `removed` blocks over `state mv` and `state rm`: bl
 
     </details>
 
-10. Terraform or a GitOps controller for platform infrastructure? Defend a choice.
+10. Terraform or a GitOps controller for platform infrastructure? Defend a choice. `hard`
 
     <details>
     <summary>Answer</summary>
@@ -211,7 +211,7 @@ Prefer `moved`, `import` and `removed` blocks over `state mv` and `state rm`: bl
 
     </details>
 
-11. A team's Terraform has passwords in state. How do you fix it without downtime?
+11. A team's Terraform has passwords in state. How do you fix it without downtime? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -220,7 +220,7 @@ Prefer `moved`, `import` and `removed` blocks over `state mv` and `state rm`: bl
 
     </details>
 
-12. How would you test a shared VPC module used by 300 workspaces before releasing a new version?
+12. How would you test a shared VPC module used by 300 workspaces before releasing a new version? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -229,7 +229,7 @@ Prefer `moved`, `import` and `removed` blocks over `state mv` and `state rm`: bl
 
     </details>
 
-13. 40% of your cloud resources were created by hand. How do you bring them under IaC without breaking anything?
+13. 40% of your cloud resources were created by hand. How do you bring them under IaC without breaking anything? `hard`
 
     <details>
     <summary>Answer</summary>

@@ -19,7 +19,7 @@ One-page capacity plan for your app: current peak QPS, per-instance capacity at 
 
 ## Self-check questions
 
-1. How do you find the real capacity of one instance?
+1. How do you find the real capacity of one instance? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -28,7 +28,7 @@ One-page capacity plan for your app: current peak QPS, per-instance capacity at 
 
    </details>
 
-2. Traffic is expected to triple for a one-day event in six weeks. What do you do this week?
+2. Traffic is expected to triple for a one-day event in six weeks. What do you do this week? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -37,7 +37,7 @@ One-page capacity plan for your app: current peak QPS, per-instance capacity at 
 
    </details>
 
-3. Why might autoscaling not save you in a sudden spike?
+3. Why might autoscaling not save you in a sudden spike? `hard`
 
    <details>
    <summary>Answer</summary>

@@ -30,7 +30,7 @@ A typical senior SRE loop is a recruiter or hiring-manager screen, a technical s
 
 Interviewing for staff? Read [the staff SRE loop](staff-loop.md): what's been reported from staff loops, what the rounds look for, and worked example answers.
 
-For questions candidates have actually reported, grouped by topic and linked to their sources, see [commonly reported questions](common-questions.md).
+For questions candidates have actually reported, grouped by topic and linked to their sources, see [commonly reported questions](common-questions.md). To revise on your phone, import the [flashcards](flashcards/README.md) into Anki. For "tell me about an outage you've studied", use the [outage index](outage-index.md).
 
 SLOs, observability and incidents don't usually get their own round; they show up inside troubleshooting, design and behavioural. Know the [error-budget math](cheatsheets/error-budget-math.md) cold.
 

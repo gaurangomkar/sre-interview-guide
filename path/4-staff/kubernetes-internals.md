@@ -163,7 +163,7 @@ nft list ruleset | wc -l       # nftables mode
 
 ## Interview questions
 
-1. Walk me through everything that happens between `kubectl apply -f deployment.yaml` and a container running.
+1. Walk me through everything that happens between `kubectl apply -f deployment.yaml` and a container running. `hard`
 
    <details>
    <summary>Answer</summary>
@@ -172,7 +172,7 @@ nft list ruleset | wc -l       # nftables mode
 
    </details>
 
-2. etcd's fsync p99 has gone from 2 ms to 80 ms. What happens to the cluster, and what do you do?
+2. etcd's fsync p99 has gone from 2 ms to 80 ms. What happens to the cluster, and what do you do? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -181,7 +181,7 @@ nft list ruleset | wc -l       # nftables mode
 
    </details>
 
-3. Why should an etcd cluster have an odd number of members? Would you run seven?
+3. Why should an etcd cluster have an odd number of members? Would you run seven? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -190,7 +190,7 @@ nft list ruleset | wc -l       # nftables mode
 
    </details>
 
-4. What is level-triggered reconciliation and why does Kubernetes use it?
+4. What is level-triggered reconciliation and why does Kubernetes use it? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -199,7 +199,7 @@ nft list ruleset | wc -l       # nftables mode
 
    </details>
 
-5. A new DaemonSet is rolled out to 4,000 nodes and the API server starts returning 429s. What happened, and how do you prevent it?
+5. A new DaemonSet is rolled out to 4,000 nodes and the API server starts returning 429s. What happened, and how do you prevent it? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -208,7 +208,7 @@ nft list ruleset | wc -l       # nftables mode
 
    </details>
 
-6. A pod with requests of 500m CPU and 1 Gi memory, and limits of 2 CPU and 1 Gi, is running on a node. What cgroup settings does it get, and what happens under pressure?
+6. A pod with requests of 500m CPU and 1 Gi memory, and limits of 2 CPU and 1 Gi, is running on a node. What cgroup settings does it get, and what happens under pressure? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -217,7 +217,7 @@ nft list ruleset | wc -l       # nftables mode
 
    </details>
 
-7. When would you remove CPU limits from a workload, and what's the risk?
+7. When would you remove CPU limits from a workload, and what's the risk? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -226,7 +226,7 @@ nft list ruleset | wc -l       # nftables mode
 
    </details>
 
-8. Compare kube-proxy's iptables, IPVS, nftables and eBPF dataplanes. What would you pick for a new large cluster?
+8. Compare kube-proxy's iptables, IPVS, nftables and eBPF dataplanes. What would you pick for a new large cluster? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -235,7 +235,7 @@ nft list ruleset | wc -l       # nftables mode
 
    </details>
 
-9. Your validating webhook's pods crashed and now nobody can create pods in any namespace. How did this happen and how do you recover?
+9. Your validating webhook's pods crashed and now nobody can create pods in any namespace. How did this happen and how do you recover? `hard`
 
    <details>
    <summary>Answer</summary>
@@ -244,7 +244,7 @@ nft list ruleset | wc -l       # nftables mode
 
    </details>
 
-10. Nodes keep going NotReady with "PLEG is not healthy". What does that mean and what would you check?
+10. Nodes keep going NotReady with "PLEG is not healthy". What does that mean and what would you check? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -253,7 +253,7 @@ nft list ruleset | wc -l       # nftables mode
 
     </details>
 
-11. How do you size and protect the control plane for a cluster that will grow from 500 to 4,000 nodes?
+11. How do you size and protect the control plane for a cluster that will grow from 500 to 4,000 nodes? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -262,7 +262,7 @@ nft list ruleset | wc -l       # nftables mode
 
     </details>
 
-12. What breaks first when a single cluster gets very large, and how do you know you're near it?
+12. What breaks first when a single cluster gets very large, and how do you know you're near it? `hard`
 
     <details>
     <summary>Answer</summary>
@@ -271,7 +271,7 @@ nft list ruleset | wc -l       # nftables mode
 
     </details>
 
-13. Every deploy causes a short burst of 502s from the ingress, even with readiness probes. Explain why and fix it.
+13. Every deploy causes a short burst of 502s from the ingress, even with readiness probes. Explain why and fix it. `hard`
 
     <details>
     <summary>Answer</summary>
@@ -280,7 +280,7 @@ nft list ruleset | wc -l       # nftables mode
 
     </details>
 
-14. You run 40 clusters, two minor versions behind. Plan the upgrade programme.
+14. You run 40 clusters, two minor versions behind. Plan the upgrade programme. `hard`
 
     <details>
     <summary>Answer</summary>
@@ -289,7 +289,7 @@ nft list ruleset | wc -l       # nftables mode
 
     </details>
 
-15. An app's replicas all landed in one zone and an AZ outage took it down. How do you stop that across the platform?
+15. An app's replicas all landed in one zone and an AZ outage took it down. How do you stop that across the platform? `hard`
 
     <details>
     <summary>Answer</summary>

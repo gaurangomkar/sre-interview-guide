@@ -28,6 +28,7 @@ Work through these in order. For Linux from zero, follow the [Linux track](../..
 | [Text processing](text-processing.md) | grep, regex, sed, awk, xargs, jq on a real log |
 | [Shell scripting](shell.md) | first script to safe production scripts, with a worked backup script |
 | [Linux](linux.md) | processes, signals, memory, filesystems, systemd, performance basics |
+| [Hardware and virtualisation](hardware-and-virtualisation.md) | CPU, memory, disk, network, VMs vs containers, steal time |
 | [Networking from zero](networking-from-zero.md) | packets, layers, IP addresses and CIDR, routing, ARP, ports, a TCP handshake in tcpdump |
 | [Networking](networking.md) | IP, routing, TCP, DNS, TLS, HTTP, the tools to see them |
 | [Git](git.md) | commits, branches, rebase vs merge, PR workflow |
