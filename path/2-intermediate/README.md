@@ -26,6 +26,8 @@ Each topic here has a staff-level deep dive in the [staff depth tier](../4-staff
 | [Data stores](data-stores.md) | SQL from zero, indexes and query plans, ACID and isolation, MySQL vs PostgreSQL, replication, backups, caches |
 | [Containers](containers.md) | what a container really is; Dockerfiles; debugging |
 | [Kubernetes](kubernetes.md) | the objects you'll actually use, and how to debug them |
+| [Kubernetes operations](kubernetes-ops.md) | first cluster, kubectl by object, RBAC, quotas, NetworkPolicy, Pod Security, Helm, Kustomize, operators, drains and upgrades |
+| [Cloud services](cloud-services.md) | AWS, Google Cloud and Azure equivalence table; identity, networking, managed databases, quotas and cost compared |
 | [IaC](iac.md) | Terraform state, modules, plan in CI; Ansible for config |
 | [CI/CD](cicd.md) | pipelines, rolling/blue-green/canary, rollback |
 | [Observability](observability.md) | golden signals, RED/USE, Prometheus and PromQL, cardinality, logs, traces, OpenTelemetry |
