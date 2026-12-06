@@ -52,6 +52,8 @@ The order matters. The most common advice I found from people on Reddit, X and L
 - [Round types](interview/README.md): coding, Linux and live troubleshooting, networking, design/NALSD, behavioural
 - [Troubleshooting scenario bank](interview/troubleshooting-scenarios.md)
 - [Rapid-fire Linux questions](interview/rapid-fire-linux.md): about 100 short Q&As tagged by difficulty
+- [Coding solutions](interview/coding-solutions.md): nine practical problems solved in Python, with [tests](coding/README.md) that run in CI
+- [Questions to ask your interviewers](interview/questions-to-ask.md)
 - [NALSD walkthroughs with numbers](interview/nalsd-walkthroughs.md)
 - [STAR story bank](interview/star-bank.md)
 - [Cheat sheets](interview/cheatsheets/)

@@ -147,6 +147,8 @@ Each tier ends with self-checks and a "you're ready when" bar. The answers are f
 - [ ] Six STAR stories written from the [bank](interview/star-bank.md), each with a number in the result
 - [ ] All 17 [troubleshooting scenarios](interview/troubleshooting-scenarios.md) talked through out loud
 - [ ] For staff roles: the [staff loop](interview/staff-loop.md) examples practised with your own stories, including a presentation
+- [ ] Solved all nine [coding problems](interview/coding-solutions.md) yourself, with tests, before reading the walk-throughs
+- [ ] Picked three [questions to ask](interview/questions-to-ask.md) for each interviewer type
 
 **Mocks** (record the score for each, from the [rubrics](interview/mocks.md))
 

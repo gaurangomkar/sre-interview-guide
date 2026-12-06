@@ -28,6 +28,8 @@ Bloomberg's screen has asked Python internals (lists vs dicts, `collections`, `.
 5. **Idempotent job:** a script that creates a record via an API only if it doesn't already exist, safe to run from cron every minute.
 6. Optional: rewrite the health checker in Go.
 
+When you've tried labs 1 and 3, compare with the worked versions in [coding solutions](../../interview/coding-solutions.md), which come with tests you can run.
+
 ## Self-check questions
 
 1. How do you process a file bigger than RAM?

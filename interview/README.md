@@ -22,7 +22,7 @@ A typical senior SRE loop is a recruiter or hiring-manager screen, a technical s
 
 | Round | Page | Practise with |
 |---|---|---|
-| Coding | [rounds/coding.md](rounds/coding.md) | practical problems daily; DSA if your track needs it |
+| Coding | [rounds/coding.md](rounds/coding.md) | [worked solutions with tests](coding-solutions.md); practical problems daily; DSA if your track needs it |
 | Linux and live troubleshooting | [rounds/linux-troubleshooting.md](rounds/linux-troubleshooting.md) | [scenario bank](troubleshooting-scenarios.md), [60-second checklist](cheatsheets/linux-60-seconds.md), [rapid-fire questions](rapid-fire-linux.md) |
 | Networking | [rounds/networking.md](rounds/networking.md) | request-path walkthroughs |
 | Design / NALSD | [rounds/design.md](rounds/design.md) | [walkthroughs with numbers](nalsd-walkthroughs.md) |
@@ -33,6 +33,8 @@ Interviewing for staff? Read [the staff SRE loop](staff-loop.md): what's been re
 For questions candidates have actually reported, grouped by topic and linked to their sources, see [commonly reported questions](common-questions.md).
 
 SLOs, observability and incidents don't usually get their own round; they show up inside troubleshooting, design and behavioural. Know the [error-budget math](cheatsheets/error-budget-math.md) cold.
+
+At the end of each round you'll be asked what questions you have. [Questions to ask](questions-to-ask.md) has suggestions by interviewer type and what the answers tell you.
 
 ## Step 3: study your target companies
 
