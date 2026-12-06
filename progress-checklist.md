@@ -34,6 +34,9 @@ Each tier ends with self-checks and a "you're ready when" bar. The answers are f
 - [ ] Rebase a branch, resolve a conflict, and explain rebase vs merge
 - [ ] Write a Python log parser with tests that streams a large file
 - [ ] Call an HTTP API with timeouts and retries in Python
+- [ ] Recover lost commits with `reflog` and find a bad commit with `git bisect run` ([Git](path/1-beginner/git.md))
+- [ ] Build the tested log CLI on [Python from zero](path/1-beginner/python-from-zero.md)
+- [ ] Code each pattern on [data structures and algorithms](path/2-intermediate/algorithms.md) from memory and state its Big-O
 
 **Cloud and monitoring basics**
 

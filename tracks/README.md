@@ -5,6 +5,9 @@ The [tiers](../path/README.md) group pages by level. Tracks cut across them by t
 | Track | From | To |
 |---|---|---|
 | [Linux](linux.md) | what a shell is | kernel internals, staff interview depth |
+| [Shell and scripting](shell.md) | your first command | production-safe automation and when to stop using Bash |
+| [Git](git.md) | your first commit | GitOps and provenance from commit to image |
+| [Programming and coding](programming.md) | your first line of Python | coding rounds, algorithms and distributed-systems code |
 | [Data](data.md) | what a table is | replicated databases, Kafka and queues at staff depth |
 | [Kubernetes](kubernetes.md) | your first container | control-plane and runtime internals |
 | [Cloud](cloud.md) | your first VPC | multi-region design across AWS, Google Cloud and Azure |

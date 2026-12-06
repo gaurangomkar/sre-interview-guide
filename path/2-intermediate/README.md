@@ -23,6 +23,7 @@ Each topic here has a staff-level deep dive in the [staff depth tier](../4-staff
 | Page | What's in it |
 |---|---|
 | [Linux administration](linux-admin.md) | systemd services and hardening, journald, cron and timers, the boot chain, disks, LVM, RAID, SSH keys and tunnels |
+| [Data structures and algorithms](algorithms.md) | Big-O, hash maps, sliding windows, heaps, binary search, graphs, intervals, LRU cache, with tested code |
 | [Data stores](data-stores.md) | SQL from zero, indexes and query plans, ACID and isolation, MySQL vs PostgreSQL, replication, backups, caches |
 | [Containers](containers.md) | what a container really is; Dockerfiles; debugging |
 | [Kubernetes](kubernetes.md) | the objects you'll actually use, and how to debug them |
