@@ -154,6 +154,19 @@ read()/write() → VFS → filesystem (ext4, xfs) → page cache
   4. Check the device: `iostat -xz 1` for a disk with huge `await` and nothing completing, `dmesg` for I/O errors, resets or timeouts, `nfsstat -c` and `mount` options for NFS.
 - An NFS mount with `hard` (the default) retries forever, so every process touching it goes to D state when the server disappears. That's the right default for data safety; the operational fix is monitoring the server and keeping NFS off the path of things that must stay up, not switching to `soft` and risking silent data loss.
 
+### Virtualisation and the hardware underneath
+
+- **KVM** turns the Linux kernel into a hypervisor. A user-space program (QEMU, or a cloud provider's own VMM) opens `/dev/kvm` and uses ioctls to create a VM and its virtual CPUs ([KVM API](https://docs.kernel.org/virt/kvm/api.html)); each vCPU is a thread on the host, scheduled like any other. Guests use paravirtual **virtio** devices for disk and network instead of emulated hardware.
+- On AWS, Nitro moves storage, networking and management onto dedicated cards and uses a lightweight hypervisor that AWS describes as close to bare-metal performance for most workloads ([Nitro System](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html)). EBS volumes and the network appear as NVMe and ENA devices, which is why `nvme` tools work on EBS volumes.
+- **Steal time** (`st` in `top`, "time stolen from this vm by the hypervisor" per [top(1)](https://man7.org/linux/man-pages/man1/top.1.html)) is time your vCPU was ready to run but the host ran something else. Sustained steal means a noisy neighbour or CPU credits running out on burstable instances; the fix is a different instance type or host, not tuning inside the guest.
+- **Containers vs VMs:** containers share the host kernel (namespaces and cgroups); VMs each run their own. That's why a kernel bug or a kernel parameter affects every container on a node, and why sandboxed runtimes like gVisor and Kata exist (see [container runtime internals](container-runtime-internals.md)).
+- **Hardware still fails under the cloud,** and on your own fleet you see it directly:
+  - **Memory:** ECC corrects single-bit errors and counts them. The kernel's EDAC subsystem exposes the counters under `/sys/devices/system/edac/mc/` (`ce_count` for corrected, `ue_count` for uncorrected) ([RAS docs](https://docs.kernel.org/admin-guide/RAS/main.html)). A DIMM with a rising corrected-error count is a DIMM about to fail; replace it before the uncorrected error panics the box. `rasdaemon` records these events.
+  - **Disks:** `smartctl -a /dev/sda` (or `nvme smart-log /dev/nvme0`) shows reallocated sectors, media errors and wear. I/O errors in `dmesg` and a rising `await` on one disk come first.
+  - **CPU and machine checks:** `mce` lines in `dmesg` or the journal.
+  - **Out-of-band management:** servers have a **BMC** reachable over IPMI or Redfish, with its own network port: power cycle, serial console and hardware event log (`ipmitool sel list`) when the OS is unreachable.
+- At fleet scale, the SRE work is automation: detect the symptom (EDAC counters, SMART, MCE, a host failing health checks), drain the host, file the hardware ticket, and return it to service after repair, without a human deciding each time.
+
 ## Debug workflows
 
 ### Start with the USE method
@@ -401,6 +414,15 @@ bpftrace -e 'tracepoint:syscalls:sys_exit_read /pid == 1234/ { @bytes = hist(arg
     <summary>Answer</summary>
 
     Load average counts tasks that are runnable *or* in uninterruptible sleep, so high load with idle CPUs means D-state tasks. `ps -eo pid,stat,wchan:32,comm | awk '$2 ~ /D/'` lists them, and the `wchan` column usually groups them: all in NFS RPC waits, or all waiting on one block device, or on one lock. `cat /proc/<pid>/stack` for one of them, or `echo w > /proc/sysrq-trigger` for all, shows the kernel path. `dmesg` will have "blocked for more than 120 seconds" hung-task warnings with stacks. Then check the dependency: the NFS server, `iostat` for a device with requests in flight and nothing completing, or I/O errors. Mitigate by restoring the dependency, failing the disk, or draining the node; `kill -9` won't help for non-killable sleeps. Follow-ups: keep critical processes off network filesystems, make agents skip network mounts, and decide whether `hung_task_panic` (reboot and move on) is better for this fleet than a node stuck half-alive.
+
+    </details>
+
+16. A latency-sensitive service on a cloud VM has periodic p99 spikes with no change in its own CPU usage. `top` shows `st` jumping to 20-30% during the spikes. What's happening and what do you do?
+
+    <details>
+    <summary>Answer</summary>
+
+    Steal time is time the vCPU was runnable but the hypervisor ran something else. 20-30% steal during the spikes means the guest isn't getting the CPU it thinks it has: a noisy neighbour on a shared host, or a burstable instance (like AWS T-family) that has run out of CPU credits and is being throttled to its baseline. Confirm with the provider's metrics (CPU credit balance for burstable types) and correlate steal with the latency spikes. Fixes: move to a non-burstable or larger instance type, use dedicated hosts or instances for the most sensitive tier, or stop and start the instance to land on a different host as a short-term fix. Tuning inside the guest won't help, because the guest can't create CPU time the hypervisor isn't giving it. Add steal to the node dashboards so it's visible next time.
 
     </details>
 
