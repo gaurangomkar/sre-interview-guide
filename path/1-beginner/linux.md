@@ -2,6 +2,8 @@
 
 The Linux round is where SRE interviews differ most from SWE interviews. Google's SRE-SE track, Meta's Production Engineer loop, Apple and LinkedIn all have rounds that go deep here (see [companies/](../../companies/README.md)). You need to understand what the kernel is doing, not just which command to type.
 
+> **Where this fits:** step 5 of the [Linux track](../../tracks/linux.md). If terms like pipes, permissions or `ps` are new, start with [the shell and the filesystem](linux-command-line.md). Next comes [Linux administration](../2-intermediate/linux-admin.md).
+>
 > **Staff depth:** for what happens underneath and staff-level interview questions, see [Linux internals](../4-staff/linux-internals.md).
 
 ## What to understand

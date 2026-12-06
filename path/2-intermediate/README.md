@@ -22,6 +22,7 @@ Each topic here has a staff-level deep dive in the [staff depth tier](../4-staff
 
 | Page | What's in it |
 |---|---|
+| [Linux administration](linux-admin.md) | systemd services and hardening, journald, cron and timers, the boot chain, disks, LVM, RAID, SSH keys and tunnels |
 | [Containers](containers.md) | what a container really is; Dockerfiles; debugging |
 | [Kubernetes](kubernetes.md) | the objects you'll actually use, and how to debug them |
 | [IaC](iac.md) | Terraform state, modules, plan in CI; Ansible for config |

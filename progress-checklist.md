@@ -8,6 +8,9 @@ Each tier ends with self-checks and a "you're ready when" bar. The answers are f
 
 **Linux and shell**
 
+- [ ] Navigate the filesystem and build pipelines without looking things up ([the shell and the filesystem](path/1-beginner/linux-command-line.md))
+- [ ] Set up a shared group directory with setgid, and grant one narrow sudo rule with `visudo` ([users, permissions and packages](path/1-beginner/linux-users-permissions-packages.md))
+- [ ] Answer three questions about an access log with grep, sed and awk one-liners ([text processing](path/1-beginner/text-processing.md))
 - [ ] Explain load average, and why it can be high with idle CPUs
 - [ ] Explain inodes, hard links and symlinks, and what happens when a file is deleted while open
 - [ ] Find what's using a port, a file or a directory (`ss`, `lsof`, `fuser`)
@@ -42,6 +45,12 @@ Each tier ends with self-checks and a "you're ready when" bar. The answers are f
 - [ ] **Beginner self-checks passed and "ready when" bar met** ([questions](path/1-beginner/README.md))
 
 ## Tier 2: Intermediate
+
+**Linux administration**
+
+- [ ] Write and harden a systemd service, and read why it failed in the journal ([Linux administration](path/2-intermediate/linux-admin.md))
+- [ ] Add a disk with LVM, mount it safely from fstab and grow it online
+- [ ] Reach a host through a jump host with SSH keys only, and open a local tunnel to a private service
 
 **Containers, Kubernetes, IaC, CI/CD**
 
