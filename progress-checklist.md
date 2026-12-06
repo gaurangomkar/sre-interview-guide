@@ -70,7 +70,12 @@ Each tier ends with self-checks and a "you're ready when" bar. The answers are f
 - [ ] Explain why a pod is `Pending`, and read EndpointSlices for a Service
 - [ ] Debug a broken Service selector, a bad probe and an OOMKill from `kubectl` output alone
 - [ ] Create, destroy and recreate infrastructure with Terraform; explain state and drift
+- [ ] Write an idempotent Ansible role with a template and a handler, and prove the second run changes nothing ([config management](path/2-intermediate/config-management.md))
+- [ ] [Lab 14: Ansible idempotency](labs/14-ansible-idempotency/)
 - [ ] Build a pipeline that tests, builds, deploys and rolls back
+- [ ] Write the same pipeline in GitHub Actions and in GitLab CI or Jenkins ([CI/CD](path/2-intermediate/cicd.md))
+- [ ] Harden a server: SSH, nftables default deny, automatic updates; read a certificate with `openssl` ([security basics](path/2-intermediate/security-basics.md))
+- [ ] Explain hashing versus encryption, how to store passwords, and what to do in the first hour after a leaked key
 - [ ] [Lab 03: memory leak and OOMKill](labs/03-memory-leak-oomkill/)
 - [ ] [Lab 04: CrashLoopBackOff](labs/04-crashloopbackoff/)
 - [ ] [Lab 06: bad deploy and rollback](labs/06-bad-deploy-rollback/)

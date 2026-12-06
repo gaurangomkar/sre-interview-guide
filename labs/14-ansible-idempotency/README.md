@@ -66,7 +66,7 @@ The fix is to describe the state you want with modules that compare the current 
 - `ansible.builtin.apt` with `state: present` checks the package database and does nothing if nginx is installed.
 - `ansible.builtin.copy` compares checksums of the source and the destination and only writes when they differ. With `content:` it does the same for an inline string, so it can write the front page too.
 - The config task gets `notify: Reload nginx`. The handler runs only when the config file actually changed, and it reloads rather than restarts: on `reload`, nginx starts new workers with the new config and lets old workers finish their requests ([nginx: controlling nginx](https://nginx.org/en/docs/control.html)).
-- Starting nginx when it isn't running is a separate, guarded step. In these containers there's no systemd, so the lab uses `pgrep` with `changed_when: false` and a `when:` condition. On a normal server you'd use `ansible.builtin.service: name=nginx state=started enabled=true`, which is idempotent by itself.
+- Starting nginx when it isn't running is a separate, guarded step. In these containers there's no systemd, so the lab uses `pgrep` with `changed_when: false` and a `when:` condition. `check_mode: false` lets that read-only probe run under `--check` too; without it, `command` tasks are skipped in check mode and the `when:` that depends on them has nothing to test. On a normal server you'd use `ansible.builtin.service: name=nginx state=started enabled=true`, which is idempotent by itself.
 
 `./solution.sh` writes this playbook:
 
@@ -97,6 +97,7 @@ The fix is to describe the state you want with modules that compare the current 
       register: nginx_running
       changed_when: false
       failed_when: false
+      check_mode: false
 
     - name: Start nginx if it isn't running
       ansible.builtin.command: service nginx start

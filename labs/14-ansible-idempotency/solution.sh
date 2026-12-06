@@ -30,6 +30,7 @@ cat > ansible/site.yml <<'YAML'
       register: nginx_running
       changed_when: false
       failed_when: false
+      check_mode: false
 
     - name: Start nginx if it isn't running
       ansible.builtin.command: service nginx start

@@ -1,8 +1,143 @@
 # Infrastructure as code
 
+Part of the [IaC and config management track](../../tracks/iac.md). **Prerequisites:** [cloud basics](../1-beginner/cloud-basics.md), [the shell](../1-beginner/shell.md) and [Git](../1-beginner/git.md). **Time:** 6-8 hours including the Terraform walkthrough.
+
 Terraform for provisioning, Ansible (or similar) for configuring hosts. HashiCorp and Salesforce Dublin reports both mention Terraform depth; Mastercard technicals have included Ansible playbooks (see [companies/](../../companies/README.md)).
 
 > **Staff depth:** for what happens underneath and staff-level interview questions, see [IaC at scale](../4-staff/iac-at-scale.md).
+
+## Terraform from zero
+
+You don't need a cloud account to learn the workflow. The `local` provider manages files on your own disk, which is enough to see init, plan, apply, state and drift. Install Terraform from the [install page](https://developer.hashicorp.com/terraform/install) (or OpenTofu; the commands are the same with `tofu` in place of `terraform`). The output below is from Terraform 1.17.3.
+
+Make an empty directory with one file, `main.tf`:
+
+```hcl
+terraform {
+  required_providers {
+    local = {
+      source  = "hashicorp/local"
+      version = "~> 2.5"
+    }
+  }
+}
+
+variable "env" {
+  type    = string
+  default = "dev"
+}
+
+resource "local_file" "config" {
+  filename = "${path.module}/out/${var.env}.conf"
+  content  = "env=${var.env}\nreplicas=2\n"
+}
+
+output "config_path" {
+  value = local_file.config.filename
+}
+```
+
+The parts:
+
+- **`terraform { required_providers }`** says which providers this code needs and which versions. A provider is a plugin that knows one API: AWS, Kubernetes, Cloudflare, or here, the local filesystem.
+- **`variable`** is an input. Set it with `-var env=prod`, a `.tfvars` file or `TF_VAR_env`.
+- **`resource "local_file" "config"`** is something Terraform creates and owns. Its address is `local_file.config`. `${...}` interpolates values.
+- **`output`** prints a value after apply and makes it readable by other code.
+
+Now the workflow:
+
+1. `terraform init` downloads the provider into `.terraform/` and writes `.terraform.lock.hcl`, which records the exact provider version and checksums. Commit the lock file; ignore `.terraform/`.
+2. `terraform plan` compares the code with the state and shows what it would do:
+
+   ```text
+   Terraform will perform the following actions:
+
+     # local_file.config will be created
+     + resource "local_file" "config" {
+         + content              = <<-EOT
+               env=dev
+               replicas=2
+           EOT
+         + content_sha256       = (known after apply)
+         + file_permission      = "0777"
+         + filename             = "./out/dev.conf"
+         + id                   = (known after apply)
+         ...
+       }
+
+   Plan: 1 to add, 0 to change, 0 to destroy.
+   ```
+
+   `+` is create, `~` is update in place, `-` is destroy, and `-/+` is destroy then create (a replacement). "Known after apply" values only exist once the real thing does, like a cloud resource's ID.
+
+3. `terraform apply` shows the plan again, asks for `yes`, and makes the changes. Afterwards there's a `terraform.tfstate` file recording what Terraform created.
+4. `terraform state list` shows the addresses it manages; `terraform state show local_file.config` shows the stored attributes.
+5. Change `replicas=2` to `replicas=3` and plan again. The local provider can't edit a file in place, so the plan shows a replacement. On a cloud provider, some attribute changes are in-place updates and some force replacement; the plan marks the ones that do with `# forces replacement`. That marker on a database is the line to look for in every review.
+6. Delete `out/dev.conf` by hand and plan again. Terraform refreshes, notices the file is gone, and plans to create it. That's drift detection in miniature.
+7. `terraform destroy` removes everything in the state.
+
+The state file is the thing to respect. It's how Terraform knows that `local_file.config` is that file and not some other one. Lose it and Terraform thinks nothing exists and tries to create everything again; on a cloud that means duplicates or name clashes. That's why teams keep it in a remote backend with locking, covered below.
+
+### Exercises
+
+1. Add a second variable, `replicas` (number, default 2), and use it in the content. Plan with `-var replicas=5`. What does the plan show?
+
+   <details>
+   <summary>Solution</summary>
+
+   ```hcl
+   variable "replicas" {
+     type    = number
+     default = 2
+   }
+   # content = "env=${var.env}\nreplicas=${var.replicas}\n"
+   ```
+
+   If the file already exists, the plan shows `local_file.config` must be replaced, with the content diff from 2 to 5. If not, it shows a create with `replicas=5` in the content.
+
+   </details>
+
+2. Create two files, one per environment, from a single resource block.
+
+   <details>
+   <summary>Solution</summary>
+
+   ```hcl
+   resource "local_file" "config" {
+     for_each = toset(["dev", "prod"])
+     filename = "${path.module}/out/${each.key}.conf"
+     content  = "env=${each.key}\n"
+   }
+   ```
+
+   The addresses become `local_file.config["dev"]` and `local_file.config["prod"]`. Use `for_each` over a set or map rather than `count`: with `count`, removing the first item shifts every index and Terraform replaces the rest.
+
+   </details>
+
+3. You renamed `local_file.config` to `local_file.app_config`. Plan shows one destroy and one create. Stop that without touching state by hand.
+
+   <details>
+   <summary>Solution</summary>
+
+   ```hcl
+   moved {
+     from = local_file.config
+     to   = local_file.app_config
+   }
+   ```
+
+   The plan now shows the resource has moved, with no destroy. On a database, this is the difference between a rename and an outage.
+
+   </details>
+
+4. Two engineers run `terraform apply` at the same time against the same local state file. What can go wrong, and what fixes it?
+
+   <details>
+   <summary>Solution</summary>
+
+   Both read the same starting state, both make changes, and whichever writes the state last wins; the other's resources exist but aren't in state. A remote backend with locking fixes it: the second apply waits or fails with a lock error. Running applies only from CI, one at a time per state, is the process fix on top.
+
+   </details>
 
 ## What to understand
 
@@ -22,6 +157,7 @@ Terraform for provisioning, Ansible (or similar) for configuring hosts. HashiCor
 
 - Inventory, playbooks, roles, idempotent tasks. Running a playbook twice should change nothing the second time.
 - `--check` and `--diff` before you run it for real.
+- The full walkthrough, with real output, exercises and the Puppet/Chef/Salt comparison, is on [configuration management with Ansible](config-management.md). [Lab 14](../../labs/14-ansible-idempotency/) is a broken playbook to fix.
 
 ## Labs
 
@@ -33,7 +169,7 @@ Terraform for provisioning, Ansible (or similar) for configuring hosts. HashiCor
 
 ## Self-check questions
 
-1. What is Terraform state for, and what happens if two people apply at once without locking?
+1. What is Terraform state for, and what happens if two people apply at once without locking? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -42,7 +178,7 @@ Terraform for provisioning, Ansible (or similar) for configuring hosts. HashiCor
 
    </details>
 
-2. What happens if state drifts from reality?
+2. What happens if state drifts from reality? `medium`
 
    <details>
    <summary>Answer</summary>
@@ -51,7 +187,7 @@ Terraform for provisioning, Ansible (or similar) for configuring hosts. HashiCor
 
    </details>
 
-3. How do you stop Terraform from deleting a production database?
+3. How do you stop Terraform from deleting a production database? `medium`
 
    <details>
    <summary>Answer</summary>
@@ -60,7 +196,7 @@ Terraform for provisioning, Ansible (or similar) for configuring hosts. HashiCor
 
    </details>
 
-4. What does idempotent mean for an Ansible task?
+4. What does idempotent mean for an Ansible task? `easy`
 
    <details>
    <summary>Answer</summary>
@@ -68,6 +204,15 @@ Terraform for provisioning, Ansible (or similar) for configuring hosts. HashiCor
    Running it a second time changes nothing and reports "ok", not "changed". Built-in modules like `file`, `package` and `service` work that way because they check current state first. `command` and `shell` run every time unless you add `creates:`, `removes:` or `changed_when:` to make them idempotent.
 
    </details>
+
+## Checkpoint: you can now
+
+- Write a small Terraform configuration with a provider, variables, a resource and an output.
+- Run init, plan, apply and destroy, and read a plan, including `# forces replacement`.
+- Explain what state is, why it lives in a locked remote backend, and what drift looks like.
+- Use `for_each`, `moved` and `prevent_destroy`.
+
+**Next:** [configuration management with Ansible](config-management.md), then [CI/CD](cicd.md) to run all of this from a pipeline.
 
 ## Links
 

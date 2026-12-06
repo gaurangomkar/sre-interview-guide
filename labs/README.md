@@ -1,6 +1,6 @@
 # Break-and-fix labs
 
-Thirteen small labs you run on your own machine. Labs 08-13 are for the [staff tier](../path/4-staff/): the symptoms are the kind that don't show up on the default dashboards. Each one starts a working system, breaks it the way real systems break, and leaves you to find out why from the symptoms. Reading about `lsof +L1` is not the same as needing it.
+Fourteen small labs you run on your own machine. Labs 08-13 are for the [staff tier](../path/4-staff/): the symptoms are the kind that don't show up on the default dashboards. Each one starts a working system, breaks it the way real systems break, and leaves you to find out why from the symptoms. Reading about `lsof +L1` is not the same as needing it.
 
 | # | Lab | Runs on | What breaks | Tier |
 |---|---|---|---|---|
@@ -17,6 +17,7 @@ Thirteen small labs you run on your own machine. Labs 08-13 are for the [staff t
 | 11 | [Retry storm](11-retry-storm/) | docker compose | a 20-second slowdown turns into an overload that keeps itself going | staff |
 | 12 | [Prometheus cardinality explosion](12-tsdb-cardinality/) | docker compose, Prometheus | a user ID in a histogram label | staff |
 | 13 | [Kafka consumer lag](13-kafka-consumer-lag/) | docker compose, Kafka | three consumers, one partition: lag grows however many workers you add | staff |
+| 14 | [Ansible idempotency](14-ansible-idempotency/) | docker compose, Ansible | every playbook run reports changes and restarts nginx | intermediate |
 
 ## What you need
 
@@ -52,7 +53,7 @@ To make it closer to an interview, have a friend run `setup.sh` and answer your 
 
 `./test-all.sh` runs every lab end to end: setup, check (must fail), solution, check (must pass), cleanup. It takes about 25-30 minutes. `./test-all.sh 08 09` runs only the labs you name. Run it after you change a lab.
 
-Labs 01-07 were last run end to end on 5 Dec 2026, and labs 08-13 on 6 Dec 2026, with Docker 26.1, Compose 2.26, kind 0.33 (Kubernetes 1.37), Prometheus 3.5, Grafana 12.1, etcd 3.6.6 and Kafka 4.3.2.
+Labs 01-07 were last run end to end on 5 Dec 2026, and labs 08-14 on 6 Dec 2026, with Docker 26.1, Compose 2.26, kind 0.33 (Kubernetes 1.37), Prometheus 3.5, Grafana 12.1, etcd 3.6.6, Kafka 4.3.2 and ansible-core 2.22.1.
 
 ## If a lab won't start
 
