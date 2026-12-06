@@ -20,11 +20,14 @@ Each tier ends with self-checks and a "you're ready when" bar. The answers are f
 
 **Networking**
 
+- [ ] Split a /16 into subnets for three zones and read `ip route` output ([networking from zero](path/1-beginner/networking-from-zero.md))
 - [ ] Walk through "what happens when you type a URL" with a failure mode at each step
 - [ ] Use `dig`, `curl -v`, `ss`, `tcpdump` and `openssl s_client` to answer a specific question each
 - [ ] Explain the TCP handshake, `TIME_WAIT` and what a reset means
 - [ ] [Lab 01: DNS failure](labs/01-dns-failure/)
 - [ ] [Lab 05: TLS certificate expiry](labs/05-tls-cert-expiry/)
+- [ ] Explain DHCP, NAT port exhaustion, a VPN MTU black hole and SPF/DKIM/DMARC ([networking services and tools](path/2-intermediate/networking-services-and-tools.md))
+- [ ] Use `nc`, `nmap`, `mtr` and `iperf3`, and say how each can mislead you
 
 **Git and programming**
 

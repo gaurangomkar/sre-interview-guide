@@ -8,6 +8,7 @@ The [tiers](../path/README.md) group pages by level. Tracks cut across them by t
 | [Data](data.md) | what a table is | replicated databases, Kafka and queues at staff depth |
 | [Kubernetes](kubernetes.md) | your first container | control-plane and runtime internals |
 | [Cloud](cloud.md) | your first VPC | multi-region design across AWS, Google Cloud and Azure |
+| [Networking](networking.md) | what an IP address is | the kernel packet path, conntrack and global load balancing |
 | [Security](security.md) | file permissions | secrets, identity and supply chain for an organisation |
 | [IaC and config management](iac.md) | your first `terraform plan` | state layout and guardrails for many teams |
 | [CI/CD](cicd.md) | your first pipeline | progressive delivery and a secure supply chain |

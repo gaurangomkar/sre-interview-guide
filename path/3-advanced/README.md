@@ -38,6 +38,7 @@ Strategy and leadership:
 | [Capacity planning](capacity-planning.md) | forecasting, headroom, peaks, load testing |
 | [Chaos and game days](chaos-and-gamedays.md) | experiments with a hypothesis and a rollback |
 | [Toil and automation](toil-and-automation.md) | what toil is, measuring it, what to automate first |
+| [Service mesh and platform engineering](service-mesh-and-platform-engineering.md) | mTLS, sidecar vs ambient vs eBPF meshes, Envoy response flags; golden paths, platform as a product |
 | [Team practices](team-practices.md) | engagement models, production meetings, platform vs embedded |
 | [Leadership and behavioural](leadership-and-behavioural.md) | leading incidents, influence, saying no, what senior behavioural rounds listen for |
 | [AI in operations](ai-ops.md) | autonomy levels, guardrails, observing LLM systems |

@@ -28,6 +28,7 @@ Each topic here has a staff-level deep dive in the [staff depth tier](../4-staff
 | [Kubernetes](kubernetes.md) | the objects you'll actually use, and how to debug them |
 | [Kubernetes operations](kubernetes-ops.md) | first cluster, kubectl by object, RBAC, quotas, NetworkPolicy, Pod Security, Helm, Kustomize, operators, drains and upgrades |
 | [Cloud services](cloud-services.md) | AWS, Google Cloud and Azure equivalence table; identity, networking, managed databases, quotas and cost compared |
+| [Networking services and tools](networking-services-and-tools.md) | DHCP, NAT, VPNs and WireGuard, SPF/DKIM/DMARC, nc, nmap, mtr, iperf3 |
 | [Security basics](security-basics.md) | OWASP Top 10, hashing and encryption, TLS and certificates, hardening, nftables, SELinux and AppArmor, secrets, CVEs |
 | [IaC](iac.md) | Terraform from zero with real plan output; state, locking, drift, modules, plan in CI |
 | [Configuration management](config-management.md) | Ansible from inventory to roles, handlers, Vault and rolling runs; Puppet, Chef and Salt compared |
