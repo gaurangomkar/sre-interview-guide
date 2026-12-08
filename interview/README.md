@@ -36,6 +36,10 @@ SLOs, observability and incidents don't usually get their own round; they show u
 
 At the end of each round you'll be asked what questions you have. [Questions to ask](questions-to-ask.md) has suggestions by interviewer type and what the answers tell you.
 
+## Interviewing at Google?
+
+Use the [Google SRE track](google/README.md). It covers how the loop and hiring committee work, a [42-day plan](google/study-plan.md), and a page per round: [NALSD](google/nalsd.md), [troubleshooting](google/troubleshooting.md), [Linux deep dives](google/linux-deep-dives.md), [coding](google/coding.md) and [Googleyness](google/googleyness.md), plus a [timed mock loop](google/mock-loop.md).
+
 ## Step 3: study your target companies
 
 Read 2-3 pages in [companies/](../companies/README.md). Each page says how good its evidence is. Then confirm with the recruiter.

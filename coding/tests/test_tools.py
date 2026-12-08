@@ -50,6 +50,35 @@ RAPID = """1. `easy` What is `/etc`?
 """
 
 
+QUIZ = """# Page
+
+<details>
+<summary>1. Not in a quiz section</summary>
+
+Ignored.
+
+</details>
+
+## Self-check
+
+<details>
+<summary>1. Why `fsync`?</summary>
+
+Because **write** only reaches the page cache.
+
+</details>
+
+<details>
+<summary>2. An easy one `easy`</summary>
+
+Yes.
+
+</details>
+
+## Sources
+"""
+
+
 class TestTagger(unittest.TestCase):
     def test_tags_only_untagged_questions_in_question_sections(self):
         with tempfile.TemporaryDirectory() as d:
@@ -99,6 +128,22 @@ class TestFlashcards(unittest.TestCase):
             p.write_text(RAPID)
             (card,) = fc.cards_in(p, ["rapid-fire"])
             self.assertEqual(card[:2], ("easy", "What is <code>/etc</code>?"))
+
+    def test_summary_quiz_cards(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "quiz.md"
+            p.write_text(QUIZ)
+            cards = list(fc.summary_cards_in(p, ["google", "quiz"]))
+            self.assertEqual(len(cards), 2)
+            diff, front, back, tags = cards[0]
+            self.assertEqual((diff, front), ("hard", "Why <code>fsync</code>?"))
+            self.assertEqual(back, "<p>Because <b>write</b> only reaches the page cache.</p>")
+            self.assertEqual(tags, ["google", "quiz", "hard"])
+            self.assertEqual(cards[1][:2], ("easy", "An easy one"))
+
+    def test_google_pages_have_cards(self):
+        cards = [c for c in fc.collect() if "google" in c[3]]
+        self.assertGreaterEqual(len(cards), 30)
 
     def test_generated_files_are_current(self):
         cards = fc.collect()

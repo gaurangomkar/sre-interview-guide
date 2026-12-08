@@ -50,6 +50,7 @@ The order matters. The most common advice I found from people on Reddit, X and L
 ## Interview track
 
 - [Round types](interview/README.md): coding, Linux and live troubleshooting, networking, design/NALSD, behavioural
+- [Google SRE track](interview/google/README.md): how Google's loop and hiring committee work, a 42-day plan, NALSD worked stage by stage, branching troubleshooting, Linux deep dives, SE-style coding with tests, Googleyness, and a timed mock loop
 - [Troubleshooting scenario bank](interview/troubleshooting-scenarios.md)
 - [Kubernetes scenario bank](interview/kubernetes-scenarios.md): 20 problems from Pending pods to broken webhooks, tagged by difficulty
 - [Rapid-fire Linux questions](interview/rapid-fire-linux.md): about 100 short Q&As tagged by difficulty
@@ -74,6 +75,11 @@ The order matters. The most common advice I found from people on Reddit, X and L
 | [05 TLS certificate expiry](labs/05-tls-cert-expiry/) | an expired cert, then a reload nobody did |
 | [06 Bad deploy and rollback](labs/06-bad-deploy-rollback/) | a release that passes its probe and fails every request |
 | [07 Noisy alert and SLO burn](labs/07-slo-burn-alerting/) | an alert that pages on every single 500 |
+| [15 File descriptor exhaustion](labs/15-fd-exhaustion/) | a socket leaked on an error path, until `connect()` fails with EMFILE |
+| [16 PID exhaustion](labs/16-pid-exhaustion/) | a thread per request stuck on a dependency, until nothing can fork |
+| [17 Dead DNS server](labs/17-resolver-failure/) | the first nameserver never answers, so every lookup takes 5 seconds |
+
+Labs 08-14 (staff and Ansible) are listed in [labs/README.md](labs/README.md).
 
 ## Companies
 
