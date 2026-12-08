@@ -4,6 +4,8 @@ For people who already run production systems and want to move. Assumes 6-10 hou
 
 Before week 1, ask your recruiter (or find out from the job post) which track you're interviewing for. Google SRE-SE and SRE-SWE are different interviews. So are Meta PE and Meta SWE, and Stripe's infrastructure and integration reliability roles. Preparing the wrong track is one of the most common ways people fail.
 
+Interviewing at Google? Use the [42-day Google plan](../interview/google/study-plan.md) instead of weeks 1-10 here; it's day by day, with a gate at the end of each week.
+
 | Week | Focus | Do |
 |---|---|---|
 | 1 | Diagnostic method, Linux internals refresh | [60-second checklist](../interview/cheatsheets/linux-60-seconds.md), processes/signals/memory/filesystems from the [Linux page](../path/1-beginner/linux.md), [error-budget math](../interview/cheatsheets/error-budget-math.md). Do scenarios 1-6 from the [bank](../interview/troubleshooting-scenarios.md). |

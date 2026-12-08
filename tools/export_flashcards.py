@@ -12,6 +12,11 @@ HTML mode and the tags column by itself.
 A card is a numbered question that carries an `easy`, `medium` or `hard` tag
 and is followed by a <details> block, either in the path/ pages
 ("N. Question `tag`") or in interview/rapid-fire-linux.md ("N. `tag` Question").
+
+The Google pages (interview/google/*.md) use a different shape: a <details>
+block whose <summary> is the numbered question, under a "Quiz" or
+"Self-check" heading. Those cards are tagged `google` and `hard` (they are
+interview-level), and also go into sre-guide-google.csv.
 """
 
 import csv
@@ -145,6 +150,36 @@ def cards_in(path: Path, base_tags: list[str]):
         yield diff, inline(text.strip()), to_html(body), [*base_tags, diff]
 
 
+SUMMARY_Q = re.compile(r"^<summary>(\d+)\.\s+(.*)</summary>$")
+QUIZ_HEADINGS = ("## quiz", "## self-check")
+
+
+def summary_cards_in(path: Path, base_tags: list[str], diff: str = "hard"):
+    """Cards from <details><summary>N. Question</summary>answer</details>
+    blocks under a Quiz or Self-check heading."""
+    lines = path.read_text().split("\n")
+    in_quiz = False
+    i = 0
+    while i < len(lines):
+        line = lines[i].strip()
+        if line.startswith("## "):
+            in_quiz = line.lower().startswith(QUIZ_HEADINGS)
+        m = SUMMARY_Q.match(line) if in_quiz else None
+        if m and i > 0 and lines[i - 1].strip() == "<details>":
+            text = m.group(2)
+            tail = TAIL.search(text)
+            d = tail.group(1) if tail else diff
+            text = TAIL.sub("", text)
+            k = i + 1
+            body = []
+            while k < len(lines) and lines[k].strip() != "</details>":
+                body.append(lines[k])
+                k += 1
+            yield d, inline(text.strip()), to_html(body), [*base_tags, d]
+            i = k
+        i += 1
+
+
 def collect():
     cards = []
     for tier_dir, tier in TIERS.items():
@@ -152,6 +187,8 @@ def collect():
             cards.extend(cards_in(page, [tier, page.stem]))
     rapid = ROOT / "interview" / "rapid-fire-linux.md"
     cards.extend(cards_in(rapid, ["rapid-fire", rapid.stem]))
+    for page in sorted((ROOT / "interview" / "google").glob("*.md")):
+        cards.extend(summary_cards_in(page, ["google", page.stem]))
     return cards
 
 
@@ -169,6 +206,7 @@ def main() -> int:
     files = {"sre-guide.csv": render(cards)}
     for d in ("easy", "medium", "hard"):
         files[f"sre-guide-{d}.csv"] = render([c for c in cards if c[0] == d])
+    files["sre-guide-google.csv"] = render([c for c in cards if "google" in c[3]])
     if "--check" in sys.argv:
         stale = [
             n
@@ -185,7 +223,8 @@ def main() -> int:
     for n, t in files.items():
         (OUT / n).write_text(t)
     counts = {d: sum(1 for c in cards if c[0] == d) for d in ("easy", "medium", "hard")}
-    print(f"{len(cards)} cards {counts}")
+    google = sum(1 for c in cards if "google" in c[3])
+    print(f"{len(cards)} cards {counts}, {google} from the Google pages")
     return 0
 
 

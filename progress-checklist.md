@@ -189,3 +189,30 @@ Each tier ends with self-checks and a "you're ready when" bar. The answers are f
 
 - [ ] Four mocks done, with at least two different interviewers
 - [ ] No row scored 1 in the last two mocks
+
+## Google SRE track
+
+Follow the [42-day plan](interview/google/study-plan.md). Tick each gate only when you passed it with someone else as the interviewer, or on a recording you scored honestly.
+
+**Gates**
+
+- [ ] Gate 1: 8 of 10 on the [deep-dive quiz](interview/google/linux-deep-dives.md#quiz), and two random deep dives answered two layers deep
+- [ ] Gate 2: [troubleshooting round](interview/google/mock-loop.md#round-3-troubleshooting) with mitigation inside 20 minutes and 3+ on every rubric row
+- [ ] Gate 3: [NALSD round](interview/google/mock-loop.md#round-4-nalsd) on an unseen problem, costed and surviving a datacenter loss
+- [ ] Gate 4: [coding round](interview/google/mock-loop.md#round-2-coding) with working code in 35 minutes and one follow-up done
+- [ ] Gate 5: [Googleyness round](interview/google/mock-loop.md#round-5-googleyness-and-leadership) with six different stories, all 3+
+
+**Practice**
+
+- [ ] All six [NALSD problems](interview/google/nalsd.md) worked stage by stage before opening each answer
+- [ ] All five [branching troubleshooting scenarios](interview/google/troubleshooting.md) scored with the rubric
+- [ ] All nine [deep dives](interview/google/linux-deep-dives.md) given out loud as two-minute answers, with the "Prove it" commands run
+- [ ] All seven [Google coding problems](interview/google/coding.md) solved in a plain editor, with tests
+- [ ] Eight stories in the [story bank template](interview/google/googleyness.md#story-bank-template), two per attribute
+- [ ] [Lab 15](labs/15-fd-exhaustion/), [lab 16](labs/16-pid-exhaustion/) and [lab 17](labs/17-resolver-failure/) solved without opening the hints
+- [ ] The `google` [flashcards](interview/flashcards/README.md) cleared twice
+
+**Mock loops** (from the [Google mock loop](interview/google/mock-loop.md))
+
+- [ ] Two full loops with two different interviewers, each written up as committee feedback
+- [ ] "Hire" or better on every round of the second loop
