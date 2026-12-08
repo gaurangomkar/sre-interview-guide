@@ -1,6 +1,6 @@
 # Break-and-fix labs
 
-Fourteen small labs you run on your own machine. Labs 08-13 are for the [staff tier](../path/4-staff/): the symptoms are the kind that don't show up on the default dashboards. Each one starts a working system, breaks it the way real systems break, and leaves you to find out why from the symptoms. Reading about `lsof +L1` is not the same as needing it.
+Seventeen small labs you run on your own machine. Labs 08-13 are for the [staff tier](../path/4-staff/), and labs 15-17 go with the [Google interview track](../interview/google/): the symptoms are the kind that don't show up on the default dashboards. Each one starts a working system, breaks it the way real systems break, and leaves you to find out why from the symptoms. Reading about `lsof +L1` is not the same as needing it.
 
 | # | Lab | Runs on | What breaks | Tier |
 |---|---|---|---|---|
@@ -18,6 +18,9 @@ Fourteen small labs you run on your own machine. Labs 08-13 are for the [staff t
 | 12 | [Prometheus cardinality explosion](12-tsdb-cardinality/) | docker compose, Prometheus | a user ID in a histogram label | staff |
 | 13 | [Kafka consumer lag](13-kafka-consumer-lag/) | docker compose, Kafka | three consumers, one partition: lag grows however many workers you add | staff |
 | 14 | [Ansible idempotency](14-ansible-idempotency/) | docker compose, Ansible | every playbook run reports changes and restarts nginx | intermediate |
+| 15 | [File descriptor exhaustion](15-fd-exhaustion/) | docker compose | an error path that never closes its socket, until every `connect()` fails with EMFILE | intermediate, Google |
+| 16 | [PID exhaustion](16-pid-exhaustion/) | docker compose | a thread per request waiting on a stuck dependency, until nothing can fork | intermediate, Google |
+| 17 | [Dead DNS server](17-resolver-failure/) | docker compose | the first nameserver never answers, so every lookup waits 5 seconds | intermediate, Google |
 
 ## What you need
 
@@ -51,12 +54,12 @@ To make it closer to an interview, have a friend run `setup.sh` and answer your 
 
 ## Testing
 
-`./test-all.sh` runs every lab end to end: setup, check (must fail), solution, check (must pass), cleanup. It takes about 25-30 minutes. `./test-all.sh 08 09` runs only the labs you name. Run it after you change a lab.
+`./test-all.sh` runs every lab end to end: setup, check (must fail), solution, check (must pass), cleanup. It takes about 35-40 minutes. `./test-all.sh 08 09` runs only the labs you name. Run it after you change a lab.
 
-Labs 01-07 were last run end to end on 5 Dec 2026, and labs 08-14 on 6 Dec 2026, with Docker 26.1, Compose 2.26, kind 0.33 (Kubernetes 1.37), Prometheus 3.5, Grafana 12.1, etcd 3.6.6, Kafka 4.3.2 and ansible-core 2.22.1.
+Labs 01-07 were last run end to end on 5 Dec 2026, labs 08-14 on 6 Dec 2026, and labs 15-17 on 8 Dec 2026, with Docker 26.1, Compose 2.26, kind 0.33 (Kubernetes 1.37), Prometheus 3.5, Grafana 12.1, etcd 3.6.6, Kafka 4.3.2 and ansible-core 2.22.1.
 
 ## If a lab won't start
 
 - **Pods stuck in `ImagePullBackOff` with "server misbehaving" or DNS timeouts:** the kind node can't reach a DNS server. On Linux this is often a host firewall with `FORWARD` set to `DROP` for Docker's bridge networks. Check `sudo iptables -S FORWARD` (and `iptables-legacy` if both are in use). Fixing this is a decent lab in itself.
 - **Services with more than one endpoint don't answer:** some minimal kernels don't ship the `xt_statistic` module that kube-proxy's iptables mode needs. The lab cluster uses nftables mode for that reason. If you made your own cluster, use the config in `lib/`.
-- **Port 3000 or 9090 already in use (lab 07):** stop whatever is using it, or change the left-hand port in `07-slo-burn-alerting/compose.yaml`. Labs 08, 09, 11 and 12 use ports 8088, 8089, 9000 and 9091 on 127.0.0.1.
+- **Port 3000 or 9090 already in use (lab 07):** stop whatever is using it, or change the left-hand port in `07-slo-burn-alerting/compose.yaml`. Labs 08, 09, 11, 12, 14, 15, 16 and 17 use ports 8088, 8089, 9000, 9091, 8091-8092, 8093, 8094 and 8095 on 127.0.0.1. Lab 17 creates a Docker network on 10.253.53.0/24; change it in `17-resolver-failure/compose.yaml` if that range is in use on your machine.

@@ -6,7 +6,7 @@
 set -uo pipefail
 cd "$(dirname "$0")" || exit 1
 labs=("$@")
-[ ${#labs[@]} -eq 0 ] && labs=(01 02 03 04 05 06 07 08 09 10 11 12 13 14)
+[ ${#labs[@]} -eq 0 ] && labs=(01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17)
 results=()
 for n in "${labs[@]}"; do
   dir=$(ls -d "${n}"-*/ | head -n1); dir=${dir%/}
