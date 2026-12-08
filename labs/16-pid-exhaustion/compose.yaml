@@ -1,0 +1,31 @@
+name: lab-pids
+services:
+  api:
+    stop_grace_period: 1s
+    image: python:3.12-slim
+    command: ["python", "-u", "/app/server.py"]
+    volumes:
+      - ./app:/app:ro
+    # The platform team's default: at most 64 processes and threads per container.
+    pids_limit: 64
+    ports: ["127.0.0.1:8094:8080"]
+    depends_on: [audit]
+  audit:
+    stop_grace_period: 1s
+    image: python:3.12-slim
+    command: ["python", "-u", "/app/audit.py"]
+    volumes:
+      - ./app:/app:ro
+  loadgen:
+    # About 2 orders a second.
+    image: curlimages/curl:8.11.1
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        i=0
+        while true; do
+          i=$$((i+1))
+          curl -s -m 2 -o /dev/null "http://api:8080/order?id=$$i"
+          sleep 0.5
+        done
+    depends_on: [api]
